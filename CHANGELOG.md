@@ -1,5 +1,40 @@
 # Changelog
 
+## 4.0.1 — 2026-11-21
+
+A correction to the manuscript's references. The library, the experiments
+and every result in `results/` are unchanged from 4.0.0; only the version
+number differs in the code.
+
+### Manuscript
+
+Four standard procedures that the text used without citing their source
+are now cited where they are used:
+
+- Holm's adjustment of the specification p-values in the benchmark study:
+  Holm (1979), *Scandinavian Journal of Statistics* 6, 65–70.
+- The permutation test of the rank sum in the copying test: Wilcoxon
+  (1945), *Biometrics Bulletin* 1, 80–83, and Mann and Whitney (1947),
+  *The Annals of Mathematical Statistics* 18, 50–60.
+- Expectation maximisation for the Gaussian-mixture generator in the study
+  of trained generators: Dempster, Laird and Rubin (1977), *Journal of the
+  Royal Statistical Society, Series B* 39, 1–22.
+- The exact interval for the rejection rate of the per-study test, now
+  named as the Clopper–Pearson interval: Clopper and Pearson (1934),
+  *Biometrika* 26, 404–413.
+
+### Bibliography
+
+- `holm1979`, `wilcoxon1945`, `mann1947`, `dempster1977` and `clopper1934`
+  added to `paper/references.bib`. The last four are verified against their
+  Crossref DOI records and confirmed by OpenAlex. `holm1979` has no
+  registered DOI and Crossref does not index it, so it is checked by hand
+  against zbMATH (Zbl 0402.62058) and OpenAlex (W2121044470), which agree
+  on author, title, journal, volume, pages and year
+  (`tools/verify_bibliography.py`, `docs/bibliography.md`). The
+  bibliography now has 121 entries: 110 verified against a primary index
+  and 11 checked by hand.
+
 ## 4.0.0 — 2026-11-20
 
 A revision in response to a pre-publication review of release 3.3. The

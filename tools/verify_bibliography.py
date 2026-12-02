@@ -71,6 +71,11 @@ MANUAL = {
     "birkhoff1946": "Revista Serie A, Universidad Nacional de Tucuman 5 "
                     "(1946) 147-151; not indexed by arXiv or Crossref; the "
                     "standard citation of Birkhoff's theorem",
+    "holm1979": "Scandinavian Journal of Statistics 6 (1979) 65-70; zbMATH "
+                "Zbl 0402.62058 and OpenAlex W2121044470 agree on author, "
+                "title, journal, volume, pages and year; not indexed by "
+                "Crossref, and the JSTOR DOI 10.2307/4615733 that OpenAlex "
+                "lists is not registered (doi.org returns 404)",
     "mathlib2020": "corporate author; Crossref DOI 10.1145/3372885.3373824 "
                    "(CPP 2020, pp. 367-381), title 'The lean mathematical "
                    "library', author 'The mathlib Community'",

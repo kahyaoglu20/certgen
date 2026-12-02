@@ -1171,7 +1171,7 @@ DESIGN_PARAMETERS = {
     "0.975": "normal quantile index", "0.5": "margin in floors; distance ratio",
     "1.5": "margin in floors", "0.25": "squared ratio", "0.6": "correlation",
     "0.159": "1/(2 pi), cited constant", "0.2": "exponent",
-    "4.0": "software version 4.0.0", "64": "first grid point N/64",
+    "4.0": "software version 4.0.1 (and release 4.0.0, which added the Lean proofs)", "64": "first grid point N/64",
     "512": "projections of sliced W2",
     "0.95": "threshold on R^2 of the floor-law fit",
     "95": "level of the Clopper-Pearson interval",

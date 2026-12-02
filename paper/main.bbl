@@ -1,4 +1,4 @@
-\begin{thebibliography}{116}
+\begin{thebibliography}{121}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -182,6 +182,13 @@ A.~Clauset, C.~R. Shalizi, and M.~E.~J. Newman.
 \newblock \emph{SIAM Review}, 51\penalty0 (4):\penalty0 661--703, 2009.
 \newblock \doi{10.1137/070710111}.
 
+\bibitem[Clopper and Pearson(1934)]{clopper1934}
+C.~J. Clopper and E.~S. Pearson.
+\newblock The use of confidence or fiducial limits illustrated in the case of
+  the binomial.
+\newblock \emph{Biometrika}, 26\penalty0 (4):\penalty0 404--413, 1934.
+\newblock \doi{10.1093/biomet/26.4.404}.
+
 \bibitem[Crouse(2016)]{crouse2016}
 D.~F. Crouse.
 \newblock On implementing {2D} rectangular assignment algorithms.
@@ -229,6 +236,13 @@ E.~del Barrio, E.~Gin{\'e}, and C.~Matr{\'a}n.
   empirical and the true distributions.
 \newblock \emph{The Annals of Probability}, 27\penalty0 (2), 1999.
 \newblock \doi{10.1214/aop/1022677394}.
+
+\bibitem[Dempster et~al.(1977)Dempster, Laird, and Rubin]{dempster1977}
+A.~P. Dempster, N.~M. Laird, and D.~B. Rubin.
+\newblock Maximum likelihood from incomplete data via the {EM} algorithm.
+\newblock \emph{Journal of the Royal Statistical Society, Series B},
+  39\penalty0 (1):\penalty0 1--22, 1977.
+\newblock \doi{10.1111/j.2517-6161.1977.tb01600.x}.
 
 \bibitem[Dudley(1969)]{dudley1969}
 R.~M. Dudley.
@@ -399,6 +413,11 @@ J.~Ho, A.~Jain, and P.~Abbeel.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~33, pages 6840--6851, 2020.
 
+\bibitem[Holm(1979)]{holm1979}
+S.~Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6:\penalty0 65--70, 1979.
+
 \bibitem[Hope(1968)]{hope1968}
 A.~C.~A. Hope.
 \newblock A simplified {M}onte {C}arlo significance test procedure.
@@ -505,6 +524,14 @@ E.~Levina and P.~Bickel.
 D.~Lopez-Paz and M.~Oquab.
 \newblock Revisiting classifier two-sample tests.
 \newblock In \emph{International Conference on Learning Representations}, 2017.
+
+\bibitem[Mann and Whitney(1947)]{mann1947}
+H.~B. Mann and D.~R. Whitney.
+\newblock On a test of whether one of two random variables is stochastically
+  larger than the other.
+\newblock \emph{The Annals of Mathematical Statistics}, 18\penalty0
+  (1):\penalty0 50--60, 1947.
+\newblock \doi{10.1214/aoms/1177730491}.
 
 \bibitem[Manole and Niles-Weed(2024)]{manole2024}
 T.~Manole and J.~Niles-Weed.
@@ -811,6 +838,12 @@ W.~J. Westlake.
   rethink.
 \newblock \emph{Biometrics}, 37\penalty0 (3):\penalty0 589--594, 1981.
 \newblock \doi{10.2307/2530573}.
+
+\bibitem[Wilcoxon(1945)]{wilcoxon1945}
+F.~Wilcoxon.
+\newblock Individual comparisons by ranking methods.
+\newblock \emph{Biometrics Bulletin}, 1\penalty0 (6):\penalty0 80--83, 1945.
+\newblock \doi{10.2307/3001968}.
 
 \bibitem[Xu et~al.(2019)Xu, Skoularidou, Cuesta-Infante, and
   Veeramachaneni]{xu2019}

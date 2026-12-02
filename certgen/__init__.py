@@ -66,7 +66,7 @@ from .latent import (D_HAT_CALIBRATION, FLOOR_RATIO, TABULATED_N,
 from .report import EvaluationReport, debias, evaluate, leakage_reading
 from . import data
 
-__version__ = "4.0.0"
+__version__ = "4.0.1"
 __all__ = [
     "DISCREPANCIES", "FLOOR_IS_POSITIVE", "DIMENSION_GOVERNED_RATE",
     "w2_exact", "w2_distance", "w2_squared", "w2_duals", "clt_variance", "energy_distance",

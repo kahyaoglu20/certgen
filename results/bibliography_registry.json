@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 116,
-  "verified": 106,
-  "manual": 10,
+  "entries": 121,
+  "verified": 110,
+  "manual": 11,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 106,
+  "consensus_agree": 110,
   "consensus_disagree": {},
-  "date": "2026-11-19"
+  "date": "2026-11-21"
  },
  "entries": [
   {
@@ -1921,6 +1921,73 @@
    }
   },
   {
+   "key": "clopper1934",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1093/biomet/26.4.404",
+    "title": "THE USE OF CONFIDENCE OR FIDUCIAL LIMITS ILLUSTRATED IN THE CASE OF THE BINOMIAL",
+    "authors": [
+     {
+      "family": "CLOPPER",
+      "given": "C. J."
+     },
+     {
+      "family": "PEARSON",
+      "given": "E. S."
+     }
+    ],
+    "year": "1934",
+    "venue": "Biometrika",
+    "volume": "26",
+    "issue": "4",
+    "page": "404-413"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2137591261",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1934,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "clopper1934",
+    "type": "article",
+    "year": "1934",
+    "authors": [
+     {
+      "surname": "Clopper",
+      "initials": "CJ"
+     },
+     {
+      "surname": "Pearson",
+      "initials": "ES"
+     }
+    ],
+    "et_al": false,
+    "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+    "venue": "Biometrika",
+    "volume": "26",
+    "pages": "404--413",
+    "doi": "10.1093/biomet/26.4.404",
+    "arxiv": null
+   }
+  },
+  {
    "key": "crouse2016",
    "verdict": "verified",
    "record": {
@@ -2388,6 +2455,81 @@
     "volume": "12699",
     "pages": "625--635",
     "doi": "10.1007/978-3-030-79876-5_37",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "dempster1977",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1111/j.2517-6161.1977.tb01600.x",
+    "title": "Maximum Likelihood from Incomplete Data Via the <i>EM</i> Algorithm",
+    "authors": [
+     {
+      "family": "Dempster",
+      "given": "A. P."
+     },
+     {
+      "family": "Laird",
+      "given": "N. M."
+     },
+     {
+      "family": "Rubin",
+      "given": "D. B."
+     }
+    ],
+    "year": "1977",
+    "venue": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "volume": "39",
+    "issue": "1",
+    "page": "1-22"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 0.981,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2049633694",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1977,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "dempster1977",
+    "type": "article",
+    "year": "1977",
+    "authors": [
+     {
+      "surname": "Dempster",
+      "initials": "AP"
+     },
+     {
+      "surname": "Laird",
+      "initials": "NM"
+     },
+     {
+      "surname": "Rubin",
+      "initials": "DB"
+     }
+    ],
+    "et_al": false,
+    "title": "Maximum likelihood from incomplete data via the EM algorithm",
+    "venue": "Journal of the Royal Statistical Society, Series B",
+    "volume": "39",
+    "pages": "1--22",
+    "doi": "10.1111/j.2517-6161.1977.tb01600.x",
     "arxiv": null
    }
   },
@@ -4218,6 +4360,29 @@
    }
   },
   {
+   "key": "holm1979",
+   "verdict": "manual",
+   "reason": "Scandinavian Journal of Statistics 6 (1979) 65-70; zbMATH Zbl 0402.62058 and OpenAlex W2121044470 agree on author, title, journal, volume, pages and year; not indexed by Crossref, and the JSTOR DOI 10.2307/4615733 that OpenAlex lists is not registered (doi.org returns 404)",
+   "entry": {
+    "key": "holm1979",
+    "type": "article",
+    "year": "1979",
+    "authors": [
+     {
+      "surname": "Holm",
+      "initials": "S"
+     }
+    ],
+    "et_al": false,
+    "title": "A simple sequentially rejective multiple test procedure",
+    "venue": "Scandinavian Journal of Statistics",
+    "volume": "6",
+    "pages": "65--70",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "hope1968",
    "verdict": "verified",
    "record": {
@@ -5241,6 +5406,73 @@
     "volume": "",
     "pages": "",
     "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "mann1947",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1214/aoms/1177730491",
+    "title": "On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other",
+    "authors": [
+     {
+      "family": "Mann",
+      "given": "H. B."
+     },
+     {
+      "family": "Whitney",
+      "given": "D. R."
+     }
+    ],
+    "year": "1947",
+    "venue": "The Annals of Mathematical Statistics",
+    "volume": "18",
+    "issue": "1",
+    "page": "50-60"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W1972978214",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1947,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "mann1947",
+    "type": "article",
+    "year": "1947",
+    "authors": [
+     {
+      "surname": "Mann",
+      "initials": "HB"
+     },
+     {
+      "surname": "Whitney",
+      "initials": "DR"
+     }
+    ],
+    "et_al": false,
+    "title": "On a test of whether one of two random variables is stochastically larger than the other",
+    "venue": "The Annals of Mathematical Statistics",
+    "volume": "18",
+    "pages": "50--60",
+    "doi": "10.1214/aoms/1177730491",
     "arxiv": null
    }
   },
@@ -8862,6 +9094,65 @@
     "volume": "37",
     "pages": "589--594",
     "doi": "10.2307/2530573",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "wilcoxon1945",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.2307/3001968",
+    "title": "Individual Comparisons by Ranking Methods",
+    "authors": [
+     {
+      "family": "Wilcoxon",
+      "given": "Frank"
+     }
+    ],
+    "year": "1945",
+    "venue": "Biometrics Bulletin",
+    "volume": "1",
+    "issue": "6",
+    "page": "80"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4252684946",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1945,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "wilcoxon1945",
+    "type": "article",
+    "year": "1945",
+    "authors": [
+     {
+      "surname": "Wilcoxon",
+      "initials": "F"
+     }
+    ],
+    "et_al": false,
+    "title": "Individual comparisons by ranking methods",
+    "venue": "Biometrics Bulletin",
+    "volume": "1",
+    "pages": "80--83",
+    "doi": "10.2307/3001968",
     "arxiv": null
    }
   },
