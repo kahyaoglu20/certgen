@@ -1,17 +1,18 @@
 """
 Command-line interface.
 
-    python -m certgen design  real.csv [--target 0.5] [--n-rep 12] [--severity]
-    python -m certgen resolve real.csv --n 1000 [--level L] [--alpha .05 --power .8]
-    python -m certgen evaluate real.csv generated.csv [--n 2000]
-    python -m certgen limit   2048 [--dhat 12.3]
+    python -m certgen design   real.csv --n 1000 [--delta D] [--target F] [--severity]
+    python -m certgen test     real.csv generated.csv [--n 1000] [--perm 99]
+    python -m certgen compare  real.csv a.csv b.csv --n 1000 [--rep 30] [--delta D]
+    python -m certgen evaluate real.csv generated.csv [--n 1000] [--perm 99]
+    python -m certgen limit    2048 [--dhat 12.3]
     python -m certgen version
 
 Every subcommand accepts --json for machine-readable output. CSV files are
 read with numpy (header row optional, numeric columns only; non-numeric
 columns are dropped with a notice -- choose and document an encoding for
 mixed-type tables yourself, see the paper's mixed-type section). Rows with
-missing values are dropped. Columns are standardised on the REAL sample only.
+missing values are dropped. Columns are standardised on real rows only.
 
 Every number is computed by the library function of the same name; a
 prescription that the library withholds is printed as "not identified".
@@ -27,8 +28,12 @@ import numpy as np
 
 from . import __version__
 from .baselines import Standardizer
-from .design import fit_floor_law, required_n, resolvable_effect
+from .comparison import paired_pilot, required_n_for_difference, t1_sampler
+from .design import fit_floor_law, required_n
+from .inference import (minimum_detectable_shift, minimum_establishable_margin,
+                        same_law_test)
 from .latent import certification_limit, vacuity_margin
+from .moments import null_moments
 from .report import evaluate
 
 
@@ -78,70 +83,99 @@ def _jsonable(o):
 
 def cmd_design(a) -> dict:
     X = Standardizer().fit_transform(_read_csv(a.real))
+    out = {"rows": int(len(X)), "columns": int(X.shape[1]), "n": a.n,
+           "alpha": a.alpha, "power": a.power}
     law = fit_floor_law(X, n_rep=a.n_rep, seed=a.seed)
-    out = {"rows": int(len(X)), "columns": int(X.shape[1]),
-           "C": law.C, "d_eff": law.d_eff, "r2": law.r2,
-           "d_eff_low": law.d_eff_low, "d_eff_high": law.d_eff_high,
-           "drift_p_value": law.drift_p_value,
-           "single_exponent_ok": law.single_exponent_ok,
-           "n_grid": law.n_grid, "floors": law.floors,
-           "warnings": law.warnings}
+    lo, hi = law.d_eff_ci()
+    out.update({"C": law.C, "d_eff": law.d_eff, "d_eff_ci90": [lo, hi],
+                "drift_p_value": law.drift_p_value,
+                "quadratic_p_value": law.quad_p_value,
+                "admissible": law.single_exponent_ok,
+                "n_grid": law.n_grid, "floors": law.floors,
+                "warnings": law.warnings})
+    if 4 * a.n <= len(X):
+        mom = null_moments(X, a.n, seed=a.seed)
+        out["null_moments"] = {"phi2": mom.phi2, "phi": mom.phi, "sd_d2": mom.sd_d2,
+                               "tau2": mom.tau2, "lam_max": mom.lam_max, "r": mom.r,
+                               "lam_star": mom.lam_star}
+        out["minimum_detectable_shift"] = minimum_detectable_shift(
+            mom, alpha=a.alpha, power=a.power)
+        out["minimum_establishable_margin"] = {
+            m: minimum_establishable_margin(mom, alpha=a.alpha, power=a.power, mode=m)
+            for m in ("free", "debiased")}
+    else:
+        out["null_moments"] = None
+        out["note"] = f"N = {len(X)} < 4n: detectability needs N >= 4n real rows"
+    pilot = paired_pilot(X, t1_sampler(X), t1_sampler(X), a.n, n_rep=a.rep,
+                         alpha=a.alpha, power=a.power, seed=a.seed)
+    out["t1_pilot"] = {"sd_pair": pilot.sd_pair, "mdd": pilot.mdd,
+                       "sd_pair_ci90": list(pilot.sd_pair_ci90())}
+    if a.delta is not None:
+        out["required_n_for_delta"] = required_n_for_difference(pilot, a.delta)
     if a.target is not None:
-        out["required_n"] = required_n(law, a.target)
+        out["required_n_for_floor"] = required_n(law, a.target)
         out["required_n_range"] = law.required_n_range(a.target)
-        iv = law.required_n_interval(a.target, calibrate=True)
-        out["required_n_interval"] = {k: iv[k] for k in
-                                      ("n_lo", "n_med", "n_hi", "applied_level",
-                                       "calibrated", "calibration_refused")}
     if a.severity:
         sp = law.severity_panel(seeds=tuple(range(a.seeds)))
         out["severity"] = {k: sp[k] for k in ("drift_observed", "drift_50",
-                                               "drift_50_ci90", "sd_within",
-                                               "sd_between", "n_seeds")}
+                                               "drift_50_ci90", "n_seeds")}
     if not a.json:
         print(law.summary())
+        if out["null_moments"] is not None:
+            m = out["null_moments"]
+            print(f"same-law moments at n={a.n}: phi2={m['phi2']:.4g} "
+                  f"sd(D^2)={m['sd_d2']:.3g} r={m['r']:.3f} lam*={m['lam_star']:.3f}")
+            print(f"  minimum detectable shift (alpha={a.alpha}, power={a.power}): "
+                  f"{_fmt(out['minimum_detectable_shift'])}")
+            em = out["minimum_establishable_margin"]
+            print(f"  smallest establishable equivalence margin: assumption-free "
+                  f"{_fmt(em['free'])}, debiased {_fmt(em['debiased'])}")
+        else:
+            print(out["note"])
+        print(f"T1 paired pilot at n={a.n}: sd_pair={pilot.sd_pair:.4g}, "
+              f"MDD={pilot.mdd:.4g} (D^2 scale)")
+        if a.delta is not None:
+            print(f"  required n to resolve {a.delta}: {_fmt(out['required_n_for_delta'])}")
         if a.target is not None:
-            print(f"required_n(target={a.target}) = {_fmt(out['required_n'])}")
-            rr = out["required_n_range"]
-            print(f"  half-fit range: low {_fmt(rr['n_low_fit'])}  high "
-                  f"{_fmt(rr['n_high_fit'])}  ratio {_fmt(rr['ratio'])}")
-            iv = out["required_n_interval"]
-            print(f"  interval (requested delivered 0.90): [{_fmt(iv['n_lo'])}, "
-                  f"{_fmt(iv['n_hi'])}]"
-                  + (" (outside the calibration regime: uncalibrated)"
-                     if iv["calibration_refused"] else ""))
-        if a.severity:
-            s = out["severity"]
-            print(f"severity: drift_50 = {_fmt(s['drift_50'])} combined CI90 "
-                  f"[{_fmt(s['drift_50_ci90'][0])}, {_fmt(s['drift_50_ci90'][1])}]"
-                  f" over {s['n_seeds']} seeds; observed drift "
-                  f"{_fmt(s['drift_observed'])}")
+            print(f"  required n for floor {a.target}: {_fmt(out['required_n_for_floor'])}")
     return out
 
 
-def cmd_resolve(a) -> dict:
-    X = Standardizer().fit_transform(_read_csv(a.real))
-    law = fit_floor_law(X, n_rep=a.n_rep, seed=a.seed)
-    eff = resolvable_effect(law, a.n, reference_level=a.level,
-                            alpha=a.alpha, power=a.power)
-    out = {"n": a.n, "alpha": a.alpha, "power": a.power,
-           "reference_level": a.level, "resolvable_effect": eff,
-           "single_exponent_ok": law.single_exponent_ok}
+def cmd_test(a) -> dict:
+    res = same_law_test(_read_csv(a.real), _read_csv(a.generated), n=a.n,
+                        n_perm=a.perm, seed=a.seed)
+    out = {"n": res.n, "n_perm": res.n_perm, "d2": res.observed,
+           "p_hi": res.p_hi, "p_lo": res.p_lo}
     if not a.json:
-        print(f"smallest resolvable difference at n = {a.n} per side "
-              f"(alpha = {a.alpha}, power = {a.power}): {_fmt(eff)}")
+        print(res.summary())
+    return out
+
+
+def cmd_compare(a) -> dict:
+    Xr = _read_csv(a.real)
+    st = Standardizer().fit(Xr)
+    A, B = st.transform(_read_csv(a.a)), st.transform(_read_csv(a.b))
+    pilot = paired_pilot(st.transform(Xr), A, B, a.n, n_rep=a.rep,
+                         alpha=a.alpha, power=a.power, seed=a.seed)
+    out = {"n": a.n, "n_rep": a.rep, "mean_diff": pilot.mean_diff,
+           "sd_pair": pilot.sd_pair, "mdd": pilot.mdd,
+           "sd_pair_ci90": list(pilot.sd_pair_ci90())}
+    if a.delta is not None:
+        out["required_n_for_delta"] = required_n_for_difference(pilot, a.delta)
+    if not a.json:
+        print(f"paired difference D^2(X,A) - D^2(X,B) at n={a.n}: mean "
+              f"{pilot.mean_diff:+.4g}, sd {pilot.sd_pair:.4g}, MDD {pilot.mdd:.4g}")
+        if a.delta is not None:
+            print(f"  required n to resolve {a.delta}: {_fmt(out['required_n_for_delta'])}")
     return out
 
 
 def cmd_evaluate(a) -> dict:
     Xr, Xg = _read_csv(a.real), _read_csv(a.generated)
-    n = a.n or min(len(Xr) // 2, len(Xg))
-    rep = evaluate(Xr, Xg[:n] if len(Xg) > n else Xg, n_per_side=n,
-                   seed=a.seed)
-    out = _jsonable(rep.to_dict())
+    rep = evaluate(Xr, Xg, n_per_side=a.n, n_perm=a.perm, seed=a.seed)
     if not a.json:
         print(rep.summary())
-    return out
+    return _jsonable(rep.to_dict())
 
 
 def cmd_limit(a) -> dict:
@@ -150,7 +184,9 @@ def cmd_limit(a) -> dict:
            "d_star_limit_measured": cl["d_star_limit_measured"],
            "in_tabulated_range": cl["in_tabulated_range"],
            "warnings": cl["warnings"],
-           "note": ("limits what can be certified, not what can be achieved")}
+           "note": ("beyond this dimension a certificate through the empirical "
+                    "measure is no better than the constant baseline; it limits "
+                    "what can be certified, not what can be achieved")}
     if "d_star_limit_measured_ci90" in cl:
         out["d_star_limit_measured_ci90"] = cl["d_star_limit_measured_ci90"]
     if a.dhat is not None:
@@ -175,29 +211,46 @@ def main(argv: Optional[List[str]] = None) -> int:
         sp.add_argument("--seed", type=int, default=0)
         sp.add_argument("--json", action="store_true", help="print JSON")
 
-    d = sub.add_parser("design", help="fit the floor law; optional sizing")
+    def rates(sp):
+        sp.add_argument("--alpha", type=float, default=0.05)
+        sp.add_argument("--power", type=float, default=0.80)
+
+    d = sub.add_parser("design", help="floor law, detectability and sizing")
     common(d)
-    d.add_argument("--n-rep", type=int, default=12)
+    rates(d)
+    d.add_argument("--n", type=int, required=True, help="planned per-side size")
+    d.add_argument("--n-rep", type=int, default=20)
+    d.add_argument("--rep", type=int, default=30, help="pilot replicates")
+    d.add_argument("--delta", type=float, default=None,
+                   help="difference in D^2 to resolve between two generators")
     d.add_argument("--target", type=float, default=None,
-                   help="target ABSOLUTE floor for required_n")
+                   help="target ABSOLUTE floor for the bias-based rule")
     d.add_argument("--severity", action="store_true")
     d.add_argument("--seeds", type=int, default=8)
     d.set_defaults(fn=cmd_design)
 
-    r = sub.add_parser("resolve", help="smallest resolvable difference at n")
-    common(r)
-    r.add_argument("--n", type=int, required=True)
-    r.add_argument("--n-rep", type=int, default=12)
-    r.add_argument("--level", type=float, default=None,
-                   help="discrepancy level the models sit at (e.g. D_T1)")
-    r.add_argument("--alpha", type=float, default=0.05)
-    r.add_argument("--power", type=float, default=0.80)
-    r.set_defaults(fn=cmd_resolve)
+    t = sub.add_parser("test", help="exact same-law permutation test")
+    common(t)
+    t.add_argument("generated", help="CSV of generated rows")
+    t.add_argument("--n", type=int, default=None)
+    t.add_argument("--perm", type=int, default=99)
+    t.set_defaults(fn=cmd_test)
 
-    e = sub.add_parser("evaluate", help="floor-corrected report + leakage")
+    c = sub.add_parser("compare", help="paired pilot of two generated samples")
+    common(c)
+    rates(c)
+    c.add_argument("a", help="CSV of generator A")
+    c.add_argument("b", help="CSV of generator B")
+    c.add_argument("--n", type=int, required=True)
+    c.add_argument("--rep", type=int, default=30)
+    c.add_argument("--delta", type=float, default=None)
+    c.set_defaults(fn=cmd_compare)
+
+    e = sub.add_parser("evaluate", help="full report of a generated sample")
     common(e)
     e.add_argument("generated", help="CSV of generated rows")
     e.add_argument("--n", type=int, default=None)
+    e.add_argument("--perm", type=int, default=99)
     e.set_defaults(fn=cmd_evaluate)
 
     lm = sub.add_parser("limit", help="certification limit at N")

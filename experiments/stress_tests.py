@@ -1,20 +1,21 @@
 """Four stress tests of the procedures on synthetic laws.
 
-memorisation (Section 5.2)
-    Skill, tail p-values and leakage verdict of evaluate() for a generator
-    that returns half of the training rows, an exact copy of the training
-    data, and a fresh draw from the same six-dimensional copula.
-goodness_of_fit_power (Section 4.2)
+memorisation (Section 4.4)
+    Skill, permutation p-values, leakage test and validity verdict of
+    certgen.evaluate for a generator that returns half of the real rows, an
+    exact copy of them, and a fresh draw from the same six-dimensional
+    copula.
+goodness_of_fit_power (Section 7.2)
     Against the two-scale floor n^(-1/2) + 0.35 n^(-1/8), with 3% noise on
     log f: the probability that R^2 < 0.95 and the power of the calibrated
     curvature test on grids of 4, 6 and 8 points; on the single power law
     n^(-0.2), the size of the calibrated test and the rejection rate of a
     fixed threshold of 1.25 on the drift.
-tied_observations (Section 9)
+tied_observations (Section 10)
     The three dimension estimators on a six-dimensional copula quantised to
     50, 20 and 10 levels per column, with zero nearest-neighbour distances
     excluded (the library's rule) and, for comparison, replaced by 1e-12.
-mdd_proxy (Section 5.4)
+mdd_proxy (Section 5.1)
     The floor proxy of the paired standard deviation, at the floor level and
     rescaled to the level of the models, against the standard deviation of
     D_A - D_B measured over 200 replicates for three generators.
@@ -41,20 +42,22 @@ def slope_d(ns, fs):
 
 
 def memorisation():
-    X = cg.data.gaussian_copula(1200, 6, seed=11)
+    X = cg.data.gaussian_copula(2400, 6, seed=11)
     cases = {}
-    for tag, gen in [("memoriser_subset", X[:600]),
+    for tag, gen in [("memoriser_subset", X[:1200]),
                      ("exact_copy", X.copy()),
-                     ("fresh_draw", cg.data.gaussian_copula(1200, 6, seed=777))]:
-        r = cg.evaluate(X, gen, n_per_side=400, n_rep=10)
+                     ("fresh_draw", cg.data.gaussian_copula(2400, 6, seed=777))]:
+        r = cg.evaluate(X, gen, n_per_side=400, n_perm=99, n_self=8, seed=0)
         cases[tag] = {"skill_T1": r.skill["T1_marginals"],
                       "skill_T2": r.skill["T2_gaussian"],
-                      "p_hi": r.p_value, "p_lo": r.p_value_low,
-                      "dup_fraction": r.duplicate_fraction,
-                      "leakage_suspected": r.leakage_suspected,
+                      "p_hi": r.test.p_hi, "p_lo": r.test.p_lo,
+                      "leakage_p": r.leakage.p_value,
+                      "near_duplicate_ratio": r.leakage.dcr_frac_ratio,
+                      "overlap": r.leakage.overlap_gen,
+                      "dispersion_ratio": r.dispersion_ratio,
                       "valid": r.valid}
         print(f"  {tag:<18} skill(T2)={r.skill['T2_gaussian']:+.3f} "
-              f"p_lo={r.p_value_low:.3f} valid={r.valid}")
+              f"p_lo={r.test.p_lo:.3f} leakage p={r.leakage.p_value:.3f} valid={r.valid}")
     return cases
 
 

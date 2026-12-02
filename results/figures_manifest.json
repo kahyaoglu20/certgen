@@ -1,30 +1,47 @@
 {
  "_definition": "sha256 of every artifact each manuscript figure is drawn from (tools/make_figures.py)",
  "figures": {
-  "fig_floor_laws.pdf": {
+  "fig_overview.pdf": {
    "inputs": {
-    "benchmark_floor_laws.json": "1e9cd575321196c5432fb81b9c78060cffa744d474f85a823c3449d5f708fb0d"
+    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
+    "trained_generators.json": "7511029088d119ccc0a44b3c1928f4ca913a7ffd01f59ebe4288678b8f343c48"
    }
   },
-  "fig_curvature_test.pdf": {
+  "fig_affine.pdf": {
    "inputs": {
-    "curvature_test_size.json": "d8370bddbf82cf850eda05b350adc3dbdcb482cb816ca450add9deaf9e79c923",
-    "curvature_test_power.json": "209c46b80a2b2c57e6577a682a8abeff5bf6e8c8cd7265136025c2116b49c6a5"
+    "affine_moments.json": "012c239ab8f2a95b77e963dd76aef28d48dd4c0b18cc4a5cd008e40e2620bf4c"
    }
   },
-  "fig_reference_tables.pdf": {
+  "fig_statistics.pdf": {
    "inputs": {
-    "reference_tables.json": "ee4596dd30dadd1013551012d6fc6203268bea84cf665b2c1ee09a9715899e58"
+    "statistic_comparison.json": "618d05bfe3d1f95ee0ebdb641a91866e59bf48eeb5a5319aeb5e72f1fa440b3a"
    }
   },
   "fig_resolution_atlas.pdf": {
    "inputs": {
-    "resolution_atlas.json": "bb74809a23e5133c2aebe764e09ac690482f055b4a2b308a92e939908f843588"
+    "resolution_atlas.json": "3c35da7328bed97ab55eedb40fe4a25b87068b4de0cbc4836208de7de5bc6206",
+    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
    }
   },
-  "fig_plan_pullback.pdf": {
+  "fig_prescription.pdf": {
    "inputs": {
-    "plan_pullback_vae.json": "3d1f35ca28910eb299df9aaab980138de70243c9fe8be685f9ec713d8daba998"
+    "prescription_validation.json": "273e0516d3137427bf8999e7e274ef9d6d1d9d2a0c72f001fafd26be3373b9fa",
+    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
+   }
+  },
+  "fig_trained_generators.pdf": {
+   "inputs": {
+    "trained_generators.json": "7511029088d119ccc0a44b3c1928f4ca913a7ffd01f59ebe4288678b8f343c48"
+   }
+  },
+  "fig_statistical_term.pdf": {
+   "inputs": {
+    "statistical_term.json": "c309c0048de160ea4cd508f4cce93668bc92dcdcb03df3938c86bd41d84db544"
+   }
+  },
+  "fig_ppc_cost.pdf": {
+   "inputs": {
+    "plan_pullback_cost.json": "18b0b732692926c2ce2210add26780413f51fab97ffd281ea29f266f07b21e88"
    }
   }
  }

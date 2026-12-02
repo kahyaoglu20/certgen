@@ -1,4 +1,4 @@
-"""Cost of one exact two-sample W2 (Section 3.5, Appendix B.2).
+"""Cost of one exact two-sample W2 (Section 3.7).
 
 Wall time of a dense squared-Euclidean cost matrix followed by an exact
 linear assignment (scipy linear_sum_assignment) on standard normal samples,

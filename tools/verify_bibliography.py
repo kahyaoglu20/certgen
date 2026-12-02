@@ -39,7 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIB = os.path.join(ROOT, "paper", "references.bib")
 OUT = os.path.join(ROOT, "results", "bibliography_registry.json")
 LOG = os.path.join(ROOT, "docs", "bibliography.md")
-UA = {"User-Agent": "certgen-bibliography-verifier/3.3"}
+UA = {"User-Agent": "certgen-bibliography-verifier/4.0"}
 try:
     import ssl as _ssl
     import certifi as _certifi
@@ -56,7 +56,15 @@ ARXIV_HINTS = {"dziugaite2017": "1703.11008", "block2022": "2106.04018",
                "lopezpaz2017": "1610.06545", "pope2021": "2104.08894",
                "sajjadi2018": "1806.00035", "xu2019": "1907.00503",
                "kingma2014": "1312.6114", "kingma2015": "1412.6980",
-               "paszke2019": "1912.01703", "salimans2016": "1606.03498"}
+               "paszke2019": "1912.01703", "salimans2016": "1606.03498",
+               "alaa2022": "2102.08921", "binkowski2018": "1801.01401",
+               "chizat2020": "2006.08172", "genevay2019": "1810.02733",
+               "goldfeld2020": "2001.09206", "mbacke2023": "2310.04935",
+               "meehan2020": "2004.05675", "mena2019": "1905.11882",
+               "nadjahi2020": "2003.05783", "naeem2020": "2002.09797",
+               "schreuder2021": "2010.09237", "ho2020": "2006.11239",
+               "kotelnikov2023": "2209.15421", "nichol2021": "2102.09672",
+               "zhang2024": "2310.09656"}
 
 # entries no index covers adequately, with the source they were checked against
 MANUAL = {
@@ -88,6 +96,10 @@ MANUAL = {
                       "10.1145/2641190.2641198 carries the title 'OpenML' "
                       "without the subtitle 'networked science in machine "
                       "learning'",
+    "lehmann2005": "book (Springer Texts in Statistics, third edition, 2005); "
+                   "the Crossref record of DOI 10.1007/0-387-27605-X lists no "
+                   "authors; title and year agree, and OpenAlex agrees on title, "
+                   "first author and year",
     "alimoglu1997": "ICDAR 1997 (Ulm, August 1997), vol. 2, pp. 637-640; "
                     "Crossref DOI 10.1109/ICDAR.1997.620583 agrees on "
                     "authors, title and pages but gives no year, and "
@@ -110,7 +122,7 @@ PAGE_META = {
 }
 
 LATEX_ACCENTS = [(r"\'", ""), (r"\"", ""), (r"\`", ""), (r"\^", ""),
-                 (r"\v", ""), (r"\u", ""),
+                 (r"\v", ""), (r"\u", ""), (r"\c", ""),
                  (r"\~", ""), ("{\\ss}", "ss"), ("\\ss", "ss"), ("{\\i}", "i"),
                  ("\\i", "i"), ("{", ""), ("}", ""), ("~", " "), ("---", "-"),
                  ("--", "-")]

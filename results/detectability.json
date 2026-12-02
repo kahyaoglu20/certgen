@@ -1,0 +1,664 @@
+{
+  "_definition": "predicted minimum detectable shifts, oracle power at them, and the power of the permutation and replicate tests against translations and dilations",
+  "alpha": 0.05,
+  "power": 0.8,
+  "trials": 200,
+  "n_perm": 39,
+  "cells": [
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "phi2": 1.0920082878953787,
+      "sd_d2": 0.11021805668380055,
+      "tau2": 11.011941438952686,
+      "lam_max": 7.496371212888734,
+      "critical": 1.2938107581874656,
+      "predictions": {
+        "top eigenvector": {
+          "u_sigma_u": 7.496371212888731,
+          "delta_min": 0.6710454035857945,
+          "delta_min_cantelli": 1.28453791107573,
+          "oracle_power": 0.7525
+        },
+        "first coordinate": {
+          "u_sigma_u": 3.2109109050961306,
+          "delta_min": 0.5957052112400243,
+          "delta_min_cantelli": 1.069618689004234,
+          "oracle_power": 0.7475
+        },
+        "diagonal": {
+          "u_sigma_u": 6.102617330388387,
+          "delta_min": 0.6481531701832448,
+          "delta_min_cantelli": 1.220436468533484,
+          "oracle_power": 0.735
+        }
+      },
+      "delta_simple": 0.5149176207806638,
+      "lam_star": 0.9504170861264934
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "phi2": 0.6977535337376249,
+      "sd_d2": 0.044246839066291156,
+      "tau2": 11.011941438952686,
+      "lam_max": 7.496371212888734,
+      "critical": 0.7770699757223671,
+      "predictions": {
+        "top eigenvector": {
+          "u_sigma_u": 7.496371212888731,
+          "delta_min": 0.42012485166932456,
+          "delta_min_cantelli": 0.7998008914692053,
+          "oracle_power": 0.8025
+        },
+        "first coordinate": {
+          "u_sigma_u": 3.2109109050961306,
+          "delta_min": 0.3747881414082989,
+          "delta_min_cantelli": 0.6698707741597181,
+          "oracle_power": 0.7475
+        },
+        "diagonal": {
+          "u_sigma_u": 6.102617330388387,
+          "delta_min": 0.40632824528260714,
+          "delta_min_cantelli": 0.7610068621807958,
+          "oracle_power": 0.7175
+        }
+      },
+      "delta_simple": 0.3279659063263814,
+      "lam_star": 0.9683183234488765
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "phi2": 2.5625468476895685,
+      "sd_d2": 0.0839129051533637,
+      "tau2": 8.019466213699904,
+      "lam_max": 3.1587964356089655,
+      "critical": 2.702215813182803,
+      "predictions": {
+        "top eigenvector": {
+          "u_sigma_u": 3.1587964356089624,
+          "delta_min": 0.5354016472866288,
+          "delta_min_cantelli": 0.9789033775113282,
+          "oracle_power": 0.805
+        },
+        "first coordinate": {
+          "u_sigma_u": 0.9976626241812547,
+          "delta_min": 0.4848374774510172,
+          "delta_min_cantelli": 0.8266811933899428,
+          "oracle_power": 0.78
+        },
+        "diagonal": {
+          "u_sigma_u": 3.086346196325347,
+          "delta_min": 0.5338556756675084,
+          "delta_min_cantelli": 0.9744274664802853,
+          "oracle_power": 0.785
+        }
+      },
+      "delta_simple": 0.45665821708502685,
+      "lam_star": 0.8402295876431345
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "phi2": 1.9432155286779318,
+      "sd_d2": 0.03723491748747816,
+      "tau2": 8.019466213699904,
+      "lam_max": 3.1587964356089655,
+      "critical": 2.010267778304368,
+      "predictions": {
+        "top eigenvector": {
+          "u_sigma_u": 3.1587964356089624,
+          "delta_min": 0.3495831526204118,
+          "delta_min_cantelli": 0.631515639255275,
+          "oracle_power": 0.81
+        },
+        "first coordinate": {
+          "u_sigma_u": 0.9976626241812547,
+          "delta_min": 0.3202491836090531,
+          "delta_min_cantelli": 0.5419458775393201,
+          "oracle_power": 0.765
+        },
+        "diagonal": {
+          "u_sigma_u": 3.086346196325347,
+          "delta_min": 0.34867986484696134,
+          "delta_min_cantelli": 0.6288670992316344,
+          "oracle_power": 0.755
+        }
+      },
+      "delta_simple": 0.3041166782121193,
+      "lam_star": 0.8788438359302346
+    }
+  ],
+  "tests": [
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "null",
+      "value": 0.0,
+      "trials": 200,
+      "permutation_hi": 0.03,
+      "permutation_lo": 0.04,
+      "replicate_hi": 0.055,
+      "replicate_lo": 0.075
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 0.3355227017928972,
+      "trials": 200,
+      "permutation_hi": 0.21,
+      "permutation_lo": 0.015,
+      "replicate_hi": 0.24,
+      "replicate_lo": 0.005
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 0.6710454035857945,
+      "trials": 200,
+      "permutation_hi": 0.705,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.665,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 1.0065681053786917,
+      "trials": 200,
+      "permutation_hi": 0.965,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.935,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "first coordinate",
+      "value": 0.5957052112400243,
+      "trials": 200,
+      "permutation_hi": 0.62,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.59,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "diagonal",
+      "value": 0.6481531701832448,
+      "trials": 200,
+      "permutation_hi": 0.69,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.67,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.8,
+      "trials": 200,
+      "permutation_hi": 0.925,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.435,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.9,
+      "trials": 200,
+      "permutation_hi": 0.18,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.055,
+      "replicate_lo": 0.125
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.95,
+      "trials": 200,
+      "permutation_hi": 0.045,
+      "permutation_lo": 0.02,
+      "replicate_hi": 0.035,
+      "replicate_lo": 0.125
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.05,
+      "trials": 200,
+      "permutation_hi": 0.07,
+      "permutation_lo": 0.02,
+      "replicate_hi": 0.12,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.1,
+      "trials": 200,
+      "permutation_hi": 0.105,
+      "permutation_lo": 0.005,
+      "replicate_hi": 0.375,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.2,
+      "trials": 200,
+      "permutation_hi": 0.63,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.96,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "null",
+      "value": 0.0,
+      "trials": 200,
+      "permutation_hi": 0.04,
+      "permutation_lo": 0.04,
+      "replicate_hi": 0.065,
+      "replicate_lo": 0.025
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.21006242583466228,
+      "trials": 200,
+      "permutation_hi": 0.185,
+      "permutation_lo": 0.01,
+      "replicate_hi": 0.22,
+      "replicate_lo": 0.005
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.42012485166932456,
+      "trials": 200,
+      "permutation_hi": 0.725,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.69,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.6301872775039868,
+      "trials": 200,
+      "permutation_hi": 0.99,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.96,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "first coordinate",
+      "value": 0.3747881414082989,
+      "trials": 200,
+      "permutation_hi": 0.59,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.625,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "diagonal",
+      "value": 0.40632824528260714,
+      "trials": 200,
+      "permutation_hi": 0.675,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.68,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.8,
+      "trials": 200,
+      "permutation_hi": 1.0,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.99,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.9,
+      "trials": 200,
+      "permutation_hi": 0.495,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.14,
+      "replicate_lo": 0.005
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.95,
+      "trials": 200,
+      "permutation_hi": 0.13,
+      "permutation_lo": 0.01,
+      "replicate_hi": 0.055,
+      "replicate_lo": 0.15
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.05,
+      "trials": 200,
+      "permutation_hi": 0.095,
+      "permutation_lo": 0.015,
+      "replicate_hi": 0.245,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.1,
+      "trials": 200,
+      "permutation_hi": 0.505,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.815,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "copula_d6",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.2,
+      "trials": 200,
+      "permutation_hi": 0.995,
+      "permutation_lo": 0.0,
+      "replicate_hi": 1.0,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "null",
+      "value": 0.0,
+      "trials": 200,
+      "permutation_hi": 0.065,
+      "permutation_lo": 0.07,
+      "replicate_hi": 0.075,
+      "replicate_lo": 0.075
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 0.2677008236433144,
+      "trials": 200,
+      "permutation_hi": 0.27,
+      "permutation_lo": 0.01,
+      "replicate_hi": 0.24,
+      "replicate_lo": 0.06
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 0.5354016472866288,
+      "trials": 200,
+      "permutation_hi": 0.825,
+      "permutation_lo": 0.005,
+      "replicate_hi": 0.765,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "top eigenvector",
+      "value": 0.8031024709299431,
+      "trials": 200,
+      "permutation_hi": 0.995,
+      "permutation_lo": 0.005,
+      "replicate_hi": 0.985,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "first coordinate",
+      "value": 0.4848374774510172,
+      "trials": 200,
+      "permutation_hi": 0.795,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.695,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "diagonal",
+      "value": 0.5338556756675084,
+      "trials": 200,
+      "permutation_hi": 0.855,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.715,
+      "replicate_lo": 0.005
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.8,
+      "trials": 200,
+      "permutation_hi": 0.955,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.0,
+      "replicate_lo": 0.7
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.9,
+      "trials": 200,
+      "permutation_hi": 0.265,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.005,
+      "replicate_lo": 0.67
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 0.95,
+      "trials": 200,
+      "permutation_hi": 0.085,
+      "permutation_lo": 0.03,
+      "replicate_hi": 0.0,
+      "replicate_lo": 0.47
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.05,
+      "trials": 200,
+      "permutation_hi": 0.055,
+      "permutation_lo": 0.035,
+      "replicate_hi": 0.58,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.1,
+      "trials": 200,
+      "permutation_hi": 0.15,
+      "permutation_lo": 0.005,
+      "replicate_hi": 0.96,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 300,
+      "alternative": "dilation",
+      "value": 1.2,
+      "trials": 200,
+      "permutation_hi": 0.815,
+      "permutation_lo": 0.0,
+      "replicate_hi": 1.0,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "null",
+      "value": 0.0,
+      "trials": 200,
+      "permutation_hi": 0.065,
+      "permutation_lo": 0.04,
+      "replicate_hi": 0.09,
+      "replicate_lo": 0.075
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.1747915763102059,
+      "trials": 200,
+      "permutation_hi": 0.25,
+      "permutation_lo": 0.02,
+      "replicate_hi": 0.255,
+      "replicate_lo": 0.035
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.3495831526204118,
+      "trials": 200,
+      "permutation_hi": 0.915,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.815,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "top eigenvector",
+      "value": 0.5243747289306177,
+      "trials": 200,
+      "permutation_hi": 1.0,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.97,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "first coordinate",
+      "value": 0.3202491836090531,
+      "trials": 200,
+      "permutation_hi": 0.89,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.81,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "diagonal",
+      "value": 0.34867986484696134,
+      "trials": 200,
+      "permutation_hi": 0.88,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.77,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.8,
+      "trials": 200,
+      "permutation_hi": 1.0,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.02,
+      "replicate_lo": 0.59
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.9,
+      "trials": 200,
+      "permutation_hi": 0.705,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.0,
+      "replicate_lo": 0.88
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 0.95,
+      "trials": 200,
+      "permutation_hi": 0.145,
+      "permutation_lo": 0.0,
+      "replicate_hi": 0.005,
+      "replicate_lo": 0.685
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.05,
+      "trials": 200,
+      "permutation_hi": 0.145,
+      "permutation_lo": 0.01,
+      "replicate_hi": 0.85,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.1,
+      "trials": 200,
+      "permutation_hi": 0.575,
+      "permutation_lo": 0.0,
+      "replicate_hi": 1.0,
+      "replicate_lo": 0.0
+    },
+    {
+      "law": "corr_gaussian_d8",
+      "n": 800,
+      "alternative": "dilation",
+      "value": 1.2,
+      "trials": 200,
+      "permutation_hi": 1.0,
+      "permutation_lo": 0.0,
+      "replicate_hi": 1.0,
+      "replicate_lo": 0.0
+    }
+  ],
+  "elapsed_s": 2102.5
+}

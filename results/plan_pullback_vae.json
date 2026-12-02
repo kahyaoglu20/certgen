@@ -52,6 +52,9 @@
    "ppc_over_exact": 1.0673175600374512,
    "lipschitz_over_exact": 13.845171937571601,
    "local_lipschitz_over_exact": 2.0273869354287584,
+   "direct_bound": 7.316354721760603,
+   "exact_direct": 7.0114150689113215,
+   "direct_over_exact": 1.043491884284727,
    "warnings": []
   },
   {
@@ -74,6 +77,9 @@
    "ppc_over_exact": 1.0798506654675009,
    "lipschitz_over_exact": 14.087079053552978,
    "local_lipschitz_over_exact": 2.2383326162577255,
+   "direct_bound": 7.1477216906310534,
+   "exact_direct": 6.835297251553491,
+   "direct_over_exact": 1.0457075131599516,
    "warnings": []
   },
   {
@@ -96,6 +102,9 @@
    "ppc_over_exact": 1.1177297645715856,
    "lipschitz_over_exact": 13.718146570019607,
    "local_lipschitz_over_exact": 2.3614397730414067,
+   "direct_bound": 5.750008386270964,
+   "exact_direct": 5.370722846659841,
+   "direct_over_exact": 1.0706209481368059,
    "warnings": []
   },
   {
@@ -118,6 +127,9 @@
    "ppc_over_exact": 1.0712893881779717,
    "lipschitz_over_exact": 11.575415017066538,
    "local_lipschitz_over_exact": 1.8254562223031774,
+   "direct_bound": 7.371582389891544,
+   "exact_direct": 7.050487814655703,
+   "direct_over_exact": 1.0455421785948467,
    "warnings": []
   },
   {
@@ -140,6 +152,9 @@
    "ppc_over_exact": 1.069854659516651,
    "lipschitz_over_exact": 12.789061445553402,
    "local_lipschitz_over_exact": 2.132428484793216,
+   "direct_bound": 7.351952156484115,
+   "exact_direct": 7.051650676698606,
+   "direct_over_exact": 1.0425859835595406,
    "warnings": []
   },
   {
@@ -162,6 +177,9 @@
    "ppc_over_exact": 1.1067236715246929,
    "lipschitz_over_exact": 14.17049816519197,
    "local_lipschitz_over_exact": 2.502421082664239,
+   "direct_bound": 5.8656743699164,
+   "exact_direct": 5.502748756760819,
+   "direct_over_exact": 1.0659535132709232,
    "warnings": []
   },
   {
@@ -185,6 +203,9 @@
    "ppc_over_exact": 1.105981261566667,
    "lipschitz_over_exact": 92.17609043269859,
    "local_lipschitz_over_exact": 3.3159325319301947,
+   "direct_bound": 7.32669648789171,
+   "exact_direct": 6.856147247651366,
+   "direct_over_exact": 1.0686317290518426,
    "warnings": []
   },
   {
@@ -208,6 +229,9 @@
    "ppc_over_exact": 1.0905647502668185,
    "lipschitz_over_exact": 99.66867572612841,
    "local_lipschitz_over_exact": 3.736655277805022,
+   "direct_bound": 6.959200220479133,
+   "exact_direct": 6.599177058141505,
+   "direct_over_exact": 1.0545557664487062,
    "warnings": []
   },
   {
@@ -231,6 +255,9 @@
    "ppc_over_exact": 1.10970120193692,
    "lipschitz_over_exact": 119.74517069320191,
    "local_lipschitz_over_exact": 5.144282034890804,
+   "direct_bound": 5.438673756360314,
+   "exact_direct": 5.0644535776501645,
+   "direct_over_exact": 1.0738915211626407,
    "warnings": []
   },
   {
@@ -254,6 +281,9 @@
    "ppc_over_exact": 1.0837031897954108,
    "lipschitz_over_exact": 92.86045074764972,
    "local_lipschitz_over_exact": 3.2606719705573854,
+   "direct_bound": 7.276579841074318,
+   "exact_direct": 6.923041506460454,
+   "direct_over_exact": 1.0510669095778133,
    "warnings": []
   },
   {
@@ -277,6 +307,9 @@
    "ppc_over_exact": 1.0891085315023266,
    "lipschitz_over_exact": 96.00498346080695,
    "local_lipschitz_over_exact": 3.5789364654666747,
+   "direct_bound": 7.177519737773404,
+   "exact_direct": 6.777869501951322,
+   "direct_over_exact": 1.0589639909276838,
    "warnings": []
   },
   {
@@ -300,6 +333,9 @@
    "ppc_over_exact": 1.150148797840972,
    "lipschitz_over_exact": 119.88584544480993,
    "local_lipschitz_over_exact": 4.616534280974918,
+   "direct_bound": 5.814411811969006,
+   "exact_direct": 5.3465172830182315,
+   "direct_over_exact": 1.0875138906661566,
    "warnings": []
   }
  ],
@@ -308,6 +344,11 @@
    "min": 1.0673175600374512,
    "median": 1.0898366408845725,
    "max": 1.150148797840972
+  },
+  "direct_over_exact": {
+   "min": 1.0425859835595406,
+   "median": 1.056759878688195,
+   "max": 1.0875138906661566
   },
   "lipschitz_over_exact": {
    "min": 11.575415017066538,
@@ -320,9 +361,10 @@
    "max": 5.144282034890804
   },
   "all_ppc_valid": true,
+  "all_direct_valid": true,
   "cells": 12
  },
- "torch": "2.14.1+cpu",
- "platform": "Windows AMD64, Python 3.13.3",
- "elapsed_s": 37.3
+ "torch": "2.15.0+cu132",
+ "platform": "Windows AMD64, Python 3.13.9",
+ "elapsed_s": 92.1
 }

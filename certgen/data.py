@@ -4,7 +4,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.stats import norm
 
-__all__ = ["gaussian_copula", "curved_manifold"]
+__all__ = ["gaussian_copula", "curved_manifold", "correlated_gaussian",
+           "scalar_affine"]
 
 
 def gaussian_copula(n: int, d: int = 8, rho: float = 0.8,
@@ -42,3 +43,22 @@ class curved_manifold:
     def sample(self, n: int, seed: int = 0) -> np.ndarray:
         t = np.random.default_rng(20_000 + seed).normal(size=(n, self.m))
         return (t @ self.A + 0.3 * np.tanh(t) @ self.B) / self._scale
+
+
+def correlated_gaussian(n: int, d: int = 8, rho: float = 0.6,
+                        seed: int = 0) -> np.ndarray:
+    """Centred Gaussian with correlation rho^|i-j| and unit variances."""
+    rng = np.random.default_rng(seed)
+    C = rho ** np.abs(np.subtract.outer(np.arange(d), np.arange(d)))
+    return rng.normal(size=(n, d)) @ np.linalg.cholesky(C).T
+
+
+def scalar_affine(Y: np.ndarray, v=None, lam: float = 1.0, c=None) -> np.ndarray:
+    """Rows c + v + lam (y - c): a translation by v and an isotropic dilation
+    by lam about the centre c (default: the mean of Y). For lam > 0 the
+    optimal assignment of any sample X with the image equals its assignment
+    with Y (certgen.moments)."""
+    Y = np.asarray(Y, float)
+    c = Y.mean(0) if c is None else np.asarray(c, float)
+    v = np.zeros(Y.shape[1]) if v is None else np.asarray(v, float)
+    return c + v + lam * (Y - c)

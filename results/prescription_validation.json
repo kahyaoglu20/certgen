@@ -1,0 +1,1859 @@
+{
+ "solves": [
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 1.9615618594053907
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 4.518961202049341
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 3.9065204821028896
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 3.1821498044885033
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 2.996447954720139
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 1.9632713638965944
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 16384,
+   "rep": 0,
+   "d": 2.6794798238858766
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 16384,
+   "rep": 1,
+   "d": 2.9335944329550285
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 16384,
+   "rep": 2,
+   "d": 3.7061518407379217
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 16384,
+   "rep": 3,
+   "d": 3.3413063108200087
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 32768,
+   "rep": 0,
+   "d": 1568.4366847467306
+  },
+  {
+   "tag": "MiniBooNE:E1",
+   "n": 32768,
+   "rep": 1,
+   "d": 2.1023493146354535
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 4.2615453796953116
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 4.286904554241411
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 4.2944497593673745
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 4.269476711658109
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 4.2824688528393775
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 4.263888893837365
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 16384,
+   "rep": 0,
+   "d": 4.103984848257309
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 16384,
+   "rep": 1,
+   "d": 4.105762049047356
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 16384,
+   "rep": 2,
+   "d": 4.112657251267555
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 16384,
+   "rep": 3,
+   "d": 4.101099572522208
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 32768,
+   "rep": 0,
+   "d": 3.9390179826902365
+  },
+  {
+   "tag": "MiniBooNE:E1r",
+   "n": 32768,
+   "rep": 1,
+   "d": 3.928509786322096
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.5257760121383966
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.6059980429581465
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.4749000475381847
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.6104300445614603
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.5016403236050165
+  },
+  {
+   "tag": "adult:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.4963433571840816
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.4419184571691706
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.43839590978818216
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.42988066590854074
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.4315076192335566
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.4434673002453001
+  },
+  {
+   "tag": "adult:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.433675448645183
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.6931898062717541
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.6573653642259779
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.6209674957430749
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.6255607990640928
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.6480099383936784
+  },
+  {
+   "tag": "bank-marketing:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.6270483777958381
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.6431485092856652
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.6330813855016242
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.6329379222659802
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.6453972592386561
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.6489728815449749
+  },
+  {
+   "tag": "bank-marketing:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.6358178145051626
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.949788518552846
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 1.3125659877162363
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 1.063584898002695
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.9628042037470657
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.9776424883781067
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 1.0466657474956804
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 16384,
+   "rep": 0,
+   "d": 0.874411254938484
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 16384,
+   "rep": 1,
+   "d": 0.8148619985829844
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 16384,
+   "rep": 2,
+   "d": 0.9231537592170681
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 16384,
+   "rep": 3,
+   "d": 0.94789201004211
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 32768,
+   "rep": 0,
+   "d": 0.6989457036747363
+  },
+  {
+   "tag": "census-income:E1",
+   "n": 32768,
+   "rep": 1,
+   "d": 0.7903761922221109
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.6543855016668204
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.656554764673301
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.6420595804913873
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.6462878732688891
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.6547592777630654
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.6790471211910121
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 16384,
+   "rep": 0,
+   "d": 0.5785801307564877
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 16384,
+   "rep": 1,
+   "d": 0.5699878490814596
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 16384,
+   "rep": 2,
+   "d": 0.575675051100911
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 16384,
+   "rep": 3,
+   "d": 0.5775234007885592
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 32768,
+   "rep": 0,
+   "d": 0.4752393682049441
+  },
+  {
+   "tag": "census-income:E1r",
+   "n": 32768,
+   "rep": 1,
+   "d": 0.4903671502960119
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 2.7904940211604967
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 2.965770112774365
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 3.292576337312698
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 3.090398231273793
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 3.1713847500515335
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 3.2873539053734597
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 16384,
+   "rep": 0,
+   "d": 2.2316025132138684
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 16384,
+   "rep": 1,
+   "d": 2.4857908338764267
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 16384,
+   "rep": 2,
+   "d": 2.4845401788873875
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 16384,
+   "rep": 3,
+   "d": 2.8341140781233047
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 32768,
+   "rep": 0,
+   "d": 2.2192282586831253
+  },
+  {
+   "tag": "covertype:E1",
+   "n": 32768,
+   "rep": 1,
+   "d": 2.267284217640692
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 1.4075318712059806
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 1.422286358139721
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 1.4371376812960404
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 1.4629825226947166
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 1.4608492344590382
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 1.4584232716787158
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 16384,
+   "rep": 0,
+   "d": 1.2157665512752946
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 16384,
+   "rep": 1,
+   "d": 1.234042821705777
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 16384,
+   "rep": 2,
+   "d": 1.2446500708033983
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 16384,
+   "rep": 3,
+   "d": 1.2172489693366624
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 32768,
+   "rep": 0,
+   "d": 1.0809197047861097
+  },
+  {
+   "tag": "covertype:E1r",
+   "n": 32768,
+   "rep": 1,
+   "d": 1.057569324842224
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 1.5126370772628253
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.9771664827917675
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.9975874926078375
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.5728747002964412
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 1.153318247665296
+  },
+  {
+   "tag": "electricity:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.6334398893183412
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.47893568296137534
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.47212573298496874
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.4813958481245978
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.48802079054860437
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.4854689666397897
+  },
+  {
+   "tag": "electricity:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.487167249067749
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 3.726795724667571
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 3.731313064469965
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 3.7159620405661906
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 3.7096270920963983
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 3.744501126386411
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 3.718535820770383
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 16384,
+   "rep": 0,
+   "d": 3.556257106016806
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 16384,
+   "rep": 1,
+   "d": 3.5445313320011924
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 16384,
+   "rep": 2,
+   "d": 3.541838752229311
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 16384,
+   "rep": 3,
+   "d": 3.537697081360639
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 32768,
+   "rep": 0,
+   "d": 3.377994891461256
+  },
+  {
+   "tag": "higgs:E1",
+   "n": 32768,
+   "rep": 1,
+   "d": 3.3800715955039426
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 3.9360814239236293
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 3.9332974239178387
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 3.9260238622068018
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 3.9325690561899
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 3.948027166105634
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 3.9345634251290846
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 16384,
+   "rep": 0,
+   "d": 3.7836065954791733
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 16384,
+   "rep": 1,
+   "d": 3.778826401643703
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 16384,
+   "rep": 2,
+   "d": 3.7798438315603455
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 16384,
+   "rep": 3,
+   "d": 3.776499830022574
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 32768,
+   "rep": 0,
+   "d": 3.6291178962382435
+  },
+  {
+   "tag": "higgs:E1r",
+   "n": 32768,
+   "rep": 1,
+   "d": 3.631389383141833
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 0,
+   "d": 1.9829758312549688
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 1,
+   "d": 1.6826901361889806
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 2,
+   "d": 2.1017187169456526
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 3,
+   "d": 2.210248181262784
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 4,
+   "d": 2.388057454671062
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 8192,
+   "rep": 5,
+   "d": 1.1418337240759282
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 16384,
+   "rep": 0,
+   "d": 1.8454719110110565
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 16384,
+   "rep": 1,
+   "d": 1.5363027369665605
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 16384,
+   "rep": 2,
+   "d": 1.262685216984527
+  },
+  {
+   "tag": "shuttle:E1",
+   "n": 16384,
+   "rep": 3,
+   "d": 1.5548435843320902
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 0,
+   "d": 0.6398033712177968
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 1,
+   "d": 0.6252568662518723
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 2,
+   "d": 0.6174991719004024
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 3,
+   "d": 0.6191165374114037
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 4,
+   "d": 0.6296414112279695
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 8192,
+   "rep": 5,
+   "d": 0.6326822599335262
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 16384,
+   "rep": 0,
+   "d": 0.5214174616284565
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 16384,
+   "rep": 1,
+   "d": 0.5111995632930615
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 16384,
+   "rep": 2,
+   "d": 0.5165698158622365
+  },
+  {
+   "tag": "shuttle:E1r",
+   "n": 16384,
+   "rep": 3,
+   "d": 0.5179632391904956
+  }
+ ],
+ "_definition": "floor measured on rows outside the pool, beyond the fitting grid (n at least twice its largest size) and at its edge, against the fitted floor law and its prescription interval",
+ "plan": {
+  "8192": 6,
+  "16384": 4,
+  "32768": 2
+ },
+ "rows": [
+  {
+   "dataset": "adult:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.5137081678717066,
+   "predicted_floor": 0.5520575563643488,
+   "relative_error": 0.07465209021597574,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 10846.19617277413,
+   "point_over_n": 1.3239985562468422,
+   "interval": [
+    8411.533089361275,
+    15499.394224144055
+   ],
+   "covered": false,
+   "interval_envelope": [
+    8081.222398713194,
+    15499.394224144055
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.3661712631569394,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 13.20665425016671,
+   "outside_max_norm": 12.898389413373332
+  },
+  {
+   "dataset": "adult:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.43603567921668257,
+   "predicted_floor": 0.4365301925369346,
+   "relative_error": 0.0011341120550969475,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 8229.397420832052,
+   "point_over_n": 1.0045651148476626,
+   "interval": [
+    8100.636254150575,
+    8374.55167163296
+   ],
+   "covered": true,
+   "interval_envelope": [
+    7554.462414575696,
+    9003.89805927445
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1047522360385311,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 5.360866023183564,
+   "outside_max_norm": 5.4722223689813925
+  },
+  {
+   "dataset": "bank-marketing:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.6375291580947582,
+   "predicted_floor": 1.1097364664762546,
+   "relative_error": 0.7406834689611335,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 851277.6684118033,
+   "point_over_n": 103.91573100730021,
+   "interval": [
+    47492.38234710501,
+    851404960886346.2
+   ],
+   "covered": false,
+   "interval_envelope": [
+    47492.38234710501,
+    851404960886346.2
+   ],
+   "covered_envelope": false,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 94.87319904360923,
+   "outside_max_norm": 31.240048417114174
+  },
+  {
+   "dataset": "bank-marketing:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.639483161895414,
+   "predicted_floor": 0.6385773661040421,
+   "relative_error": -0.0014164497915584162,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 8134.632920869461,
+   "point_over_n": 0.9929971827233228,
+   "interval": [
+    7997.439608126137,
+    8290.316397114697
+   ],
+   "covered": true,
+   "interval_envelope": [
+    7498.558201524708,
+    8859.802555741335
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 5.7783200673230875,
+   "outside_max_norm": 6.046027033471019
+  },
+  {
+   "dataset": "census-income:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 1.0121541179368936,
+   "predicted_floor": 1.012907692662041,
+   "relative_error": 0.0007445256723190852,
+   "admissible": true,
+   "qualifies": false,
+   "n_point_full_fit": 8217.916137144712,
+   "point_over_n": 1.0031635909600478,
+   "interval": [
+    7405.963767086193,
+    9366.958855066114
+   ],
+   "covered": true,
+   "interval_envelope": [
+    5542.873823848171,
+    13648.842391863685
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.6597229185503504,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 58.74669274752777,
+   "outside_max_norm": 63.17690186167107
+  },
+  {
+   "dataset": "census-income:E1",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 0.8987825070777761,
+   "predicted_floor": 0.8602789193308047,
+   "relative_error": -0.042839716442811704,
+   "admissible": true,
+   "qualifies": false,
+   "n_point_full_fit": 13605.632075156958,
+   "point_over_n": 0.8304218795872167,
+   "interval": [
+    11861.099373730865,
+    16250.977582239733
+   ],
+   "covered": false,
+   "interval_envelope": [
+    8197.714361003385,
+    26132.361468508745
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.6597229185503504,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 58.74669274752777,
+   "outside_max_norm": 63.17690186167107
+  },
+  {
+   "dataset": "census-income:E1",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 0.7446609479484236,
+   "predicted_floor": 0.7306488285225281,
+   "relative_error": -0.018816777574411025,
+   "admissible": true,
+   "qualifies": false,
+   "n_point_full_fit": 30229.944459168622,
+   "point_over_n": 0.9225446917470893,
+   "interval": [
+    24738.145316582948,
+    39461.15158280748
+   ],
+   "covered": true,
+   "interval_envelope": [
+    15234.250345729113,
+    73089.85071295398
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.6597229185503504,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 58.74669274752777,
+   "outside_max_norm": 63.17690186167107
+  },
+  {
+   "dataset": "census-income:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.6545723897149429,
+   "predicted_floor": 0.6539206108375246,
+   "relative_error": -0.0009957323096108084,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 8153.791805838446,
+   "point_over_n": 0.9953359137986384,
+   "interval": [
+    8024.118591842126,
+    8299.839931422632
+   ],
+   "covered": true,
+   "interval_envelope": [
+    7292.28626213587,
+    9186.647986132559
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1407925151173628,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 5.941591268647006,
+   "outside_max_norm": 6.917370653909913
+  },
+  {
+   "dataset": "census-income:E1r",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 0.5765992259447351,
+   "predicted_floor": 0.5641263708236682,
+   "relative_error": -0.02163175835109843,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 14785.987670638966,
+   "point_over_n": 0.9024650677880228,
+   "interval": [
+    14467.516934625588,
+    15151.27828996756
+   ],
+   "covered": false,
+   "interval_envelope": [
+    12731.46389052896,
+    17347.84600339046
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1407925151173628,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 5.941591268647006,
+   "outside_max_norm": 6.917370653909913
+  },
+  {
+   "dataset": "census-income:E1r",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 0.482803259250478,
+   "predicted_floor": 0.486662382228771,
+   "relative_error": 0.007993158505773312,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 34015.38007010265,
+   "point_over_n": 1.0380670187409256,
+   "interval": [
+    32977.345939662046,
+    35215.54694271792
+   ],
+   "covered": false,
+   "interval_envelope": [
+    27774.14902217383,
+    42237.98484149985
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1407925151173628,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 5.941591268647006,
+   "outside_max_norm": 6.917370653909913
+  },
+  {
+   "dataset": "covertype:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 3.1308914906626635,
+   "predicted_floor": 3.20350762399075,
+   "relative_error": 0.02319343661211226,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 9135.36851467384,
+   "point_over_n": 1.1151572893888966,
+   "interval": [
+    7049.335881192199,
+    13243.62756853076
+   ],
+   "covered": true,
+   "interval_envelope": [
+    6937.1329896742545,
+    13243.62756853076
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.376136214881977,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 63.42457057264658,
+   "outside_max_norm": 63.432932666137745
+  },
+  {
+   "dataset": "covertype:E1",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 2.4851655063819074,
+   "predicted_floor": 2.768855825032854,
+   "relative_error": 0.11415349115478612,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 27389.396899998566,
+   "point_over_n": 1.6717161193846781,
+   "interval": [
+    18592.68411915862,
+    48550.100350910696
+   ],
+   "covered": false,
+   "interval_envelope": [
+    17687.913510760034,
+    48550.100350910696
+   ],
+   "covered_envelope": false,
+   "drift_50": 1.376136214881977,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 63.42457057264658,
+   "outside_max_norm": 63.432932666137745
+  },
+  {
+   "dataset": "covertype:E1",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 2.2432562381619086,
+   "predicted_floor": 2.3931775664912562,
+   "relative_error": 0.06683201222353041,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 44566.65647141348,
+   "point_over_n": 1.3600664206363977,
+   "interval": [
+    28476.73570669768,
+    86152.82785535109
+   ],
+   "covered": true,
+   "interval_envelope": [
+    26786.020971155955,
+    86152.82785535109
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.376136214881977,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 63.42457057264658,
+   "outside_max_norm": 63.432932666137745
+  },
+  {
+   "dataset": "covertype:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 1.447780476487378,
+   "predicted_floor": 1.4462738745067518,
+   "relative_error": -0.0010406287452373597,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 8148.597271846163,
+   "point_over_n": 0.9947018154109085,
+   "interval": [
+    7526.675840820051,
+    8953.471118937168
+   ],
+   "covered": true,
+   "interval_envelope": [
+    7510.831092671462,
+    8953.471118937168
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 8.083363327424046,
+   "outside_max_norm": 8.621634651758411
+  },
+  {
+   "dataset": "covertype:E1r",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 1.2256458955212197,
+   "predicted_floor": 1.2625558699032955,
+   "relative_error": 0.030114712999042448,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 19061.84403567216,
+   "point_over_n": 1.1634426291303808,
+   "interval": [
+    17034.14291765056,
+    21802.830494422968
+   ],
+   "covered": false,
+   "interval_envelope": [
+    16888.61089020156,
+    21802.830494422968
+   ],
+   "covered_envelope": false,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 8.083363327424046,
+   "outside_max_norm": 8.621634651758411
+  },
+  {
+   "dataset": "covertype:E1r",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 1.0692445148141667,
+   "predicted_floor": 1.1021752883221467,
+   "relative_error": 0.03079816922297085,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 38252.91983456064,
+   "point_over_n": 1.1673864695605665,
+   "interval": [
+    33167.4888415166,
+    45372.466030742755
+   ],
+   "covered": false,
+   "interval_envelope": [
+    32810.742348502354,
+    45372.466030742755
+   ],
+   "covered_envelope": false,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 8.083363327424046,
+   "outside_max_norm": 8.621634651758411
+  },
+  {
+   "dataset": "electricity:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.9873769876998025,
+   "predicted_floor": 0.884750169072068,
+   "relative_error": -0.10393883988203367,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 2707.313458100387,
+   "point_over_n": 0.3304825998657699,
+   "interval": [
+    409.3859785375041,
+    5689.123717026674
+   ],
+   "covered": false,
+   "interval_envelope": [
+    409.3859785375041,
+    5689.123717026674
+   ],
+   "covered_envelope": false,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 95.91286019078888,
+   "outside_max_norm": 114.4385946125887
+  },
+  {
+   "dataset": "electricity:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.48343240738219373,
+   "predicted_floor": 0.4885652400046205,
+   "relative_error": 0.010617477322675262,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 8550.061483732197,
+   "point_over_n": 1.043708677213403,
+   "interval": [
+    8322.581928861262,
+    8814.147704790801
+   ],
+   "covered": false,
+   "interval_envelope": [
+    7705.937886289278,
+    9547.304336908071
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1263804629009133,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 7.118910039420405,
+   "outside_max_norm": 7.231189812447247
+  },
+  {
+   "dataset": "higgs:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 3.722665772718977,
+   "predicted_floor": 3.7184808737633293,
+   "relative_error": -0.001124167253024999,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 8066.399259514154,
+   "point_over_n": 0.9846678783586614,
+   "interval": [
+    8011.572958838282,
+    8125.938638781967
+   ],
+   "covered": false,
+   "interval_envelope": [
+    7438.575344757723,
+    8781.87483878289
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 29.35517486363581,
+   "outside_max_norm": 41.02270565264325
+  },
+  {
+   "dataset": "higgs:E1",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 3.543185042115252,
+   "predicted_floor": 3.5355015858892216,
+   "relative_error": -0.0021685167821332563,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 15902.637080566834,
+   "point_over_n": 0.9706199389994405,
+   "interval": [
+    15694.982780590157,
+    16136.81291957738
+   ],
+   "covered": false,
+   "interval_envelope": [
+    14208.900168255566,
+    17896.372447051177
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 29.35517486363581,
+   "outside_max_norm": 41.02270565264325
+  },
+  {
+   "dataset": "higgs:E1",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 3.379033243482599,
+   "predicted_floor": 3.3615263566421603,
+   "relative_error": -0.005181034212731084,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 30511.322728145733,
+   "point_over_n": 0.9311316750532755,
+   "interval": [
+    29880.218242508075,
+    31226.716603945704
+   ],
+   "covered": false,
+   "interval_envelope": [
+    26447.379125554326,
+    35446.17728022706
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 29.35517486363581,
+   "outside_max_norm": 41.02270565264325
+  },
+  {
+   "dataset": "higgs:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 3.933930424523462,
+   "predicted_floor": 3.928105539573159,
+   "relative_error": -0.0014806781823063497,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 7988.7152430737515,
+   "point_over_n": 0.9751849661955263,
+   "interval": [
+    7919.470785219161,
+    8064.258107609626
+   ],
+   "covered": false,
+   "interval_envelope": [
+    7370.256105791103,
+    8693.19331514709
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 10.276205821105295,
+   "outside_max_norm": 11.383239983040454
+  },
+  {
+   "dataset": "higgs:E1r",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 3.7793351166020246,
+   "predicted_floor": 3.7707849364392345,
+   "relative_error": -0.0022623503603135253,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 15766.64433808425,
+   "point_over_n": 0.96231960071315,
+   "interval": [
+    15514.870953291393,
+    16053.141337017369
+   ],
+   "covered": false,
+   "interval_envelope": [
+    14093.023133691908,
+    17735.89387765944
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 10.276205821105295,
+   "outside_max_norm": 11.383239983040454
+  },
+  {
+   "dataset": "higgs:E1r",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 3.6302536396900384,
+   "predicted_floor": 3.619765022510598,
+   "relative_error": -0.002889224340901997,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 31198.989849123845,
+   "point_over_n": 0.9521176101417189,
+   "interval": [
+    30405.482563536098,
+    32107.78341123802
+   ],
+   "covered": false,
+   "interval_envelope": [
+    27015.41723897606,
+    36284.51709786315
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 10.276205821105295,
+   "outside_max_norm": 11.383239983040454
+  },
+  {
+   "dataset": "MiniBooNE:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 3.0892988796043213,
+   "predicted_floor": 2.638420977159597,
+   "relative_error": -0.1459482944241618,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 4657.507926960001,
+   "point_over_n": 0.5685434481152345,
+   "interval": [
+    2881.8377876868694,
+    11516.797190825155
+   ],
+   "covered": true,
+   "interval_envelope": [
+    2881.8377876868694,
+    11516.797190825155
+   ],
+   "covered_envelope": true,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 118.3965432360525,
+   "outside_max_norm": 283916.7664328639
+  },
+  {
+   "dataset": "MiniBooNE:E1",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 3.1374503718875184,
+   "predicted_floor": 2.173903371021586,
+   "relative_error": -0.30711147162664243,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 4406.683921051828,
+   "point_over_n": 0.268962641665761,
+   "interval": [
+    2748.3811578389304,
+    10645.654448119645
+   ],
+   "covered": false,
+   "interval_envelope": [
+    2748.3811578389304,
+    10645.654448119645
+   ],
+   "covered_envelope": false,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 118.3965432360525,
+   "outside_max_norm": 283916.7664328639
+  },
+  {
+   "dataset": "MiniBooNE:E1",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 785.269517030683,
+   "predicted_floor": 1.791168243221996,
+   "relative_error": -0.9977190401456115,
+   "admissible": true,
+   "qualifies": true,
+   "n_point_full_fit": 1.1467072390951165e-05,
+   "point_over_n": 3.499472775558827e-10,
+   "interval": [
+    3.9425166667223994e-11,
+    0.001864771064203363
+   ],
+   "covered": false,
+   "interval_envelope": [
+    3.9425166667223994e-11,
+    0.001864771064203363
+   ],
+   "covered_envelope": false,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 118.3965432360525,
+   "outside_max_norm": 283916.7664328639
+  },
+  {
+   "dataset": "MiniBooNE:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 4.275972782248743,
+   "predicted_floor": 4.263491467695468,
+   "relative_error": -0.0029189415342141256,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 7876.512264265079,
+   "point_over_n": 0.9614883135089207,
+   "interval": [
+    7301.42956644207,
+    8626.742682031103
+   ],
+   "covered": true,
+   "interval_envelope": [
+    6937.365344484884,
+    9033.9006995639
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1660404494705565,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 20.85294899491275,
+   "outside_max_norm": 20.85294899491275
+  },
+  {
+   "dataset": "MiniBooNE:E1r",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 4.104873448652333,
+   "predicted_floor": 4.049102180219287,
+   "relative_error": -0.013586598741882283,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 13633.364571041,
+   "point_over_n": 0.8321145368067017,
+   "interval": [
+    12343.08665952525,
+    15376.603788212684
+   ],
+   "covered": false,
+   "interval_envelope": [
+    11530.499207748015,
+    16336.772824758256
+   ],
+   "covered_envelope": false,
+   "drift_50": 1.1660404494705565,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 20.85294899491275,
+   "outside_max_norm": 20.85294899491275
+  },
+  {
+   "dataset": "MiniBooNE:E1r",
+   "n": 32768,
+   "replicates": 2,
+   "measured_floor": 3.933763884506166,
+   "predicted_floor": 3.8454934389064577,
+   "relative_error": -0.02243918247035037,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 24156.457178874913,
+   "point_over_n": 0.7371965691795322,
+   "interval": [
+    21244.051170450875,
+    28212.67850706801
+   ],
+   "covered": false,
+   "interval_envelope": [
+    19584.456687670947,
+    30299.085505309606
+   ],
+   "covered_envelope": false,
+   "drift_50": 1.1660404494705565,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 20.85294899491275,
+   "outside_max_norm": 20.85294899491275
+  },
+  {
+   "dataset": "shuttle:E1",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 2.042347274100311,
+   "predicted_floor": 1.4756642728896945,
+   "relative_error": -0.27746652510908065,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 1392.996866256528,
+   "point_over_n": 0.17004356277545507,
+   "interval": [
+    33.074786673814025,
+    3382.944790220747
+   ],
+   "covered": false,
+   "interval_envelope": [
+    33.074786673814025,
+    3382.944790220747
+   ],
+   "covered_envelope": false,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 88.95503006677376,
+   "outside_max_norm": 136.89833623281575
+  },
+  {
+   "dataset": "shuttle:E1",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 1.5455731606493255,
+   "predicted_floor": 1.2994757798334036,
+   "relative_error": -0.159227260851587,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 6365.071538669433,
+   "point_over_n": 0.38849313590511675,
+   "interval": [
+    2694.7870532912902,
+    64478.369074611226
+   ],
+   "covered": true,
+   "interval_envelope": [
+    2694.7870532912902,
+    64478.369074611226
+   ],
+   "covered_envelope": true,
+   "drift_50": NaN,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 88.95503006677376,
+   "outside_max_norm": 136.89833623281575
+  },
+  {
+   "dataset": "shuttle:E1r",
+   "n": 8192,
+   "replicates": 6,
+   "measured_floor": 0.6274491387399208,
+   "predicted_floor": 0.6213329196799873,
+   "relative_error": -0.009747752737722215,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 7869.9606016421285,
+   "point_over_n": 0.9606885500051426,
+   "interval": [
+    7314.693136101505,
+    8580.730517205158
+   ],
+   "covered": true,
+   "interval_envelope": [
+    7265.757410567763,
+    8580.730517205158
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": false,
+   "pool_max_norm": 8.213573074248218,
+   "outside_max_norm": 9.718841353390042
+  },
+  {
+   "dataset": "shuttle:E1r",
+   "n": 16384,
+   "replicates": 4,
+   "measured_floor": 0.517266527526366,
+   "predicted_floor": 0.5245638508938071,
+   "relative_error": 0.014107472606700089,
+   "admissible": false,
+   "qualifies": false,
+   "n_point_full_fit": 17351.178098691842,
+   "point_over_n": 1.0590318663752345,
+   "interval": [
+    15641.248475796385,
+    19642.42683832262
+   ],
+   "covered": true,
+   "interval_envelope": [
+    15440.394226700015,
+    19642.42683832262
+   ],
+   "covered_envelope": true,
+   "drift_50": 1.1,
+   "grid_max": 8000,
+   "beyond_grid": true,
+   "pool_max_norm": 8.213573074248218,
+   "outside_max_norm": 9.718841353390042
+  }
+ ],
+ "summary": {
+  "beyond_grid": {
+   "cases": 6,
+   "cells": 3,
+   "coverage": 0.0,
+   "coverage_envelope": 0.6666666666666666,
+   "median_abs_relative_error": 0.01481245842843587
+  },
+  "edge_of_grid": {
+   "cases": 6,
+   "cells": 6,
+   "coverage": 0.6666666666666666,
+   "coverage_envelope": 1.0,
+   "median_abs_relative_error": 0.0012752809233276818
+  }
+ },
+ "elapsed_s": 17731.4
+}

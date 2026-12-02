@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 91,
-  "verified": 82,
-  "manual": 9,
+  "entries": 116,
+  "verified": 106,
+  "manual": 10,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 82,
+  "consensus_agree": 106,
   "consensus_disagree": {},
-  "date": "2026-10-13"
+  "date": "2026-11-19"
  },
  "entries": [
   {
@@ -87,6 +87,86 @@
    }
   },
   {
+   "key": "alaa2022",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2102.08921",
+    "title": "How Faithful is your Synthetic Data? Sample-level Metrics for Evaluating and Auditing Generative Models",
+    "authors": [
+     {
+      "family": "Alaa",
+      "given": "Ahmed M."
+     },
+     {
+      "family": "Breugel",
+      "given": "Boris van"
+     },
+     {
+      "family": "Saveliev",
+      "given": "Evgeny"
+     },
+     {
+      "family": "Schaar",
+      "given": "Mihaela van der"
+     }
+    ],
+    "year": "2021",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2022 (venue) vs arXiv preprint 2021",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3130060171",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "alaa2022",
+    "type": "inproceedings",
+    "year": "2022",
+    "authors": [
+     {
+      "surname": "Alaa",
+      "initials": "AM"
+     },
+     {
+      "surname": "van Breugel",
+      "initials": "B"
+     },
+     {
+      "surname": "Saveliev",
+      "initials": "E"
+     },
+     {
+      "surname": "van der Schaar",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "How faithful is your synthetic data? Sample-level metrics for evaluating and auditing generative models",
+    "venue": "Proceedings of the 39th International Conference on Machine Learning",
+    "volume": "162",
+    "pages": "290--306",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "alimoglu1997",
    "verdict": "manual",
    "reason": "ICDAR 1997 (Ulm, August 1997), vol. 2, pp. 637-640; Crossref DOI 10.1109/ICDAR.1997.620583 agrees on authors, title and pages but gives no year, and OpenAlex gives 2002",
@@ -110,6 +190,81 @@
     "volume": "2",
     "pages": "637--640",
     "doi": "10.1109/ICDAR.1997.620583",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "ambrosio2019",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1007/s00440-018-0837-x",
+    "title": "A PDE approach to a 2-dimensional matching problem",
+    "authors": [
+     {
+      "family": "Ambrosio",
+      "given": "Luigi"
+     },
+     {
+      "family": "Stra",
+      "given": "Federico"
+     },
+     {
+      "family": "Trevisan",
+      "given": "Dario"
+     }
+    ],
+    "year": "2018",
+    "venue": "Probability Theory and Related Fields",
+    "volume": "173",
+    "issue": "1-2",
+    "page": "433-477"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "year 2019 vs index 2018 (online and print years differ)",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2554225244",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2018,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "ambrosio2019",
+    "type": "article",
+    "year": "2019",
+    "authors": [
+     {
+      "surname": "Ambrosio",
+      "initials": "L"
+     },
+     {
+      "surname": "Stra",
+      "initials": "F"
+     },
+     {
+      "surname": "Trevisan",
+      "initials": "D"
+     }
+    ],
+    "et_al": false,
+    "title": "A PDE approach to a 2-dimensional matching problem",
+    "venue": "Probability Theory and Related Fields",
+    "volume": "173",
+    "pages": "433--477",
+    "doi": "10.1007/s00440-018-0837-x",
     "arxiv": null
    }
   },
@@ -418,6 +573,86 @@
     "volume": "13",
     "pages": "5120--5150",
     "doi": "10.1214/19-EJS1637",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "binkowski2018",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1801.01401",
+    "title": "Demystifying MMD GANs",
+    "authors": [
+     {
+      "family": "Bi\u0144kowski",
+      "given": "Miko\u0142aj"
+     },
+     {
+      "family": "Sutherland",
+      "given": "Danica J."
+     },
+     {
+      "family": "Arbel",
+      "given": "Michael"
+     },
+     {
+      "family": "Gretton",
+      "given": "Arthur"
+     }
+    ],
+    "year": "2018",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2782010268",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2018,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "binkowski2018",
+    "type": "inproceedings",
+    "year": "2018",
+    "authors": [
+     {
+      "surname": "Binkowski",
+      "initials": "M"
+     },
+     {
+      "surname": "Sutherland",
+      "initials": "DJ"
+     },
+     {
+      "surname": "Arbel",
+      "initials": "M"
+     },
+     {
+      "surname": "Gretton",
+      "initials": "A"
+     }
+    ],
+    "et_al": false,
+    "title": "Demystifying MMD GANs",
+    "venue": "International Conference on Learning Representations",
+    "volume": "",
+    "pages": "",
+    "doi": "",
     "arxiv": null
    }
   },
@@ -1453,6 +1688,94 @@
     "pages": "",
     "doi": "",
     "arxiv": "2608.24881"
+   }
+  },
+  {
+   "key": "chizat2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2006.08172",
+    "title": "Faster Wasserstein Distance Estimation with the Sinkhorn Divergence",
+    "authors": [
+     {
+      "family": "Chizat",
+      "given": "Lenaic"
+     },
+     {
+      "family": "Roussillon",
+      "given": "Pierre"
+     },
+     {
+      "family": "L\u00e9ger",
+      "given": "Flavien"
+     },
+     {
+      "family": "Vialard",
+      "given": "Fran\u00e7ois-Xavier"
+     },
+     {
+      "family": "Peyr\u00e9",
+      "given": "Gabriel"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3034485607",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "chizat2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Chizat",
+      "initials": "L"
+     },
+     {
+      "surname": "Roussillon",
+      "initials": "P"
+     },
+     {
+      "surname": "Leger",
+      "initials": "F"
+     },
+     {
+      "surname": "Vialard",
+      "initials": "FX"
+     },
+     {
+      "surname": "Peyre",
+      "initials": "G"
+     }
+    ],
+    "et_al": false,
+    "title": "Faster Wasserstein distance estimation with the Sinkhorn divergence",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "33",
+    "pages": "2257--2269",
+    "doi": "",
+    "arxiv": null
    }
   },
   {
@@ -2914,6 +3237,225 @@
    }
   },
   {
+   "key": "genevay2019",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1810.02733",
+    "title": "Sample Complexity of Sinkhorn divergences",
+    "authors": [
+     {
+      "family": "Genevay",
+      "given": "Aude"
+     },
+     {
+      "family": "Chizat",
+      "given": "L\u00e9naic"
+     },
+     {
+      "family": "Bach",
+      "given": "Francis"
+     },
+     {
+      "family": "Cuturi",
+      "given": "Marco"
+     },
+     {
+      "family": "Peyr\u00e9",
+      "given": "Gabriel"
+     }
+    ],
+    "year": "2018",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2019 (venue) vs arXiv preprint 2018",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2895248218",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2018,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "genevay2019",
+    "type": "inproceedings",
+    "year": "2019",
+    "authors": [
+     {
+      "surname": "Genevay",
+      "initials": "A"
+     },
+     {
+      "surname": "Chizat",
+      "initials": "L"
+     },
+     {
+      "surname": "Bach",
+      "initials": "F"
+     },
+     {
+      "surname": "Cuturi",
+      "initials": "M"
+     },
+     {
+      "surname": "Peyre",
+      "initials": "G"
+     }
+    ],
+    "et_al": false,
+    "title": "Sample complexity of Sinkhorn divergences",
+    "venue": "Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics",
+    "volume": "89",
+    "pages": "1574--1583",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "goldfeld2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2001.09206",
+    "title": "Gaussian-Smooth Optimal Transport: Metric Structure and Statistical Efficiency",
+    "authors": [
+     {
+      "family": "Goldfeld",
+      "given": "Ziv"
+     },
+     {
+      "family": "Greenewald",
+      "given": "Kristjan"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 0.986,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3001421962",
+    "title_similarity": 0.986,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "goldfeld2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Goldfeld",
+      "initials": "Z"
+     },
+     {
+      "surname": "Greenewald",
+      "initials": "K"
+     }
+    ],
+    "et_al": false,
+    "title": "Gaussian-smoothed optimal transport: metric structure and statistical efficiency",
+    "venue": "Proceedings of the 23rd International Conference on Artificial Intelligence and Statistics",
+    "volume": "108",
+    "pages": "3327--3337",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "goldman2021",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.2140/pmp.2021.2.341",
+    "title": "Convergence of asymptotic costs for random Euclidean matching problems",
+    "authors": [
+     {
+      "family": "Goldman",
+      "given": "Michael"
+     },
+     {
+      "family": "Trevisan",
+      "given": "Dario"
+     }
+    ],
+    "year": "2021",
+    "venue": "Probability and Mathematical Physics",
+    "volume": "2",
+    "issue": "2",
+    "page": "341-362"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4231288261",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "goldman2021",
+    "type": "article",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Goldman",
+      "initials": "M"
+     },
+     {
+      "surname": "Trevisan",
+      "initials": "D"
+     }
+    ],
+    "et_al": false,
+    "title": "Convergence of asymptotic costs for random Euclidean matching problems",
+    "venue": "Probability and Mathematical Physics",
+    "volume": "2",
+    "pages": "341--362",
+    "doi": "10.2140/pmp.2021.2.341",
+    "arxiv": null
+   }
+  },
+  {
    "key": "gretton2007",
    "verdict": "verified",
    "record": {
@@ -3089,6 +3631,81 @@
     "volume": "13",
     "pages": "723--773",
     "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "hallin2021",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1214/21-ejs1816",
+    "title": "Multivariate goodness-of-fit tests based on Wasserstein distance",
+    "authors": [
+     {
+      "family": "Hallin",
+      "given": "Marc"
+     },
+     {
+      "family": "Mordant",
+      "given": "Gilles"
+     },
+     {
+      "family": "Segers",
+      "given": "Johan"
+     }
+    ],
+    "year": "2021",
+    "venue": "Electronic Journal of Statistics",
+    "volume": "15",
+    "issue": "1",
+    "page": "1328-1371"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3011980952",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "hallin2021",
+    "type": "article",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Hallin",
+      "initials": "M"
+     },
+     {
+      "surname": "Mordant",
+      "initials": "G"
+     },
+     {
+      "surname": "Segers",
+      "initials": "J"
+     }
+    ],
+    "et_al": false,
+    "title": "Multivariate goodness-of-fit tests based on Wasserstein distance",
+    "venue": "Electronic Journal of Statistics",
+    "volume": "15",
+    "pages": "1328--1371",
+    "doi": "10.1214/21-EJS1816",
     "arxiv": null
    }
   },
@@ -3315,6 +3932,73 @@
    }
   },
   {
+   "key": "hemerik2018",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1007/s11749-017-0571-1",
+    "title": "Exact testing with random permutations",
+    "authors": [
+     {
+      "family": "Hemerik",
+      "given": "Jesse"
+     },
+     {
+      "family": "Goeman",
+      "given": "Jelle"
+     }
+    ],
+    "year": "2017",
+    "venue": "TEST",
+    "volume": "27",
+    "issue": "4",
+    "page": "811-825"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "year 2018 vs index 2017 (online and print years differ)",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2226736069",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2017,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "hemerik2018",
+    "type": "article",
+    "year": "2018",
+    "authors": [
+     {
+      "surname": "Hemerik",
+      "initials": "J"
+     },
+     {
+      "surname": "Goeman",
+      "initials": "JJ"
+     }
+    ],
+    "et_al": false,
+    "title": "Exact testing with random permutations",
+    "venue": "TEST",
+    "volume": "27",
+    "pages": "811--825",
+    "doi": "10.1007/s11749-017-0571-1",
+    "arxiv": null
+   }
+  },
+  {
    "key": "heusel2017",
    "verdict": "verified",
    "record": {
@@ -3462,6 +4146,78 @@
    }
   },
   {
+   "key": "ho2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2006.11239",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "authors": [
+     {
+      "family": "Ho",
+      "given": "Jonathan"
+     },
+     {
+      "family": "Jain",
+      "given": "Ajay"
+     },
+     {
+      "family": "Abbeel",
+      "given": "Pieter"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3036167779",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "ho2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Ho",
+      "initials": "J"
+     },
+     {
+      "surname": "Jain",
+      "initials": "A"
+     },
+     {
+      "surname": "Abbeel",
+      "initials": "P"
+     }
+    ],
+    "et_al": false,
+    "title": "Denoising diffusion probabilistic models",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "33",
+    "pages": "6840--6851",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "hope1968",
    "verdict": "verified",
    "record": {
@@ -3592,6 +4348,81 @@
     "volume": "60",
     "pages": "824--846",
     "doi": "10.1214/23-AIHP1369",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "imaizumi2022",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1162/neco_a_01501",
+    "title": "Hypothesis Test and Confidence Analysis With Wasserstein Distance on General Dimension",
+    "authors": [
+     {
+      "family": "Imaizumi",
+      "given": "Masaaki"
+     },
+     {
+      "family": "Ota",
+      "given": "Hirofumi"
+     },
+     {
+      "family": "Hamaguchi",
+      "given": "Takuo"
+     }
+    ],
+    "year": "2022",
+    "venue": "Neural Computation",
+    "volume": "34",
+    "issue": "6",
+    "page": "1448-1487"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2981177861",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2022,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "imaizumi2022",
+    "type": "article",
+    "year": "2022",
+    "authors": [
+     {
+      "surname": "Imaizumi",
+      "initials": "M"
+     },
+     {
+      "surname": "Ota",
+      "initials": "H"
+     },
+     {
+      "surname": "Hamaguchi",
+      "initials": "T"
+     }
+    ],
+    "et_al": false,
+    "title": "Hypothesis test and confidence analysis with Wasserstein distance on general dimension",
+    "venue": "Neural Computation",
+    "volume": "34",
+    "pages": "1448--1487",
+    "doi": "10.1162/neco_a_01501",
     "arxiv": null
    }
   },
@@ -3944,6 +4775,86 @@
    }
   },
   {
+   "key": "kotelnikov2023",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2209.15421",
+    "title": "TabDDPM: Modelling Tabular Data with Diffusion Models",
+    "authors": [
+     {
+      "family": "Kotelnikov",
+      "given": "Akim"
+     },
+     {
+      "family": "Baranchuk",
+      "given": "Dmitry"
+     },
+     {
+      "family": "Rubachev",
+      "given": "Ivan"
+     },
+     {
+      "family": "Babenko",
+      "given": "Artem"
+     }
+    ],
+    "year": "2022",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2023 (venue) vs arXiv preprint 2022",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4300980427",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2022,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "kotelnikov2023",
+    "type": "inproceedings",
+    "year": "2023",
+    "authors": [
+     {
+      "surname": "Kotelnikov",
+      "initials": "A"
+     },
+     {
+      "surname": "Baranchuk",
+      "initials": "D"
+     },
+     {
+      "surname": "Rubachev",
+      "initials": "I"
+     },
+     {
+      "surname": "Babenko",
+      "initials": "A"
+     }
+    ],
+    "et_al": false,
+    "title": "TabDDPM: modelling tabular data with diffusion models",
+    "venue": "Proceedings of the 40th International Conference on Machine Learning",
+    "volume": "202",
+    "pages": "17564--17579",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "kuhn1955",
    "verdict": "verified",
    "record": {
@@ -4179,6 +5090,33 @@
    }
   },
   {
+   "key": "lehmann2005",
+   "verdict": "manual",
+   "reason": "book (Springer Texts in Statistics, third edition, 2005); the Crossref record of DOI 10.1007/0-387-27605-X lists no authors; title and year agree, and OpenAlex agrees on title, first author and year",
+   "entry": {
+    "key": "lehmann2005",
+    "type": "book",
+    "year": "2005",
+    "authors": [
+     {
+      "surname": "Lehmann",
+      "initials": "EL"
+     },
+     {
+      "surname": "Romano",
+      "initials": "JP"
+     }
+    ],
+    "et_al": false,
+    "title": "Testing Statistical Hypotheses",
+    "venue": "Springer",
+    "volume": "",
+    "pages": "",
+    "doi": "10.1007/0-387-27605-X",
+    "arxiv": null
+   }
+  },
+  {
    "key": "levina2004",
    "verdict": "verified",
    "record": {
@@ -4307,6 +5245,73 @@
    }
   },
   {
+   "key": "manole2024",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1214/23-aap1986",
+    "title": "Sharp convergence rates for empirical optimal transport with smooth costs",
+    "authors": [
+     {
+      "family": "Manole",
+      "given": "Tudor"
+     },
+     {
+      "family": "Niles-Weed",
+      "given": "Jonathan"
+     }
+    ],
+    "year": "2024",
+    "venue": "The Annals of Applied Probability",
+    "volume": "34",
+    "issue": "1B",
+    "page": "1108-1135"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3177089524",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2024,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "manole2024",
+    "type": "article",
+    "year": "2024",
+    "authors": [
+     {
+      "surname": "Manole",
+      "initials": "T"
+     },
+     {
+      "surname": "Niles-Weed",
+      "initials": "J"
+     }
+    ],
+    "et_al": false,
+    "title": "Sharp convergence rates for empirical optimal transport with smooth costs",
+    "venue": "The Annals of Applied Probability",
+    "volume": "34",
+    "pages": "1108--1135",
+    "doi": "10.1214/23-AAP1986",
+    "arxiv": null
+   }
+  },
+  {
    "key": "mathlib2020",
    "verdict": "manual",
    "reason": "corporate author; Crossref DOI 10.1145/3372885.3373824 (CPP 2020, pp. 367-381), title 'The lean mathematical library', author 'The mathlib Community'",
@@ -4326,6 +5331,281 @@
     "volume": "",
     "pages": "367--381",
     "doi": "10.1145/3372885.3373824",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "mayo2006",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1093/bjps/axl003",
+    "title": "Severe Testing as a Basic Concept in a Neyman\u2013Pearson Philosophy of Induction",
+    "authors": [
+     {
+      "family": "Mayo",
+      "given": "Deborah G."
+     },
+     {
+      "family": "Spanos",
+      "given": "Aris"
+     }
+    ],
+    "year": "2006",
+    "venue": "The British Journal for the Philosophy of Science",
+    "volume": "57",
+    "issue": "2",
+    "page": "323-357"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2141673338",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2006,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "mayo2006",
+    "type": "article",
+    "year": "2006",
+    "authors": [
+     {
+      "surname": "Mayo",
+      "initials": "DG"
+     },
+     {
+      "surname": "Spanos",
+      "initials": "A"
+     }
+    ],
+    "et_al": false,
+    "title": "Severe testing as a basic concept in a Neyman-Pearson philosophy of induction",
+    "venue": "The British Journal for the Philosophy of Science",
+    "volume": "57",
+    "pages": "323--357",
+    "doi": "10.1093/bjps/axl003",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "mbacke2023",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2310.04935",
+    "title": "Statistical Guarantees for Variational Autoencoders using PAC-Bayesian Theory",
+    "authors": [
+     {
+      "family": "Mbacke",
+      "given": "Sokhna Diarra"
+     },
+     {
+      "family": "Clerc",
+      "given": "Florence"
+     },
+     {
+      "family": "Germain",
+      "given": "Pascal"
+     }
+    ],
+    "year": "2023",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W7133214335",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2023,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "mbacke2023",
+    "type": "inproceedings",
+    "year": "2023",
+    "authors": [
+     {
+      "surname": "Mbacke",
+      "initials": "SD"
+     },
+     {
+      "surname": "Clerc",
+      "initials": "F"
+     },
+     {
+      "surname": "Germain",
+      "initials": "P"
+     }
+    ],
+    "et_al": false,
+    "title": "Statistical guarantees for variational autoencoders using PAC-Bayesian theory",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "36",
+    "pages": "",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "meehan2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2004.05675",
+    "title": "A Non-Parametric Test to Detect Data-Copying in Generative Models",
+    "authors": [
+     {
+      "family": "Meehan",
+      "given": "Casey"
+     },
+     {
+      "family": "Chaudhuri",
+      "given": "Kamalika"
+     },
+     {
+      "family": "Dasgupta",
+      "given": "Sanjoy"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3015304056",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "meehan2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Meehan",
+      "initials": "C"
+     },
+     {
+      "surname": "Chaudhuri",
+      "initials": "K"
+     },
+     {
+      "surname": "Dasgupta",
+      "initials": "S"
+     }
+    ],
+    "et_al": false,
+    "title": "A non-parametric test to detect data-copying in generative models",
+    "venue": "Proceedings of the 23rd International Conference on Artificial Intelligence and Statistics",
+    "volume": "108",
+    "pages": "3546--3556",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "mena2019",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1905.11882",
+    "title": "Statistical bounds for entropic optimal transport: sample complexity and the central limit theorem",
+    "authors": [
+     {
+      "family": "Mena",
+      "given": "Gonzalo"
+     },
+     {
+      "family": "Weed",
+      "given": "Jonathan"
+     }
+    ],
+    "year": "2019",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2947826075",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2019,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "mena2019",
+    "type": "inproceedings",
+    "year": "2019",
+    "authors": [
+     {
+      "surname": "Mena",
+      "initials": "G"
+     },
+     {
+      "surname": "Niles-Weed",
+      "initials": "J"
+     }
+    ],
+    "et_al": false,
+    "title": "Statistical bounds for entropic optimal transport: sample complexity and the central limit theorem",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "32",
+    "pages": "",
+    "doi": "",
     "arxiv": null
    }
   },
@@ -4532,6 +5812,254 @@
     "volume": "38",
     "pages": "2074--2102",
     "doi": "10.1002/sim.8086",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "nadjahi2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2003.05783",
+    "title": "Statistical and Topological Properties of Sliced Probability Divergences",
+    "authors": [
+     {
+      "family": "Nadjahi",
+      "given": "Kimia"
+     },
+     {
+      "family": "Durmus",
+      "given": "Alain"
+     },
+     {
+      "family": "Chizat",
+      "given": "L\u00e9na\u00efc"
+     },
+     {
+      "family": "Kolouri",
+      "given": "Soheil"
+     },
+     {
+      "family": "Shahrampour",
+      "given": "Shahin"
+     },
+     {
+      "family": "\u015eim\u015fekli",
+      "given": "Umut"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3011079462",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "nadjahi2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Nadjahi",
+      "initials": "K"
+     },
+     {
+      "surname": "Durmus",
+      "initials": "A"
+     },
+     {
+      "surname": "Chizat",
+      "initials": "L"
+     },
+     {
+      "surname": "Kolouri",
+      "initials": "S"
+     },
+     {
+      "surname": "Shahrampour",
+      "initials": "S"
+     },
+     {
+      "surname": "Simsekli",
+      "initials": "U"
+     }
+    ],
+    "et_al": false,
+    "title": "Statistical and topological properties of sliced probability divergences",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "33",
+    "pages": "20802--20812",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "naeem2020",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2002.09797",
+    "title": "Reliable Fidelity and Diversity Metrics for Generative Models",
+    "authors": [
+     {
+      "family": "Naeem",
+      "given": "Muhammad Ferjad"
+     },
+     {
+      "family": "Oh",
+      "given": "Seong Joon"
+     },
+     {
+      "family": "Uh",
+      "given": "Youngjung"
+     },
+     {
+      "family": "Choi",
+      "given": "Yunjey"
+     },
+     {
+      "family": "Yoo",
+      "given": "Jaejun"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3007446686",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "naeem2020",
+    "type": "inproceedings",
+    "year": "2020",
+    "authors": [
+     {
+      "surname": "Naeem",
+      "initials": "MF"
+     },
+     {
+      "surname": "Oh",
+      "initials": "SJ"
+     },
+     {
+      "surname": "Uh",
+      "initials": "Y"
+     },
+     {
+      "surname": "Choi",
+      "initials": "Y"
+     },
+     {
+      "surname": "Yoo",
+      "initials": "J"
+     }
+    ],
+    "et_al": false,
+    "title": "Reliable fidelity and diversity metrics for generative models",
+    "venue": "Proceedings of the 37th International Conference on Machine Learning",
+    "volume": "119",
+    "pages": "7176--7185",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "nichol2021",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2102.09672",
+    "title": "Improved Denoising Diffusion Probabilistic Models",
+    "authors": [
+     {
+      "family": "Nichol",
+      "given": "Alex"
+     },
+     {
+      "family": "Dhariwal",
+      "given": "Prafulla"
+     }
+    ],
+    "year": "2021",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3122887982",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "nichol2021",
+    "type": "inproceedings",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Nichol",
+      "initials": "AQ"
+     },
+     {
+      "surname": "Dhariwal",
+      "initials": "P"
+     }
+    ],
+    "et_al": false,
+    "title": "Improved denoising diffusion probabilistic models",
+    "venue": "Proceedings of the 38th International Conference on Machine Learning",
+    "volume": "139",
+    "pages": "8162--8171",
+    "doi": "",
     "arxiv": null
    }
   },
@@ -5232,6 +6760,81 @@
    }
   },
   {
+   "key": "politis1999",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1007/978-1-4612-1554-7",
+    "title": "Subsampling",
+    "authors": [
+     {
+      "family": "Politis",
+      "given": "Dimitris N."
+     },
+     {
+      "family": "Romano",
+      "given": "Joseph P."
+     },
+     {
+      "family": "Wolf",
+      "given": "Michael"
+     }
+    ],
+    "year": "1999",
+    "venue": "Springer Series in Statistics",
+    "volume": "",
+    "issue": "",
+    "page": ""
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4231580960",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1999,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "politis1999",
+    "type": "book",
+    "year": "1999",
+    "authors": [
+     {
+      "surname": "Politis",
+      "initials": "DN"
+     },
+     {
+      "surname": "Romano",
+      "initials": "JP"
+     },
+     {
+      "surname": "Wolf",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "Subsampling",
+    "venue": "Springer",
+    "volume": "",
+    "pages": "",
+    "doi": "10.1007/978-1-4612-1554-7",
+    "arxiv": null
+   }
+  },
+  {
    "key": "pope2021",
    "verdict": "verified",
    "record": {
@@ -5317,6 +6920,78 @@
     "pages": "",
     "doi": "",
     "arxiv": null
+   }
+  },
+  {
+   "key": "qian2023",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2301.07573",
+    "title": "Synthcity: facilitating innovative use cases of synthetic data in different data modalities",
+    "authors": [
+     {
+      "family": "Qian",
+      "given": "Zhaozhi"
+     },
+     {
+      "family": "Cebere",
+      "given": "Bogdan-Constantin"
+     },
+     {
+      "family": "Schaar",
+      "given": "Mihaela van der"
+     }
+    ],
+    "year": "2023",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4320340059",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2023,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "qian2023",
+    "type": "misc",
+    "year": "2023",
+    "authors": [
+     {
+      "surname": "Qian",
+      "initials": "Z"
+     },
+     {
+      "surname": "Cebere",
+      "initials": "BC"
+     },
+     {
+      "surname": "van der Schaar",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "Synthcity: facilitating innovative use cases of synthetic data in different data modalities",
+    "venue": "arXiv:2301.07573",
+    "volume": "",
+    "pages": "",
+    "doi": "",
+    "arxiv": "2301.07573"
    }
   },
   {
@@ -5852,6 +7527,78 @@
     "venue": "Journal of Machine Learning Research",
     "volume": "24",
     "pages": "1--81",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "schreuder2021",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2010.09237",
+    "title": "Statistical guarantees for generative models without domination",
+    "authors": [
+     {
+      "family": "Schreuder",
+      "given": "Nicolas"
+     },
+     {
+      "family": "Brunel",
+      "given": "Victor-Emmanuel"
+     },
+     {
+      "family": "Dalalyan",
+      "given": "Arnak"
+     }
+    ],
+    "year": "2020",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2021 (venue) vs arXiv preprint 2020",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3140485004",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2020,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "schreuder2021",
+    "type": "inproceedings",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Schreuder",
+      "initials": "N"
+     },
+     {
+      "surname": "Brunel",
+      "initials": "VE"
+     },
+     {
+      "surname": "Dalalyan",
+      "initials": "A"
+     }
+    ],
+    "et_al": false,
+    "title": "Statistical guarantees for generative models without domination",
+    "venue": "Proceedings of the 32nd International Conference on Algorithmic Learning Theory",
+    "volume": "132",
+    "pages": "1051--1071",
     "doi": "",
     "arxiv": null
    }
@@ -7284,6 +9031,118 @@
     "pages": "",
     "doi": "",
     "arxiv": "2403.10424"
+   }
+  },
+  {
+   "key": "zhang2024",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2310.09656",
+    "title": "Mixed-Type Tabular Data Synthesis with Score-based Diffusion in Latent Space",
+    "authors": [
+     {
+      "family": "Zhang",
+      "given": "Hengrui"
+     },
+     {
+      "family": "Zhang",
+      "given": "Jiani"
+     },
+     {
+      "family": "Srinivasan",
+      "given": "Balasubramaniam"
+     },
+     {
+      "family": "Shen",
+      "given": "Zhengyuan"
+     },
+     {
+      "family": "Qin",
+      "given": "Xiao"
+     },
+     {
+      "family": "Faloutsos",
+      "given": "Christos"
+     },
+     {
+      "family": "Rangwala",
+      "given": "Huzefa"
+     },
+     {
+      "family": "Karypis",
+      "given": "George"
+     }
+    ],
+    "year": "2023",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2024 (venue) vs arXiv preprint 2023",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4387723908",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2023,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "zhang2024",
+    "type": "inproceedings",
+    "year": "2024",
+    "authors": [
+     {
+      "surname": "Zhang",
+      "initials": "H"
+     },
+     {
+      "surname": "Zhang",
+      "initials": "J"
+     },
+     {
+      "surname": "Srinivasan",
+      "initials": "B"
+     },
+     {
+      "surname": "Shen",
+      "initials": "Z"
+     },
+     {
+      "surname": "Qin",
+      "initials": "X"
+     },
+     {
+      "surname": "Faloutsos",
+      "initials": "C"
+     },
+     {
+      "surname": "Rangwala",
+      "initials": "H"
+     },
+     {
+      "surname": "Karypis",
+      "initials": "G"
+     }
+    ],
+    "et_al": false,
+    "title": "Mixed-type tabular data synthesis with score-based diffusion in latent space",
+    "venue": "International Conference on Learning Representations",
+    "volume": "",
+    "pages": "",
+    "doi": "",
+    "arxiv": null
    }
   }
  ]

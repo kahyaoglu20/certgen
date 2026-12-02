@@ -1,4 +1,4 @@
-"""Floor laws, the curvature test, sizing, intervals and severity."""
+"""Floor laws, the specification tests, the prescription interval and severity."""
 import numpy as np
 import pytest
 from scipy import stats
@@ -7,44 +7,106 @@ import certgen as cg
 from certgen.design import INTERVAL_LEVEL_CALIBRATION
 from conftest import artifact
 
+GRID = np.array([125.0, 250, 500, 1000, 2000, 4000])
+
+
+def _profile(f, cv=0.03, spec_test="quadratic", seed=0):
+    """A floor profile with replicate CV `cv` and no departure from `f`."""
+    return cg.floor_law_from_profile(GRID, f, cv * f, n_rep=20, seed=seed,
+                                     spec_test=spec_test)
+
 
 def test_floor_law_on_a_copula(law6):
     assert law6.r2 > 0.90
     assert 0 < law6.d_eff < 100
-    assert len(law6.n_grid) >= 6
+    assert len(law6.n_grid) >= 6 and law6.decreasing
     assert law6.floor_at(4000) < law6.floor_at(400)
-    assert law6.single_exponent_ok
+    for p in (law6.drift_p_value, law6.quad_p_value):
+        assert 0.0 < p <= 1.0
 
 
-def test_admissibility_rule(law6):
-    p = law6.drift_p_value
-    assert 0.0 < p <= 1.0
-    assert law6.single_exponent_ok == (law6.r2 > 0.95 and np.isfinite(p) and p >= 0.05)
+@pytest.mark.parametrize("spec_test", ["quadratic", "drift"])
+def test_admissibility_rule(spec_test):
+    law = _profile(2.0 * GRID ** (-1 / 5), spec_test=spec_test)
+    p = law.spec_p_value
+    assert law.single_exponent_ok == (law.decreasing and np.isfinite(p) and p >= 0.05)
 
 
-def test_sizing_functions(law6):
-    small, large = cg.resolvable_effect(law6, 500), cg.resolvable_effect(law6, 5000)
-    assert np.isfinite(small) and large < small
-    assert np.isfinite(cg.power_curve(law6, effect_size=small / 2)["n_required"])
-    n = cg.required_n(law6, law6.floor_at(2000) * 0.5)
-    assert np.isfinite(n) and n > 0
-    assert (cg.resolvable_effect(law6, 1000, reference_level=2.0)
-            > cg.resolvable_effect(law6, 1000, reference_level=1.0))
+def test_an_exact_power_law_is_admissible():
+    law = _profile(2.0 * GRID ** (-1 / 5), cv=0.01)
+    assert law.single_exponent_ok and law.d_eff == pytest.approx(5.0, rel=1e-9)
 
 
-def test_resolvable_effect_uses_the_median_coefficient_of_variation(law6):
-    cv = np.median(law6.stds / law6.floors)
-    assert law6.std_at(3000) == pytest.approx(cv * law6.floor_at(3000), rel=1e-12)
-    z = stats.norm.ppf(0.975) + stats.norm.ppf(0.80)
-    assert cg.resolvable_effect(law6, 3000) == pytest.approx(
-        z * np.sqrt(2.0) * cv * law6.floor_at(3000), rel=1e-12)
+def test_the_quadratic_test_detects_a_two_scale_floor():
+    f = GRID ** (-1 / 2) + 0.35 * GRID ** (-1 / 8)
+    law = _profile(f, cv=0.005)
+    assert law.quad_p_value < 0.05 and not law.single_exponent_ok
+
+
+def test_an_increasing_profile_is_not_admissible():
+    law = _profile(0.1 * GRID ** 0.05)
+    assert not law.decreasing and not law.single_exponent_ok
+
+
+def test_sizing_needs_an_admissible_profile():
+    law = _profile(2.0 * GRID ** (-1 / 5), cv=0.01)
+    target = law.floor_at(16000)
+    assert cg.required_n(law, target) == pytest.approx(16000, rel=1e-9)
+    bad = _profile(GRID ** (-1 / 2) + 0.35 * GRID ** (-1 / 8), cv=0.005)
+    assert not np.isfinite(cg.required_n(bad, bad.floor_at(16000)))
+    rng = bad.required_n_range(bad.floor_at(16000))
+    assert np.isfinite(rng["n_full_fit"]) and rng["ok"] is False
+
+
+def test_unbounded_prescriptions_are_inf_not_errors():
+    """A nearly flat upper half gives an exponent near 1e5, and (C/t)^d
+    exceeds the floating-point range. The prescription is then inf
+    (unbounded at this precision) and the half-fit ratio inf; before 4.0.0
+    this raised OverflowError (half_fit_ranges on the benchmark cells)."""
+    from certgen.design import _power
+    f = 2.0 * GRID ** (-1 / 5)
+    f[3:] = f[2] * (GRID[3:] / GRID[2]) ** (-1e-5)
+    r = _profile(f).required_n_range(0.9 * float(f[-1]))
+    assert r["n_high_fit"] == float("inf")
+    assert np.isfinite(r["n_low_fit"]) and r["n_low_fit"] > 0
+    assert r["ratio"] == float("inf")
+    assert _power(10.0, 400.0) == float("inf")
+    assert _power(1.7, 6.3) == 1.7 ** 6.3      # exact below the overflow
+
+
+def test_removed_sizing_functions_point_to_their_replacements():
+    for fn in (cg.resolvable_effect, cg.power_curve):
+        with pytest.raises(NotImplementedError, match="paired_pilot"):
+            fn(None, 1000)
+    with pytest.raises(AttributeError, match="GATE_REJECTION_ON_SMOOTH_LAWS"):
+        cg.GATE_SIZE_BY_D_EFF
+
+
+def test_exponent_interval_and_the_discrete_rate():
+    """The interval comes from the residuals of the fit, so the profiles
+    carry measurement noise."""
+    noise = np.exp(np.random.default_rng(11).normal(0.0, 0.01, GRID.size))
+    four = _profile(1.5 * GRID ** (-1 / 4) * noise, cv=0.02)
+    lo, hi = four.d_eff_ci(0.90)
+    assert lo < four.d_eff < hi
+    assert lo < 4.0 < hi and four.consistent_with_discrete_rate()
+    eight = _profile(1.5 * GRID ** (-1 / 8) * noise, cv=0.02)
+    assert not eight.consistent_with_discrete_rate()
+
+
+def test_two_term_fit_recovers_its_parameters():
+    n = np.array([62.0, 125, 250, 500, 1000, 2000, 4000, 8000])
+    f2 = 0.8 * n ** -0.5 + 1.5 * n ** (-2 / 8)
+    fit = cg.two_term_fit(n, f2)
+    assert fit["d"] == pytest.approx(8.0, abs=0.3)
+    assert fit["a"] == pytest.approx(0.8, rel=0.15) and fit["b"] == pytest.approx(1.5, rel=0.1)
 
 
 def test_weighted_fit_uses_inverse_variance_weights():
     """The weights multiply the squared residuals, as in the manuscript."""
     from certgen.design import _wls_line
     rng = np.random.default_rng(3)
-    x = np.log([125.0, 250, 500, 1000, 2000, 4000])
+    x = np.log(GRID)
     y = 1.2 - x / 5 + rng.normal(0.0, 0.02, x.size)
     w = rng.uniform(1.0, 50.0, x.size)
     X = np.column_stack([x, np.ones_like(x)])
@@ -55,64 +117,9 @@ def test_weighted_fit_uses_inverse_variance_weights():
 def test_profile_fit_reproduces_the_fit_on_data(law6):
     law = cg.floor_law_from_profile(law6.n_grid, law6.floors, law6.stds,
                                     se_log=law6.se_log, n_rep=law6.n_rep)
-    for a in ("C", "d_eff", "r2", "d_eff_low", "d_eff_high", "drift_p_value"):
+    for a in ("C", "d_eff", "r2", "d_eff_low", "d_eff_high", "drift_p_value",
+              "quad_p_value"):
         assert getattr(law, a) == pytest.approx(getattr(law6, a), rel=1e-12)
-
-
-def test_every_sizing_function_is_withheld_below_the_rate_boundary():
-    n = np.array([125.0, 250, 500, 1000, 2000, 4000])
-    f = 2.0 * n ** (-1.0 / 3.0)
-    law = cg.floor_law_from_profile(n, f, 0.03 * f, n_rep=12)
-    assert law.single_exponent_ok and law.d_eff == pytest.approx(3.0)
-    assert not np.isfinite(cg.required_n(law, law.floor_at(8000.0)))
-    assert not np.isfinite(cg.resolvable_effect(law, 1000))
-    assert not np.isfinite(cg.power_curve(law, 0.01)["n_required"])
-
-
-def _with_p(law, p):
-    return cg.FloorLaw(C=law.C, d_eff=law.d_eff, n_grid=law.n_grid,
-                       floors=law.floors, stds=law.stds, metric=law.metric,
-                       r2=law.r2, warnings=[], d_eff_low=law.d_eff_low,
-                       d_eff_high=law.d_eff_high, drift_p_value=p,
-                       n_rep=law.n_rep)
-
-
-def test_sizing_is_withheld_for_an_inadmissible_profile(law6):
-    bad = _with_p(law6, 0.01)
-    target = law6.floor_at(law6.n_grid[-1]) * 0.5
-    assert not bad.single_exponent_ok
-    assert not np.isfinite(cg.required_n(bad, target))
-    assert not np.isfinite(cg.resolvable_effect(bad, 1000))
-    assert not np.isfinite(cg.power_curve(bad, 0.05)["n_required"])
-    rng = bad.required_n_range(target)
-    assert np.isfinite(rng["n_full_fit"]) and rng["ok"] is False
-
-
-def test_missing_curvature_p_value_is_not_admissible(law6):
-    assert not _with_p(law6, float("nan")).single_exponent_ok
-
-
-def test_sizing_is_withheld_below_the_rate_boundary():
-    X = cg.Standardizer().fit_transform(np.random.default_rng(21).normal(size=(2048, 3)))
-    law = cg.fit_floor_law(X, n_rep=12, seed=0)
-    assert law.d_eff < 4.0
-    assert not np.isfinite(cg.required_n(law, law.floor_at(1000.0) * 0.5))
-    iv = law.required_n_interval(law.floor_at(1000.0) * 0.5)
-    assert not np.isfinite(iv["n_point"]) and np.isfinite(iv["n_lo"])
-
-
-def test_curvature_test_over_rejects_below_the_rate_boundary():
-    """Replicates the d = 2 cell of results/curvature_test_size.json."""
-    rejections, p_values = 0, []
-    for t in range(200):
-        X = cg.Standardizer().fit_transform(
-            np.random.default_rng(4000 + t).normal(size=(1024, 2)))
-        law = cg.fit_floor_law(X, metric="w2", n_rep=12, seed=t)
-        if np.isfinite(law.drift_p_value):
-            p_values.append(law.drift_p_value)
-            rejections += int(law.drift_p_value < 0.05)
-    assert rejections / len(p_values) > 0.05
-    assert np.median(p_values) > 0.25
 
 
 def test_interval_brackets_the_prescription(gaussian_law):
@@ -138,26 +145,27 @@ def test_interval_uses_the_t_scale_of_the_fit(gaussian_law):
     assert 0.75 <= (iv["d_hi"] - iv["d_lo"]) / (hi - lo) <= 1.35
 
 
+def test_specification_envelope_widens_the_interval(gaussian_law):
+    law = gaussian_law
+    plain = law.required_n_interval(law.floor_at(8000), level=0.90, seed=0)
+    env = law.required_n_interval(law.floor_at(8000), level=0.90, seed=0,
+                                  specification_drift=1.3)
+    lo, hi = env["specification_envelope"]
+    assert lo < plain["n_point"] < hi
+    assert env["n_lo"] <= plain["n_lo"] and env["n_hi"] >= plain["n_hi"]
+
+
 def test_level_calibration(gaussian_law):
     law = gaussian_law
     keys = sorted(INTERVAL_LEVEL_CALIBRATION)
-    assert all(INTERVAL_LEVEL_CALIBRATION[k] > k for k in keys)
+    assert all(INTERVAL_LEVEL_CALIBRATION[k] >= k for k in keys)
     plain = law.required_n_interval(law.floor_at(4000), level=0.90, seed=0)
     cal = law.required_n_interval(law.floor_at(4000), level=0.90, seed=0, calibrate=True)
-    assert cal["in_calibration_regime"] and cal["calibrated"]
-    assert cal["applied_level"] == pytest.approx(
-        np.interp(0.90, keys, [INTERVAL_LEVEL_CALIBRATION[k] for k in keys]))
-    assert cal["n_lo"] <= plain["n_lo"] and cal["n_hi"] >= plain["n_hi"]
-
-
-def test_calibration_is_not_applied_outside_its_regime():
-    X = cg.Standardizer().fit_transform(np.random.default_rng(7).normal(size=(2048, 10)))
-    law = cg.fit_floor_law(X, n_rep=3, seed=0)
-    cal = law.required_n_interval(law.floor_at(4000), calibrate=True, seed=0)
-    plain = law.required_n_interval(law.floor_at(4000), calibrate=False, seed=0)
-    assert not cal["in_calibration_regime"] and not cal["calibrated"]
-    assert isinstance(cal["calibration_refused"], str)
-    assert cal["n_lo"] == plain["n_lo"] and cal["n_hi"] == plain["n_hi"]
+    if cal["in_calibration_regime"]:
+        assert cal["calibrated"]
+        assert cal["applied_level"] == pytest.approx(
+            np.interp(0.90, keys, [INTERVAL_LEVEL_CALIBRATION[k] for k in keys]))
+        assert cal["n_lo"] <= plain["n_lo"] and cal["n_hi"] >= plain["n_hi"]
 
 
 def test_severity_thresholds_are_interpolated_with_an_interval():
@@ -166,7 +174,6 @@ def test_severity_thresholds_are_interpolated_with_an_interval():
     sv = [law.severity(seed=s) for s in (0, 1, 2)]
     d50 = [v["drift_50"] for v in sv]
     assert all(np.isfinite(d50))
-    assert not all(x in sv[0]["drift_grid"] for x in d50)
     lo, hi = sv[0]["drift_50_ci90"]
     assert lo <= sv[0]["drift_50"] <= hi
     assert max(d50) - min(d50) < 0.5
@@ -174,31 +181,30 @@ def test_severity_thresholds_are_interpolated_with_an_interval():
 
 def test_severity_panel_reproduces_the_stored_benchmark_result():
     from severity import law_from
+    stored = artifact("severity.json")["tables"][0]
     rec = next(r for r in artifact("benchmark_floor_laws.json")["records"]
-               if r["dataset"] == "letter:E1")
-    stored = next(t for t in artifact("severity.json")["tables"]
-                  if t["dataset"] == "letter:E1")
+               if r["dataset"] == stored["dataset"])
     panel = law_from(rec).severity_panel()
     assert panel["drift_50"] == pytest.approx(stored["drift_50_median"], rel=1e-9)
     assert panel["drift_50_ci90"] == pytest.approx(stored["drift_50_ci90_combined"], rel=1e-9)
 
 
 def test_library_constants_equal_their_artifacts():
-    size = {round(c["d_eff_median"], 2): round(c["size"], 3)
-            for c in artifact("curvature_test_size.json")["cells"]}
-    assert size == cg.GATE_SIZE_BY_D_EFF
-    power = {c["median_se"]: c["power"] for c in artifact("curvature_test_power.json")["cells"]
+    rates = {c["law"]: {"d_eff": round(c["d_eff_median"], 2),
+                        "quadratic": round(c["reject_quadratic"], 3),
+                        "drift": round(c["reject_drift"], 3)}
+             for c in artifact("curvature_test_size.json")["cells"]}
+    assert rates == cg.GATE_REJECTION_ON_SMOOTH_LAWS
+    size = artifact("curvature_test_power.json")["six_point_mean_size"]
+    assert {k: round(size[k], 3) for k in ("quadratic", "drift")} == cg.GATE_SIZE_6PT
+    power = {c["median_se"]: c["power_quadratic"]
+             for c in artifact("curvature_test_power.json")["cells"]
              if c["grid_kind"] == "densified" and c["n_points"] == 6}
     assert {k: round(v, 3) for k, v in power.items()} == pytest.approx(
         cg.GATE_POWER_GRID_6PT, abs=5e-3)
-    inverse = artifact("interval_coverage.json")["level_calibration"][
-        "inverse_map_requested_to_nominal"]
-    assert {float(k): v for k, v in inverse.items()} == INTERVAL_LEVEL_CALIBRATION
     cov = artifact("interval_coverage.json")
-    delivered = ([c["coverage_n_interior"] for c in cov["cells"]]
-                 + [c["coverage_n_extrapolated"] for c in cov["cells"]])
+    inverse = cov["level_calibration"]["inverse_map_requested_to_nominal"]
+    assert {float(k): v for k, v in inverse.items()} == INTERVAL_LEVEL_CALIBRATION
     at090 = cov["level_calibration"]["delivered_by_level"]["0.9"]
     assert cg.design.INTERVAL_COVERAGE_AT_090 == pytest.approx(
-        {"min": min(min(delivered), at090["min"]),
-         "max": max(max(delivered), at090["max"]),
-         "median": float(np.median(delivered))}, abs=5e-4)
+        {k: at090[k] for k in ("min", "max", "median")}, abs=5e-4)

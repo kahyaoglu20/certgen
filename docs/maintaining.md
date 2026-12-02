@@ -43,8 +43,13 @@ rewrites `results/reproduction_log.json`.
 **A new experiment.** Write `experiments/<name>.py` with a docstring that
 names `results/<name>.json`, add a row to `experiments/README.md`, add the
 numbers it contributes to `tools/paper_numbers.py`, and list it in
-`NETWORK` or `SLOW` of `tools/reproduce.py` when it downloads data or runs
-for five minutes or more.
+`NETWORK` or `SLOW` of `tools/reproduce.py` when it reads the benchmark
+tables or runs for five minutes or more, and in `STAGE` when it reads the
+artifact of another experiment. A long experiment should save each result
+as it completes (`experiments/_parallel.iter_tasks`) and skip the results
+already stored, so that an interrupted or partly failed run resumes; give
+every task its own seed, so that the artifact does not depend on the number
+of workers.
 
 **A new reference.** Add the entry to `paper/references.bib`, verify it with
 `python tools/verify_bibliography.py --only KEY` (Crossref, arXiv or the
@@ -59,8 +64,8 @@ top of `paper/main.tex`.
 
 **A release.** Set the version in `pyproject.toml`, `certgen/__init__.py` and
 `CITATION.cff`, add the entry to `CHANGELOG.md`, update the version sentence
-of Section 9 of the manuscript (a test compares it with the package), and
-rebuild the PDF.
+of the manuscript's section on the implementation (a test compares it with
+the package), and rebuild the PDF.
 
 ## Environment notes
 

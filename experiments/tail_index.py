@@ -1,61 +1,59 @@
-"""Tail-index estimates of the benchmark cells and of reference laws
-(Section 6.5).
+"""Tail diagnostics of the benchmark cells and of reference laws (Sections 5.2
+and 7.1).
 
-The Hill estimate (certgen.tail_index_hill, largest 5% of the distances from
-the median) is computed on an 8000-row subsample (seed 0) of every benchmark
-cell, on the data path of the resolution atlas, and on four reference laws
-of the transfer studies (four seeds each).
+For every candidate cell (pool of experiments/_benchmarks.py): the Hill
+estimate of the tail index of |x - median| (certgen.tail_index_hill, largest
+5%), the largest standardised value, and the moment diagnostic of
+certgen.tail_diagnostic used by the variance-based sample-size rule (index
+below 4 or a column whose 0.1% most extreme rows carry more than half of its
+variance). The Hill estimate is also computed for four reference laws of the
+transfer studies (four seeds each, 8000 rows).
 
     python experiments/tail_index.py
 
-Downloads the tables from OpenML on first use. Writes
-results/tail_index.json.
+Reads the cached pools. Writes results/tail_index.json (a minute).
 """
 from __future__ import annotations
 
 import numpy as np
 
 import _artifacts as art
+import _benchmarks as B
 import certgen as cg
-import resolution_atlas as atlas
 from transfer_probe import RotLaplace, StudentT
 from transfer_smooth_laws import AnisotropicGaussian
-
-N_SUB = 8000
 
 
 def main():
     rows = []
-    for tag, X, err in atlas.load():
-        if X is None:
-            rows.append({"table": tag, "error": err})
-            continue
-        g = np.random.default_rng(0)
-        Xs = X[g.choice(len(X), min(N_SUB, len(X)), replace=False)]
-        t = cg.tail_index_hill(Xs)
-        rows.append({"table": tag, "rows": int(len(Xs)), "tail_index_hill": t,
-                     "max_abs_z": float(np.abs(Xs).max()),
-                     "below_threshold": bool(t < cg.HEAVY_TAIL_INDEX)})
-        print(f"{tag:<20} {t:6.2f}", flush=True)
+    for tag, _, enc in B.cells():
+        X = B.pool(tag)
+        td = cg.tail_diagnostic(X)
+        rows.append({"table": tag, "rows": int(len(X)),
+                     "tail_index_hill": td["hill_index"],
+                     "max_abs_value": float(np.abs(X).max()),
+                     "max_top_share": td["max_top_share"],
+                     "fourth_moments_plausible": bool(td["fourth_moments_plausible"]),
+                     "below_heavy_tail_threshold": bool(td["hill_index"] < cg.HEAVY_TAIL_INDEX)})
+        print(f"{tag:<22} hill {td['hill_index']:6.2f}  share {td['max_top_share']:.3f}", flush=True)
     refs = []
     for name, law in (("student_t_nu3", StudentT(3.0, law_seed=3)),
                       ("student_t_nu5", StudentT(5.0, law_seed=5)),
                       ("laplace_rot", RotLaplace(law_seed=1)),
                       ("aniso_gaussian_0.90", AnisotropicGaussian(64, 0.9, 1))):
-        v = [cg.tail_index_hill(law(N_SUB, s)) for s in range(4)]
-        refs.append({"law": name, "tail_index_hill": v,
-                     "median": float(np.median(v))})
-        print(f"{name:<20} {np.median(v):6.2f}", flush=True)
-    t = [r["tail_index_hill"] for r in rows if "tail_index_hill" in r]
+        v = [cg.tail_index_hill(law(8000, s)) for s in range(4)]
+        refs.append({"law": name, "tail_index_hill": v, "median": float(np.median(v))})
+    t = [r["tail_index_hill"] for r in rows]
     art.save("tail_index.json", {
-        "_definition": ("Hill estimate (largest 5%) of the tail index of "
-                        "||x - median|| on standardised 8000-row subsamples of "
-                        "the benchmark cells and on reference laws"),
-        "threshold": cg.HEAVY_TAIL_INDEX, "tables": rows,
-        "reference_laws": refs,
+        "_definition": ("Hill estimate (largest 5%) of the tail index of ||x - median|| "
+                        "and the moment diagnostic of the variance rule on every "
+                        "candidate pool, and the Hill estimate on reference laws"),
+        "threshold": cg.HEAVY_TAIL_INDEX, "tables": rows, "reference_laws": refs,
         "summary": {"min": float(min(t)), "max": float(max(t)),
                     "below_threshold": [r["table"] for r in rows
-                                        if r.get("below_threshold")]}})
+                                        if r["below_heavy_tail_threshold"]],
+                    "moments_doubtful": [r["table"] for r in rows
+                                         if not r["fourth_moments_plausible"]]}})
 
 
 if __name__ == "__main__":

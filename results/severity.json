@@ -19,271 +19,811 @@
   "tables": [
     {
       "dataset": "adult:E1",
-      "drift_observed": 1.2519699029819564,
+      "drift_observed": 1.5026268492134416,
       "per_seed_drift_50": [
-        1.8938026417420226,
-        1.958138127848565,
-        1.7775654294771006,
-        1.8612097182041991,
-        2.0733974115608005,
-        1.8770246681985345,
-        1.886478303810758,
-        1.8553988443859502
+        1.3176030613096177,
+        1.3735205180248578,
+        1.338811466460587,
+        1.395683825464629,
+        1.3445671961657126,
+        1.364322404703034,
+        1.4238624792109844,
+        1.3680201216108447
       ],
-      "drift_50_median": 1.8817514860046463,
-      "sd_within_binomial": 0.04995869155244491,
-      "sd_between_seed": 0.08672116735829728,
-      "sd_total": 0.10008212492557368,
+      "drift_50_median": 1.3661712631569394,
+      "sd_within_binomial": 0.014329245926536357,
+      "sd_between_seed": 0.033451822357711936,
+      "sd_total": 0.03639164337969742,
       "drift_50_ci90_combined": [
-        1.7171310398278061,
-        2.0463719321814864
+        1.3063123365531195,
+        1.4260301897607592
       ],
-      "width_binomial_only": 0.16434946999557776,
-      "width_combined": 0.3292408923536804,
-      "interval_inflation_vs_binomial_only": 2.003297560755988,
+      "width_binomial_only": 0.04713902426748587,
+      "width_combined": 0.11971785320763967,
+      "interval_inflation_vs_binomial_only": 2.5396760978401294,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "adult:E1r",
+      "drift_observed": 1.018317107012916,
+      "per_seed_drift_50": [
+        1.1067812355188342,
+        1.1164432715810468,
+        1.1,
+        1.1027880165199035,
+        1.1067164555571587,
+        1.1014070662451074,
+        1.137992697941161,
+        1.1013931260780112
+      ],
+      "drift_50_median": 1.1047522360385311,
+      "sd_within_binomial": 0.005730026658226872,
+      "sd_between_seed": 0.01276676890874803,
+      "sd_total": 0.013993698362954877,
+      "drift_50_ci90_combined": [
+        1.08173465053176,
+        1.1277698215453023
+      ],
+      "width_binomial_only": 0.018850110262626188,
+      "width_combined": 0.04603517101354242,
+      "interval_inflation_vs_binomial_only": 2.4421698532350558,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
       "dataset": "adult:E2",
-      "drift_observed": 1.215314278188226,
+      "drift_observed": 1.1322917688723104,
       "per_seed_drift_50": [
-        1.1887285339459106,
-        1.1922534881224693,
-        1.183127618329144,
-        1.2214530013227365,
-        1.1849326761432082,
-        1.1866155598078223,
-        1.2083171122448633,
-        1.1905854061137282
+        1.1263059874401733,
+        1.1315644812341112,
+        1.1095054206419783,
+        1.1243015947178145,
+        1.1236875604749104,
+        1.1129765601991821,
+        1.1453704067444619,
+        1.125530669996102
       ],
-      "drift_50_median": 1.1896569700298194,
-      "sd_within_binomial": 0.007312510842791836,
-      "sd_between_seed": 0.013384888482245835,
-      "sd_total": 0.015252149176693276,
+      "drift_50_median": 1.1249161323569583,
+      "sd_within_binomial": 0.006858572972659332,
+      "sd_between_seed": 0.010998810122619654,
+      "sd_total": 0.012962015558343296,
       "drift_50_ci90_combined": [
-        1.1645694171377305,
-        1.2147445229219083
+        1.1035955140532159,
+        1.1462367506607007
       ],
-      "width_binomial_only": 0.024056019963776237,
-      "width_combined": 0.05017510578417769,
-      "interval_inflation_vs_binomial_only": 2.085760897261135,
-      "observed_drift_inside_combined_ci": false,
+      "width_binomial_only": 0.022562697259580086,
+      "width_combined": 0.04264123660748476,
+      "interval_inflation_vs_binomial_only": 1.8898997809040476,
+      "observed_drift_inside_combined_ci": true,
       "n_seeds": 8
     },
     {
-      "dataset": "covertype:E1=E2",
-      "drift_observed": 1.681959935286841,
+      "dataset": "adult:E2oh",
+      "drift_observed": 1.1659642524843765,
       "per_seed_drift_50": [
-        1.5953789057539485,
-        1.6253911218090786,
-        1.5697063964355285,
-        1.6087248208561926,
-        1.6013505986054752,
-        1.6509636244473134,
-        1.600466054533498,
-        1.6196018176016067
+        1.1744040953035013,
+        1.1808202931406477,
+        1.155100837527663,
+        1.1818444166352213,
+        1.173813417436501,
+        1.1757572882005114,
+        1.2055842391692708,
+        1.1833599655530394
       ],
-      "drift_50_median": 1.605037709730834,
-      "sd_within_binomial": 0.03509989117249792,
-      "sd_between_seed": 0.023913326430213346,
-      "sd_total": 0.04247174992014265,
+      "drift_50_median": 1.1782887906705795,
+      "sd_within_binomial": 0.0056746403760622515,
+      "sd_between_seed": 0.013972560202022491,
+      "sd_total": 0.015080914494710813,
       "drift_50_ci90_combined": [
-        1.5351778978317114,
-        1.6748975216299564
+        1.1534828937662094,
+        1.2030946875749495
       ],
-      "width_binomial_only": 0.11546836660137033,
-      "width_combined": 0.1397196237982451,
-      "interval_inflation_vs_binomial_only": 1.2100251169274525,
-      "observed_drift_inside_combined_ci": false,
-      "n_seeds": 8
-    },
-    {
-      "dataset": "census-income:E1",
-      "drift_observed": 1.1357110662680572,
-      "per_seed_drift_50": [
-        1.9304249427234532,
-        1.8842046118924975,
-        1.8095602338106105,
-        1.8452157351427947,
-        1.888175022589804,
-        1.8545287794555922,
-        1.8704007735897097,
-        1.7910523854917881
-      ],
-      "drift_50_median": 1.862464776522651,
-      "sd_within_binomial": 0.04356271429795126,
-      "sd_between_seed": 0.044703492807744626,
-      "sd_total": 0.06241884608206886,
-      "drift_50_ci90_combined": [
-        1.7597949111544344,
-        1.9651346418908675
-      ],
-      "width_binomial_only": 0.14330857722567178,
-      "width_combined": 0.2053397307364333,
-      "interval_inflation_vs_binomial_only": 1.432850250219702,
-      "observed_drift_inside_combined_ci": false,
+      "width_binomial_only": 0.018667905608422523,
+      "width_combined": 0.04961179380874022,
+      "interval_inflation_vs_binomial_only": 2.657598278531928,
+      "observed_drift_inside_combined_ci": true,
       "n_seeds": 8
     },
     {
       "dataset": "bank-marketing:E1",
-      "drift_observed": 1.0126643669342592,
+      "drift_observed": 1.8865743595771782,
       "per_seed_drift_50": [
-        1.4781063226127646,
-        1.5466164106082252,
-        1.5290458492682006,
-        1.464237038280416,
-        1.4370119432115618,
-        1.510434271108688,
-        1.4824593431950548,
-        1.4870334009753572
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
       ],
-      "drift_50_median": 1.484746372085206,
-      "sd_within_binomial": 0.029547190417575843,
-      "sd_between_seed": 0.03545263300762496,
-      "sd_total": 0.04615111752434414,
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
       "drift_50_ci90_combined": [
-        1.408834539037425,
-        1.5606582051329871
+        NaN,
+        NaN
       ],
-      "width_binomial_only": 0.09720160664915081,
-      "width_combined": 0.15182366609556222,
-      "interval_inflation_vs_binomial_only": 1.5619460555170628,
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "bank-marketing:E1r",
+      "drift_observed": 1.0071322222329637,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1199137860804653,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0030240591353503632,
+      "sd_between_seed": 0.007040586588297623,
+      "sd_total": 0.0076625578732830695,
+      "drift_50_ci90_combined": [
+        1.087396213890405,
+        1.1126037861095952
+      ],
+      "width_binomial_only": 0.009948269273793556,
+      "width_combined": 0.02520757221919043,
+      "interval_inflation_vs_binomial_only": 2.5338650900407393,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
       "dataset": "bank-marketing:E2",
-      "drift_observed": 1.0008339599352618,
+      "drift_observed": 1.3279470427762863,
       "per_seed_drift_50": [
-        1.195578471904344,
-        1.207023698275369,
-        1.1873409758561053,
-        1.2301847727811697,
-        1.1953055837182796,
-        1.1945204214401806,
-        1.230895484026739,
-        1.213663586359149
+        null,
+        2.94681263091773,
+        null,
+        null,
+        null,
+        3.0000000000000004,
+        null,
+        null
       ],
-      "drift_50_median": 1.2013010850898564,
-      "sd_within_binomial": 0.00898794786438756,
-      "sd_between_seed": 0.016742090584044595,
-      "sd_total": 0.019002126300425002,
+      "drift_50_median": 2.973406315458865,
+      "sd_within_binomial": 0.06404562916149546,
+      "sd_between_seed": 0.037609149351545114,
+      "sd_total": 0.07427173573869554,
       "drift_50_ci90_combined": [
-        1.1700453687248125,
-        1.2325568014549004
+        2.85124018154909,
+        3.09557244936864
       ],
-      "width_binomial_only": 0.02956771728717723,
-      "width_combined": 0.06251143273008805,
-      "interval_inflation_vs_binomial_only": 2.1141785185154514,
+      "width_binomial_only": 0.21069137083334957,
+      "width_combined": 0.24433226781954928,
+      "interval_inflation_vs_binomial_only": 1.1596690782975094,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 2
+    },
+    {
+      "dataset": "bank-marketing:E2oh",
+      "drift_observed": 1.7120982784796592,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "census-income:E1",
+      "drift_observed": 1.094204995177646,
+      "per_seed_drift_50": [
+        1.6755007218992644,
+        1.6636777340321027,
+        1.6104243546605508,
+        1.655768103068598,
+        1.7150702100166595,
+        1.620359605243714,
+        1.6829327181692992,
+        1.6250548373353613
+      ],
+      "drift_50_median": 1.6597229185503504,
+      "sd_within_binomial": 0.02686189183410042,
+      "sd_between_seed": 0.03577477793649016,
+      "sd_total": 0.044736964238894145,
+      "drift_50_ci90_combined": [
+        1.586137160663207,
+        1.7333086764374936
+      ],
+      "width_binomial_only": 0.08836776042019642,
+      "width_combined": 0.1471715157742867,
+      "interval_inflation_vs_binomial_only": 1.665443540432317,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "census-income:E1r",
+      "drift_observed": 1.044141795970123,
+      "per_seed_drift_50": [
+        1.1494147516889064,
+        1.147509022613072,
+        1.1302746207276047,
+        1.1295261129602991,
+        1.1436894658638017,
+        1.123252357593524,
+        1.149768011643283,
+        1.1378955643709237
+      ],
+      "drift_50_median": 1.1407925151173628,
+      "sd_within_binomial": 0.006220355389616056,
+      "sd_between_seed": 0.010238933774825763,
+      "sd_total": 0.011980341648650646,
+      "drift_50_ci90_combined": [
+        1.121086606704462,
+        1.1604984235302636
+      ],
+      "width_binomial_only": 0.020463148247074216,
+      "width_combined": 0.03941181682580159,
+      "interval_inflation_vs_binomial_only": 1.9259898990096316,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "census-income:E2",
+      "drift_observed": 1.0710814665719424,
+      "per_seed_drift_50": [
+        1.1634993531221796,
+        1.1682760563011565,
+        1.151804903749928,
+        1.1606981533814982,
+        1.173853754830289,
+        1.1510895714467764,
+        1.179999190762332,
+        1.1465987579859938
+      ],
+      "drift_50_median": 1.162098753251839,
+      "sd_within_binomial": 0.005642232083724503,
+      "sd_between_seed": 0.011759408096582403,
+      "sd_total": 0.013042946816903683,
+      "drift_50_ci90_combined": [
+        1.1406450148739198,
+        1.1835524916297582
+      ],
+      "width_binomial_only": 0.018561291814032422,
+      "width_combined": 0.042907476755838364,
+      "interval_inflation_vs_binomial_only": 2.3116643596648867,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "census-income:E2oh",
+      "drift_observed": 1.0883827727974673,
+      "per_seed_drift_50": [
+        1.416550398633406,
+        1.4115540433215428,
+        1.3958395644149786,
+        1.4323375384310415,
+        1.405921523067511,
+        1.3938405502503544,
+        1.463316435003745,
+        1.3650087714596606
+      ],
+      "drift_50_median": 1.408737783194527,
+      "sd_within_binomial": 0.017213181280215276,
+      "sd_between_seed": 0.02900008665225121,
+      "sd_total": 0.03372385855182696,
+      "drift_50_ci90_combined": [
+        1.353266972140756,
+        1.4642085942482979
+      ],
+      "width_binomial_only": 0.056626327320270564,
+      "width_combined": 0.110941622107542,
+      "interval_inflation_vs_binomial_only": 1.9591880200895204,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "covertype:E1",
+      "drift_observed": 1.3327522704748012,
+      "per_seed_drift_50": [
+        1.3632307887368789,
+        1.3950787322437368,
+        1.3679045608446962,
+        1.3997710052040278,
+        1.3605439140345088,
+        1.366109438340388,
+        1.4188962315358264,
+        1.3843678689192578
+      ],
+      "drift_50_median": 1.376136214881977,
+      "sd_within_binomial": 0.014187877935498616,
+      "sd_between_seed": 0.02110395241166311,
+      "sd_total": 0.0254297598829865,
+      "drift_50_ci90_combined": [
+        1.3343079821059416,
+        1.4179644476580122
+      ],
+      "width_binomial_only": 0.04667396496189933,
+      "width_combined": 0.08365646555207078,
+      "interval_inflation_vs_binomial_only": 1.7923582369820268,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "covertype:E1r",
+      "drift_observed": 1.2482156388707544,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
+      "drift_50_ci90_combined": [
+        1.1,
+        1.1
+      ],
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "electricity:E1",
+      "drift_observed": NaN,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "electricity:E1r",
+      "drift_observed": 1.0244768840940282,
+      "per_seed_drift_50": [
+        1.1232748639531565,
+        1.124513408454115,
+        1.110765997601902,
+        1.1287284121400447,
+        1.1301987714871746,
+        1.115307335054419,
+        1.1449687636158306,
+        1.1282475173477116
+      ],
+      "drift_50_median": 1.1263804629009133,
+      "sd_within_binomial": 0.006922654099177062,
+      "sd_between_seed": 0.010319786870482598,
+      "sd_total": 0.012426630308697447,
+      "drift_50_ci90_combined": [
+        1.1059404749668673,
+        1.1468204508349593
+      ],
+      "width_binomial_only": 0.022773505406323735,
+      "width_combined": 0.040879975868092173,
+      "interval_inflation_vs_binomial_only": 1.7950673442104632,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "electricity:E2",
+      "drift_observed": 42.42926020313008,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "electricity:E2oh",
+      "drift_observed": NaN,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "eeg-eye-state:E1",
+      "drift_observed": 47.15715397719926,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "eeg-eye-state:E1r",
+      "drift_observed": 1.0045997957722752,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
+      "drift_50_ci90_combined": [
+        1.1,
+        1.1
+      ],
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
       "dataset": "higgs:E1",
-      "drift_observed": 1.0080094479515698,
+      "drift_observed": 1.01073685032862,
       "per_seed_drift_50": [
-        1.1842918155965059,
-        1.197854964265696,
-        1.1850234731915854,
-        1.183787971915715,
-        1.1775174083758795,
-        1.1811194991075609,
-        1.192586383540124,
-        1.1865658430297357
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
       ],
-      "drift_50_median": 1.1846576443940458,
-      "sd_within_binomial": 0.006776911264775231,
-      "sd_between_seed": 0.006422162546953899,
-      "sd_total": 0.009336524946152868,
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
       "drift_50_ci90_combined": [
-        1.1693004274732433,
-        1.2000148613148482
+        1.1,
+        1.1
       ],
-      "width_binomial_only": 0.022294054146787656,
-      "width_combined": 0.03071443384160489,
-      "interval_inflation_vs_binomial_only": 1.3776962072208174,
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "higgs:E1r",
+      "drift_observed": 1.0243956263121852,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
+      "drift_50_ci90_combined": [
+        1.1,
+        1.1
+      ],
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
       "dataset": "MagicTelescope:E1",
-      "drift_observed": 1.1891914625608069,
+      "drift_observed": 1.2091997581075808,
       "per_seed_drift_50": [
-        1.2641474828653896,
-        1.2898303535765674,
-        1.2843092308201522,
-        1.308293924240132,
-        1.2458020199217454,
-        1.2585756055267376,
-        1.2968992058964461,
-        1.282647623818143
+        1.150501844746562,
+        1.1482674062494753,
+        1.1292951496700725,
+        1.14460167029416,
+        1.1471212060898968,
+        1.1354220183343822,
+        1.1581514084516733,
+        1.1381442428675839
       ],
-      "drift_50_median": 1.2834784273191477,
-      "sd_within_binomial": 0.01470794308564738,
-      "sd_between_seed": 0.02096556715877761,
-      "sd_total": 0.02561012682709433,
+      "drift_50_median": 1.1458614381920285,
+      "sd_within_binomial": 0.005769571825948451,
+      "sd_between_seed": 0.009218960946451294,
+      "sd_total": 0.010875532170288141,
       "drift_50_ci90_combined": [
-        1.2413535173209145,
-        1.325603337317381
+        1.1279727796567025,
+        1.1637500967273544
       ],
-      "width_binomial_only": 0.048384827058845836,
-      "width_combined": 0.08424981999646662,
-      "interval_inflation_vs_binomial_only": 1.741244623939683,
+      "width_binomial_only": 0.018980202287736676,
+      "width_combined": 0.03577731707065173,
+      "interval_inflation_vs_binomial_only": 1.8849808093862024,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
-      "dataset": "pendigits:E1",
-      "drift_observed": 1.1542798011204556,
+      "dataset": "MagicTelescope:E1r",
+      "drift_observed": 1.1760819999541503,
       "per_seed_drift_50": [
-        1.1819320400987043,
-        1.1904536415038396,
-        1.1701887223858647,
-        1.1960334240000416,
-        1.1829635106313967,
-        1.1751912369522766,
-        1.212859289240202,
-        1.197854964265696
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
       ],
-      "drift_50_median": 1.1867085760676181,
-      "sd_within_binomial": 0.007068951345437449,
-      "sd_between_seed": 0.01377182517745954,
-      "sd_total": 0.015480091790511786,
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
       "drift_50_ci90_combined": [
-        1.1612460909404532,
-        1.2121710611947831
+        1.1,
+        1.1
       ],
-      "width_binomial_only": 0.023254780518572556,
-      "width_combined": 0.05092497025433004,
-      "interval_inflation_vs_binomial_only": 2.1898710337712517,
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "MiniBooNE:E1",
+      "drift_observed": 1.443909895185303,
+      "per_seed_drift_50": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drift_50_median": NaN,
+      "sd_within_binomial": NaN,
+      "sd_between_seed": NaN,
+      "sd_total": NaN,
+      "drift_50_ci90_combined": [
+        NaN,
+        NaN
+      ],
+      "width_binomial_only": NaN,
+      "width_combined": NaN,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": null,
+      "n_seeds": 0
+    },
+    {
+      "dataset": "MiniBooNE:E1r",
+      "drift_observed": 1.2994675172502035,
+      "per_seed_drift_50": [
+        1.1659203080956881,
+        1.1720319500611285,
+        1.1535261497935667,
+        1.165456779543703,
+        1.1719742858966684,
+        1.1586725135867588,
+        1.1798327613078152,
+        1.1661605908454247
+      ],
+      "drift_50_median": 1.1660404494705565,
+      "sd_within_binomial": 0.005358503481878871,
+      "sd_between_seed": 0.00818668320159864,
+      "sd_total": 0.009784443847692384,
+      "drift_50_ci90_combined": [
+        1.1499464715199768,
+        1.1821344274211363
+      ],
+      "width_binomial_only": 0.017627907774401104,
+      "width_combined": 0.03218795590115967,
+      "interval_inflation_vs_binomial_only": 1.8259657534572753,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
     {
       "dataset": "letter:E1",
-      "drift_observed": 1.0298028944673794,
+      "drift_observed": 1.0593235697228711,
       "per_seed_drift_50": [
-        1.1322148740381042,
-        1.1243015947178145,
-        1.1167445042897601,
-        1.127232213547066,
-        1.1215520213451498,
-        1.1331116512628971,
-        1.138297001481165,
-        1.1228763010956626
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
       ],
-      "drift_50_median": 1.1257669041324403,
-      "sd_within_binomial": 0.006926296516989247,
-      "sd_between_seed": 0.0070847086798313036,
-      "sd_total": 0.009907909997539056,
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
       "drift_50_ci90_combined": [
-        1.1094698424374794,
-        1.1420639658274012
+        1.1,
+        1.1
       ],
-      "width_binomial_only": 0.022785487894622224,
-      "width_combined": 0.032594123389921736,
-      "interval_inflation_vs_binomial_only": 1.4304773082175046,
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "letter:E1r",
+      "drift_observed": 1.013166279238646,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0,
+      "sd_between_seed": 0.0,
+      "sd_total": 0.0,
+      "drift_50_ci90_combined": [
+        1.1,
+        1.1
+      ],
+      "width_binomial_only": 0.0,
+      "width_combined": 0.0,
+      "interval_inflation_vs_binomial_only": NaN,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "pendigits:E1",
+      "drift_observed": 1.088126999312354,
+      "per_seed_drift_50": [
+        1.145976150066953,
+        1.1456124569556738,
+        1.120469378331876,
+        1.133304800366601,
+        1.1409189112764953,
+        1.132933389000194,
+        1.153456950075375,
+        1.122628732436807
+      ],
+      "drift_50_median": 1.1371118558215483,
+      "sd_within_binomial": 0.006322531827082144,
+      "sd_between_seed": 0.011654920788427238,
+      "sd_total": 0.013259396188702562,
+      "drift_50_ci90_combined": [
+        1.1153020899093744,
+        1.1589216217337222
+      ],
+      "width_binomial_only": 0.020799278814584366,
+      "width_combined": 0.04361953182434787,
+      "interval_inflation_vs_binomial_only": 2.0971655898839168,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
+    },
+    {
+      "dataset": "pendigits:E1r",
+      "drift_observed": 1.0490446146610646,
+      "per_seed_drift_50": [
+        1.150501844746562,
+        1.1497255084608933,
+        1.1263507998758937,
+        1.1372480015460844,
+        1.1433442015206798,
+        1.1338778939288254,
+        1.1552641180126217,
+        1.1247289468594694
+      ],
+      "drift_50_median": 1.1402961015333821,
+      "sd_within_binomial": 0.006006961187172048,
+      "sd_between_seed": 0.011423503994587107,
+      "sd_total": 0.012906588481025456,
+      "drift_50_ci90_combined": [
+        1.1190666526587973,
+        1.161525550407967
+      ],
+      "width_binomial_only": 0.01976114379135333,
+      "width_combined": 0.042458897749169625,
+      "interval_inflation_vs_binomial_only": 2.1486052729269605,
       "observed_drift_inside_combined_ci": false,
       "n_seeds": 8
     },
@@ -313,6 +853,33 @@
       "interval_inflation_vs_binomial_only": NaN,
       "observed_drift_inside_combined_ci": null,
       "n_seeds": 0
+    },
+    {
+      "dataset": "shuttle:E1r",
+      "drift_observed": 1.171399506095805,
+      "per_seed_drift_50": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.117560229442722,
+        1.1
+      ],
+      "drift_50_median": 1.1,
+      "sd_within_binomial": 0.0027809184751274012,
+      "sd_between_seed": 0.006208478659070181,
+      "sd_total": 0.006802846082738811,
+      "drift_50_ci90_combined": [
+        1.0888103139472145,
+        1.1111896860527857
+      ],
+      "width_binomial_only": 0.009148407680139326,
+      "width_combined": 0.022379372105571095,
+      "interval_inflation_vs_binomial_only": 2.4462587248003214,
+      "observed_drift_inside_combined_ci": false,
+      "n_seeds": 8
     }
   ]
 }

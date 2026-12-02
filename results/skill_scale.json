@@ -1,0 +1,147 @@
+{
+  "_definition": "squared-scale and release-3.3 skill ratios against T1 for generators at a known population distance, and the errors of the debiased squared distance of T1",
+  "d": 8,
+  "w2_P_T1": 1.2259604597820297,
+  "w2sq_truth": {
+    "translation": 0.3757447622372416,
+    "contraction": 0.3757447622372343,
+    "shrinkage": 0.3757447622372325,
+    "T1": 1.5029790489489656
+  },
+  "params": {
+    "lam": 0.7832787613553873,
+    "t": 0.4907857569505691
+  },
+  "cells": [
+    {
+      "n": 125,
+      "replicates": 60,
+      "phi2_P": 3.3149419632559067,
+      "floor_median": 1.821217888471332,
+      "self": {
+        "translation": 3.3406339374081804,
+        "contraction": 2.046780126070813,
+        "shrinkage": 4.189720877644187,
+        "T1": 4.473803722704605
+      },
+      "ratios": {
+        "translation": {
+          "release_3_3": 0.22169994512968844,
+          "one-sided": 0.20649329872244618,
+          "arithmetic": 0.2809781457394617,
+          "geometric": 0.27275006200508206,
+          "truth_squared": 0.25000000000000017,
+          "truth_distance": 0.5000000000000001
+        },
+        "contraction": {
+          "release_3_3": -0.18941991871380942,
+          "one-sided": -0.15969576855789722,
+          "arithmetic": 0.217983582912719,
+          "geometric": 0.26307947381351576,
+          "truth_squared": 0.24999999999999528,
+          "truth_distance": 0.4999999999999953
+        },
+        "shrinkage": {
+          "release_3_3": 0.4084953904878286,
+          "one-sided": 0.3812578105590591,
+          "arithmetic": 0.23028537715536535,
+          "geometric": 0.24084370386090423,
+          "truth_squared": 0.2499999999999941,
+          "truth_distance": 0.49999999999999406
+        }
+      },
+      "t1_relative_error": {
+        "one-sided": 0.3395493188501091,
+        "arithmetic": -0.045972275831829945,
+        "geometric": -0.017131524423439015
+      }
+    },
+    {
+      "n": 500,
+      "replicates": 60,
+      "phi2_P": 2.2179126270815286,
+      "floor_median": 1.4880749392530128,
+      "self": {
+        "translation": 2.2158858923273708,
+        "contraction": 1.3635786687958031,
+        "shrinkage": 2.856889630165272,
+        "T1": 3.1134103692794044
+      },
+      "ratios": {
+        "translation": {
+          "release_3_3": 0.22249310491568836,
+          "one-sided": 0.19561935566074878,
+          "arithmetic": 0.2587555013573414,
+          "geometric": 0.2519559507042557,
+          "truth_squared": 0.25000000000000017,
+          "truth_distance": 0.5000000000000001
+        },
+        "contraction": {
+          "release_3_3": -0.07114245192247555,
+          "one-sided": -0.061165454562504454,
+          "arithmetic": 0.2237114523575765,
+          "geometric": 0.2537014064338581,
+          "truth_squared": 0.24999999999999528,
+          "truth_distance": 0.4999999999999953
+        },
+        "shrinkage": {
+          "release_3_3": 0.38536445908384764,
+          "one-sided": 0.3484665196489726,
+          "arithmetic": 0.23198542567343555,
+          "geometric": 0.23990098364859047,
+          "truth_squared": 0.2499999999999941,
+          "truth_distance": 0.49999999999999406
+        }
+      },
+      "t1_relative_error": {
+        "one-sided": 0.23161569285619632,
+        "arithmetic": -0.0662919003414929,
+        "geometric": -0.041093251125592145
+      }
+    },
+    {
+      "n": 2000,
+      "replicates": 20,
+      "phi2_P": 1.5157702887137368,
+      "floor_median": 1.2326689353996656,
+      "self": {
+        "translation": 1.5155025418787946,
+        "contraction": 0.9265962426151646,
+        "shrinkage": 1.9852722967262326,
+        "T1": 2.177856700204856
+      },
+      "ratios": {
+        "translation": {
+          "release_3_3": 0.234512825392709,
+          "one-sided": 0.20209070864256554,
+          "arithmetic": 0.2482526618239572,
+          "geometric": 0.24324227381159993,
+          "truth_squared": 0.25000000000000017,
+          "truth_distance": 0.5000000000000001
+        },
+        "contraction": {
+          "release_3_3": 0.019980647582531003,
+          "one-sided": 0.01837185307898892,
+          "arithmetic": 0.22542101268235562,
+          "geometric": 0.24520506683945897,
+          "truth_squared": 0.24999999999999528,
+          "truth_distance": 0.4999999999999953
+        },
+        "shrinkage": {
+          "release_3_3": 0.36219927941291985,
+          "one-sided": 0.3194118755706179,
+          "arithmetic": 0.230570629209695,
+          "geometric": 0.2365858557522752,
+          "truth_squared": 0.2499999999999941,
+          "truth_distance": 0.49999999999999406
+        }
+      },
+      "t1_relative_error": {
+        "one-sided": 0.18644707859125131,
+        "arithmetic": -0.03381095226889841,
+        "geometric": -0.013909041797701027
+      }
+    }
+  ],
+  "elapsed_s": 31.8
+}

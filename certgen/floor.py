@@ -2,23 +2,26 @@
 The resolution floor: the distance between two disjoint real samples of the
 same size.
 
-Two independent samples from one law are at a strictly positive W2 distance.
-Repeating the split gives the replicate distribution of that distance, which
-approximates the null distribution of the statistic when a generated sample
-is drawn from the data law. A generated sample whose distance to real data
-lies inside it is, at that sample size, indistinguishable from a second real
-sample; differences between models smaller than its spread cannot be
-resolved.
+Two independent samples of one law are at a strictly positive W2 distance.
+The population floor phi(n) = E D(X_n, X'_n) and its squared counterpart
+phi2(n) = E D^2(X_n, X'_n) are estimands; `resolution_floor` estimates them
+from repeated disjoint splits of N real rows. Every split's two halves are
+independent samples of the law, so the mean over splits is unbiased for the
+population quantity whatever n / N.
 
-The replicate distribution supports screening and design. For a formal
-comparison of two models against a shared reference sample use the
-relative-similarity test of Bounliphone et al. (ICLR 2016), which models the
-correlation that the shared reference induces.
+The spread over splits is a different matter. All splits come from one pool
+of N rows, and when 2n is a large share of N they share most of their rows:
+their variance is the variance given the pool, which is much smaller than the
+variance of D between two fresh samples (about a third of it at N = 2n in a
+Gaussian example). The replicate p-values below therefore describe the pool
+and are not calibrated tests for a freshly generated sample unless n << N;
+the calibrated test is certgen.inference.permutation_test, and unconditional
+spreads come from disjoint blocks (certgen.moments.null_moments).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import List, Optional
 
 import numpy as np
 
@@ -34,6 +37,8 @@ class FloorReport:
     n_per_side: int
     metric: str
     n_rep: int
+    n_rows: int = 0
+    warnings: List[str] = field(default_factory=list)
 
     @property
     def median(self) -> float:
@@ -44,8 +49,19 @@ class FloorReport:
         return float(self.values.mean())
 
     @property
+    def mean_sq(self) -> float:
+        """Mean of D^2 over the replicates: an unbiased estimate of phi2(n)."""
+        return float(np.mean(np.square(self.values)))
+
+    @property
     def std(self) -> float:
+        """Standard deviation over the replicates, CONDITIONAL on the pool."""
         return float(self.values.std(ddof=1)) if len(self.values) > 1 else 0.0
+
+    @property
+    def pool_fraction(self) -> float:
+        """2n / N, the share of the pool used by one replicate."""
+        return float(2 * self.n_per_side / self.n_rows) if self.n_rows else float("nan")
 
     def quantile(self, q: float) -> float:
         return float(np.quantile(self.values, q))
@@ -61,108 +77,46 @@ class FloorReport:
         return float(self.std / m) if m > 0 else float("nan")
 
     def p_value(self, observed: float) -> float:
-        """Upper-tail Monte-Carlo p-value P(floor >= observed).
+        """Upper-tail replicate p-value (count + 1) / (n_rep + 1).
 
-        Computed as (count + 1) / (n_rep + 1). A small value indicates a
-        generator that is distinguishable from real data. The test rejects
-        only upwards: a sample that shares points with the reference falls
-        below the floor, so read `p_value_low` alongside it.
+        Describes where `observed` falls among re-splits of this pool. It is
+        not a calibrated test of a fresh generated sample unless n << N; use
+        certgen.inference.permutation_test.
         """
         n = len(self.values)
         if n == 0:
             return float("nan")
-        count = int(np.sum(self.values >= observed))
-        return float((count + 1) / (n + 1))
+        return float((int(np.sum(self.values >= observed)) + 1) / (n + 1))
 
     def p_value_low(self, observed: float) -> float:
-        """Lower-tail Monte-Carlo p-value P(floor <= observed).
-
-        A generator that draws fresh samples from the data law produces an
-        ordinary draw from the replicate distribution. A small value means the
-        generated sample is closer to the reference than a second real sample
-        would be, the signature of leakage. The smallest attainable value is
-        1 / (n_rep + 1), so n_rep >= 19 is needed to reach 0.05.
-        """
+        """Lower-tail replicate p-value; see `p_value` for its scope."""
         n = len(self.values)
         if n == 0:
             return float("nan")
-        count = int(np.sum(self.values <= observed))
-        return float((count + 1) / (n + 1))
+        return float((int(np.sum(self.values <= observed)) + 1) / (n + 1))
 
-    def equivalence(self, observed: float, delta: float, alpha: float = 0.05) -> dict:
-        """Two one-sided tests of |D_obs - floor| < delta at level alpha.
-
-        The margin delta must be fixed before the generator is evaluated.
-        Under each one-sided null the replicate distribution is shifted by
-        +delta or -delta:
-
-          too bad:   reject when P(F <= D_obs - delta) <= alpha
-          too good:  reject when P(F >= D_obs + delta) <= alpha
-
-        and equivalence is declared when both are rejected. At delta = 0 the
-        two p-values are those of the two-sided floor test. `delta_min`, half
-        the width of the central (1 - 2 alpha) range of the replicates, is the
-        smallest margin the design can support.
-
-        Returns p_too_bad, p_too_good, equivalent, feasible, delta, alpha,
-        delta_min, n_rep and floor_median.
-        """
-        v = np.asarray(self.values, float)
-        n = len(v)
-        if n == 0 or delta < 0:
-            return {"note": "no replicates or negative delta",
-                    "equivalent": False, "feasible": False}
-        qa = float(np.quantile(v, alpha))
-        q1a = float(np.quantile(v, 1.0 - alpha))
-        delta_min = (q1a - qa) / 2.0
-        feasible = 2.0 * delta > (q1a - qa)
-        p_A = float((int(np.sum(v <= observed - delta)) + 1) / (n + 1))
-        p_B = float((int(np.sum(v >= observed + delta)) + 1) / (n + 1))
-        return {
-            "p_too_bad": p_A,
-            "p_too_good": p_B,
-            "equivalent": bool(p_A <= alpha and p_B <= alpha),
-            "feasible": bool(feasible),
-            "delta": float(delta), "alpha": float(alpha),
-            "delta_min": float(delta_min),
-            "n_rep": int(n),
-            "floor_median": float(np.median(v)),
-        }
-
-    def sd_difference_at(self, level: float) -> float:
-        """Floor proxy for the standard deviation of a paired difference
-        D_A - D_B between two models whose distances sit near `level`.
-
-        The proxy sqrt(2) * CV(floor) * level assumes that the spread of D is
-        proportional to its level and treats the two distances as
-        independent. It ignores the positive correlation induced by a shared
-        reference sample and therefore overstates the paired spread.
-        """
+    def proxy_sd_pair(self, level: float) -> float:
+        """Floor proxy sqrt(2) CV(floor) level for the paired standard
+        deviation of two generators near `level`. It ignores the correlation
+        induced by a shared reference and overstates the paired spread (by
+        factors up to about ten on the benchmark tables); measure the paired
+        spread with certgen.comparison.paired_pilot instead."""
         lv = float(level)
         if not np.isfinite(lv) or lv <= 0:
             return float("nan")
         return float(np.sqrt(2.0) * self.cv * lv)
 
-    def mdd(self, level: float, alpha: float = 0.05, power: float = 0.80) -> float:
-        """Minimum detectable difference at distance level `level`,
-
-            MDD = (z_{1-alpha/2} + z_{power}) * sd_difference_at(level).
-        """
-        from scipy.stats import norm
-        if not (0.0 < alpha < 1.0) or not (0.0 < power < 1.0):
-            raise ValueError("alpha and power must be in (0, 1)")
-        sd = self.sd_difference_at(level)
-        if not np.isfinite(sd):
-            return float("nan")
-        z = float(norm.ppf(1.0 - alpha / 2.0) + norm.ppf(power))
-        return float(z * sd)
+    # 3.x name
+    sd_difference_at = proxy_sd_pair
 
     def summary(self) -> str:
-        return (f"floor[{self.metric}] n/side={self.n_per_side} reps={self.n_rep}\n"
-                f"  median={self.median:.6f}  q95={self.quantile(0.95):.6f}  "
-                f"sd={self.std:.3g}  CV={self.cv*100:.2f}%\n"
-                f"  minimum detectable difference at the floor level "
-                f"(alpha=0.05, power=0.80) = {self.mdd(self.median):.6f}")
+        L = [f"floor[{self.metric}] n/side={self.n_per_side} reps={self.n_rep} "
+             f"(pool fraction 2n/N = {self.pool_fraction:.3g})",
+             f"  median={self.median:.6f}  mean={self.mean:.6f}  "
+             f"mean D^2={self.mean_sq:.6f}",
+             f"  sd over re-splits={self.std:.3g} (conditional on the pool)"]
+        L += [f"  [!] {w}" for w in self.warnings]
+        return "\n".join(L)
 
 
 def resolution_floor(X: np.ndarray, n_per_side: Optional[int] = None,
@@ -187,4 +141,9 @@ def resolution_floor(X: np.ndarray, n_per_side: Optional[int] = None,
     for r in range(n_rep):
         idx = rng.permutation(N)[: 2 * n]
         vals[r] = fn(X[idx[:n]], X[idx[n:]], seed=r, **kw)
-    return FloorReport(vals, n, metric, n_rep)
+    warn = []
+    if 2 * n > N / 4:
+        warn.append(f"2n/N = {2 * n / N:.2f}: replicates share most rows, so their "
+                    "spread is conditional on this pool (use n <= N/8, or "
+                    "certgen.null_moments, for an unconditional spread).")
+    return FloorReport(vals, n, metric, n_rep, n_rows=N, warnings=warn)

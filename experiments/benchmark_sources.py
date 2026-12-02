@@ -1,16 +1,17 @@
-"""Provenance of the benchmark tables (Section 8.1).
+"""Provenance of the benchmark tables and pools (Section 7.1).
 
-For every source table of experiments/_benchmarks.py, the OpenML data id,
-name and version, the MD5 checksum that OpenML publishes for the file, the
-licence, and the shape of the table as downloaded (covertype comes from the
-UCI copy distributed through scikit-learn). For every cell, the shape after
-encoding and the SHA-256 digest of the encoded matrix (float64,
-little-endian, row-major), so that a later download can be checked against
-the data analysed here.
+For every candidate table of experiments/_benchmarks.py: the OpenML data id,
+name and version, the MD5 checksum OpenML publishes for the file, the
+licence and the shape of the table as downloaded (covertype comes from the
+UCI copy distributed through scikit-learn), and the number of complete rows.
+For every candidate cell: the shape of the encoded analysis pool and the
+SHA-256 digest of the encoded pool (float64, little-endian, row-major), so
+that a later download and encoding can be checked against the data analysed
+here.
 
     python experiments/benchmark_sources.py
 
-Downloads the tables from OpenML on first use. Writes
+Reads the tables from OpenML through scikit-learn (cached). Writes
 results/benchmark_sources.json (about a minute once the tables are cached).
 """
 from __future__ import annotations
@@ -21,21 +22,24 @@ import time
 import numpy as np
 
 import _artifacts as art
-from _benchmarks import CELLS, EXCLUDED, OPENML, Tables
+import _benchmarks as B
 
 
 def digest(X: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(X, dtype="<f8").tobytes()).hexdigest()
 
 
-def source_record(source: str, frame) -> dict:
-    rec = {"rows": int(frame.shape[0]), "columns": int(frame.shape[1])}
-    if source in OPENML:
+def source_record(source: str, table) -> dict:
+    rec = {"rows": int(table.n_rows), "complete_rows": int(len(table.complete)),
+           "numeric_columns": len(table.num_cols),
+           "categorical_columns": len(table.cat_cols),
+           "categorical_levels": [int(x) for x in table.levels],
+           "pool_rows": int(len(table.pool))}
+    if source in B.OPENML:
         from sklearn.datasets import fetch_openml
-        d = fetch_openml(**OPENML[source], as_frame=True, parser="auto").details
-        rec.update({"repository": "OpenML", "data_id": int(d["id"]),
-                    "name": d["name"], "version": int(d["version"]),
-                    "md5_checksum": d.get("md5_checksum"),
+        d = fetch_openml(**B.OPENML[source], as_frame=True, parser="auto").details
+        rec.update({"repository": "OpenML", "data_id": int(d["id"]), "name": d["name"],
+                    "version": int(d["version"]), "md5_checksum": d.get("md5_checksum"),
                     "licence": d.get("licence"),
                     "original_data_url": d.get("original_data_url")})
     else:
@@ -46,25 +50,22 @@ def source_record(source: str, frame) -> dict:
 
 def main():
     t0 = time.time()
-    tables = Tables()
     sources, cells = {}, []
-    for role, group in (("analysed", CELLS), ("excluded", EXCLUDED)):
-        for tag, source, enc in group:
-            frame = tables.frame(source)
-            if source not in sources:
-                sources[source] = source_record(source, frame)
-            X = tables.encoded(source, enc)
-            cells.append({"cell": tag, "role": role, "source": source,
-                          "encoding": enc, "rows": int(X.shape[0]),
-                          "columns": int(X.shape[1]), "sha256": digest(X)})
-            print(f"{tag:<20} {X.shape[0]:>8} x {X.shape[1]:<3} {cells[-1]['sha256'][:16]}",
+    for s in B.TABLES:
+        t = B.Table(s)
+        sources[s] = source_record(s, t)
+        for e in t.encodings:
+            P = t.encode(e, t.pool)
+            cells.append({"cell": f"{s}:{e}", "source": s, "encoding": e,
+                          "rows": int(P.shape[0]), "columns": int(P.shape[1]),
+                          "sha256": digest(P)})
+            print(f"{s}:{e:<5} {P.shape[0]:>6} x {P.shape[1]:<4} {cells[-1]['sha256'][:16]}",
                   flush=True)
     art.save("benchmark_sources.json", {
-        "_definition": ("source tables of the benchmark study and digests of "
-                        "the encoded matrices before standardisation and "
-                        "subsampling"),
-        "sources": sources, "cells": cells,
-        "elapsed_s": round(time.time() - t0, 1)})
+        "_definition": ("source tables of the benchmark study, their complete rows and "
+                        "pools, and digests of the encoded pools"),
+        "pool_rows": B.POOL_ROWS, "pool_seed": B.POOL_SEED,
+        "sources": sources, "cells": cells, "elapsed_s": round(time.time() - t0, 1)})
 
 
 if __name__ == "__main__":

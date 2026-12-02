@@ -1,4 +1,5 @@
-"""Bias of the slope dimension estimate on isotropic Gaussians (Section 3.4).
+"""Bias of the slope dimension estimate on isotropic Gaussians (source of
+certgen.dimension.EXPONENT_SATURATION_TABLE; not quoted in the manuscript).
 
 For nominal dimensions 1 to 12, the slope estimate of
 certgen.dimension.wasserstein_dimension is computed on six independent

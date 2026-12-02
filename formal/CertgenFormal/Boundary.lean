@@ -10,6 +10,8 @@ import CertgenFormal.Interval
 import CertgenFormal.Gate
 import CertgenFormal.Analysis
 import CertgenFormal.Population
+import CertgenFormal.Exchangeable
+import CertgenFormal.Moments
 import CertgenFormal.Kantorovich
 
 /-
@@ -55,7 +57,7 @@ Kantorovich layers --
 Each `#print axioms` below is checked at compile time by `#guard_msgs`. If
 any proof anywhere above were to acquire a `sorry`, `sorryAx` would appear
 in its axiom list and **the build would fail**. Completeness is therefore
-enforced at compile time, not claimed in prose. Fifty-one results are
+enforced at compile time, not claimed in prose. Fifty-nine results are
 pinned.
 
 ## What is assumed, and where
@@ -286,6 +288,43 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 /-- info: 'Certgen.MC.mc_lower_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.MC.mc_lower_valid
+
+-- Statistical layer: exactness of the permutation test from exchangeability
+-- (Exchangeable.lean): the counting bound above becomes a statement about a
+-- test once the law of the vector of statistics is invariant.
+/-- info: 'Certgen.Exch.randomization_valid_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Exch.randomization_valid_of
+
+/-- info: 'Certgen.Exch.exchangeable_upper_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Exch.exchangeable_upper_valid
+
+/-- info: 'Certgen.Exch.exchangeable_lower_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Exch.exchangeable_lower_valid
+
+/-- info: 'Certgen.Exch.permutation_pvalue_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Exch.permutation_pvalue_valid
+
+/-- info: 'Certgen.Exch.permutation_pvalue_lower_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Exch.permutation_pvalue_lower_valid
+
+-- Statistical layer: moments of a translated generator (Moments.lean); the
+-- covariance of the symmetric and the antisymmetric part vanishes.
+/-- info: 'Certgen.Moments.antisym_mean_zero' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Moments.antisym_mean_zero
+
+/-- info: 'Certgen.Moments.sym_antisym_product' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Moments.sym_antisym_product
+
+/-- info: 'Certgen.Moments.translation_moments' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms Certgen.Moments.translation_moments
 
 -- Statistical layer: the pooled form is exactly the code's p-value.
 /-- info: 'Certgen.MC.pUp_pool_code' depends on axioms: [propext, Classical.choice, Quot.sound] -/

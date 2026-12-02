@@ -69,6 +69,19 @@ def test_saturation_table_equals_its_artifact():
         cg.EXPONENT_SATURATION_TABLE
 
 
+def test_an_undefined_slope_estimate_is_reported_not_raised():
+    """With infinite variance the distance between halves grows with n: the
+    slope estimate is undefined, which the report records instead of
+    raising, and no partial average is taken."""
+    X = np.random.default_rng(0).standard_cauchy(size=(2000, 2))
+    with pytest.raises(RuntimeError):
+        cg.dimension.wasserstein_dimension(X, seed=0)
+    rep = cg.intrinsic_dimension(X, n_boot=3)
+    assert np.isnan(rep.wasserstein) and rep.wasserstein_failures >= 1
+    assert rep.rate_regime == "undefined" and not rep.estimators_consistent
+    assert any("undefined" in w for w in rep.warnings)
+
+
 def test_standardizer_inverse():
     X = cg.data.curved_manifold(4, D=12, seed=3).sample(500, seed=1) * 3.0 + 7.0
     st = cg.Standardizer().fit(X)

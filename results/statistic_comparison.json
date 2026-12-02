@@ -1,0 +1,257 @@
+{
+  "_definition": "power at alpha = 0.05 of the pooled permutation test with five statistics, at matched population W2 on a Gaussian law and against the reference generators on two benchmark pools",
+  "n_synthetic": 500,
+  "d": 8,
+  "n_perm": 19,
+  "trials": 150,
+  "mds_w2": 0.4287348366817334,
+  "bandwidth": 3.611971700128306,
+  "tau2": 8.0,
+  "rows": [
+    {
+      "kind": "synthetic",
+      "name": "null",
+      "value": 0.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.06666666666666667,
+        "energy_u": 0.08666666666666667,
+        "mmd2_u": 0.1,
+        "sliced_w2": 0.07333333333333333,
+        "sinkhorn": 0.06666666666666667
+      },
+      "w2_population": 0.0
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 0.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.36666666666666664,
+        "energy_u": 0.43333333333333335,
+        "mmd2_u": 0.42,
+        "sliced_w2": 0.44666666666666666,
+        "sinkhorn": 0.4
+      },
+      "w2_population": 0.2143674183408667
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 1.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.7933333333333333,
+        "energy_u": 0.9066666666666666,
+        "mmd2_u": 0.8666666666666667,
+        "sliced_w2": 0.9133333333333333,
+        "sinkhorn": 0.8
+      },
+      "w2_population": 0.4287348366817334
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 1.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.9933333333333333,
+        "energy_u": 1.0,
+        "mmd2_u": 1.0,
+        "sliced_w2": 1.0,
+        "sinkhorn": 0.9933333333333333
+      },
+      "w2_population": 0.6431022550226001
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 0.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.28,
+        "energy_u": 0.26,
+        "mmd2_u": 0.3333333333333333,
+        "sliced_w2": 0.46,
+        "sinkhorn": 0.29333333333333333
+      },
+      "w2_population": 0.2143674183408667
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 1.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.9333333333333333,
+        "energy_u": 0.9,
+        "mmd2_u": 0.94,
+        "sliced_w2": 1.0,
+        "sinkhorn": 0.94
+      },
+      "w2_population": 0.4287348366817334
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 1.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 1.0,
+        "mmd2_u": 1.0,
+        "sliced_w2": 1.0,
+        "sinkhorn": 1.0
+      },
+      "w2_population": 0.6431022550226001
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 0.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.10666666666666667,
+        "energy_u": 0.1,
+        "mmd2_u": 0.10666666666666667,
+        "sliced_w2": 0.12,
+        "sinkhorn": 0.13333333333333333
+      },
+      "w2_population": 0.2143674183408667
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 1.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 0.8666666666666667,
+        "energy_u": 0.18,
+        "mmd2_u": 0.2,
+        "sliced_w2": 0.35333333333333333,
+        "sinkhorn": 0.8933333333333333
+      },
+      "w2_population": 0.4287348366817334
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 1.5,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.5133333333333333,
+        "mmd2_u": 0.6066666666666667,
+        "sliced_w2": 0.9333333333333333,
+        "sinkhorn": 1.0
+      },
+      "w2_population": 0.6431022550226001
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T1",
+      "value": 250.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 1.0,
+        "mmd2_u": 1.0,
+        "sliced_w2": 1.0,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T1",
+      "value": 500.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 1.0,
+        "mmd2_u": 1.0,
+        "sliced_w2": 1.0,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T2",
+      "value": 250.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.26666666666666666,
+        "mmd2_u": 0.16666666666666666,
+        "sliced_w2": 0.5,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T2",
+      "value": 500.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.6733333333333333,
+        "mmd2_u": 0.37333333333333335,
+        "sliced_w2": 0.9533333333333334,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T1",
+      "value": 250.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.9866666666666667,
+        "mmd2_u": 0.98,
+        "sliced_w2": 1.0,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T1",
+      "value": 500.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 1.0,
+        "mmd2_u": 1.0,
+        "sliced_w2": 1.0,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T2",
+      "value": 250.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.08666666666666667,
+        "mmd2_u": 0.04,
+        "sliced_w2": 0.17333333333333334,
+        "sinkhorn": 1.0
+      }
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T2",
+      "value": 500.0,
+      "trials": 150,
+      "power": {
+        "w2sq": 1.0,
+        "energy_u": 0.2733333333333333,
+        "mmd2_u": 0.11333333333333333,
+        "sliced_w2": 0.5666666666666667,
+        "sinkhorn": 1.0
+      }
+    }
+  ],
+  "elapsed_s": 663.5
+}

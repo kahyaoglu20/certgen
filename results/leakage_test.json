@@ -1,0 +1,351 @@
+{
+  "_definition": "rejection rates of the global and cell-stratified leakage rank tests at alpha = 0.05 under fresh, copying, perturbed concentrated and over-dense generators, with the near-duplicate ratio",
+  "n_real": 3000,
+  "n_gen": 800,
+  "trials": 300,
+  "cells": 20,
+  "mc_se_at_005": 0.012583057392117916,
+  "rows": [
+    {
+      "kind": "size",
+      "law": "copula_d6",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.04,
+      "rate_cells": 0.056666666666666664,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.625
+    },
+    {
+      "kind": "size",
+      "law": "corr_gaussian_d8",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.043333333333333335,
+      "rate_cells": 0.04666666666666667,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.625
+    },
+    {
+      "kind": "size",
+      "law": "cat4x2",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.0,
+      "rate_cells": 0.0,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.0
+    },
+    {
+      "kind": "size",
+      "law": "cat6x3",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.07666666666666666,
+      "rate_cells": 0.06666666666666667,
+      "near_dup_median": 1.0026242756924755,
+      "near_dup_q90": 1.0249885064051076
+    },
+    {
+      "kind": "size",
+      "law": "cat6x5",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.05333333333333334,
+      "rate_cells": 0.03333333333333333,
+      "near_dup_median": 0.9959608843537415,
+      "near_dup_q90": 1.1811986477233825
+    },
+    {
+      "kind": "size",
+      "law": "cat3x4_num3",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.043333333333333335,
+      "rate_cells": 0.03666666666666667,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.6375000000000028
+    },
+    {
+      "kind": "size",
+      "law": "cat5x4_num1",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 0.05333333333333334,
+      "rate_cells": 0.03666666666666667,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.625
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 0.01,
+      "trials": 300,
+      "rate_global": 0.07666666666666666,
+      "rate_cells": 0.07,
+      "near_dup_median": 1.5,
+      "near_dup_q90": 2.25
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 0.02,
+      "trials": 300,
+      "rate_global": 0.08333333333333333,
+      "rate_cells": 0.08666666666666667,
+      "near_dup_median": 2.0,
+      "near_dup_q90": 2.75
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 0.05,
+      "trials": 300,
+      "rate_global": 0.2866666666666667,
+      "rate_cells": 0.26666666666666666,
+      "near_dup_median": 3.5000000000000004,
+      "near_dup_q90": 4.125
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 0.1,
+      "trials": 300,
+      "rate_global": 0.6166666666666667,
+      "rate_cells": 0.62,
+      "near_dup_median": 6.0,
+      "near_dup_q90": 6.875
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 0.25,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 13.5,
+      "near_dup_q90": 14.624999999999998
+    },
+    {
+      "kind": "copying",
+      "law": "copula_d6",
+      "value": 1.0,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 50.5,
+      "near_dup_q90": 52.625
+    },
+    {
+      "kind": "perturbation",
+      "law": "copula_d6",
+      "value": 0.0,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 50.625,
+      "near_dup_q90": 53.125
+    },
+    {
+      "kind": "perturbation",
+      "law": "copula_d6",
+      "value": 0.1,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 45.0,
+      "near_dup_q90": 48.6375
+    },
+    {
+      "kind": "perturbation",
+      "law": "copula_d6",
+      "value": 0.25,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 2.9375,
+      "near_dup_q90": 5.0
+    },
+    {
+      "kind": "perturbation",
+      "law": "copula_d6",
+      "value": 0.5,
+      "trials": 300,
+      "rate_global": 0.03,
+      "rate_cells": 0.0,
+      "near_dup_median": 0.125,
+      "near_dup_q90": 0.375
+    },
+    {
+      "kind": "perturbation",
+      "law": "copula_d6",
+      "value": 1.0,
+      "trials": 300,
+      "rate_global": 0.0,
+      "rate_cells": 0.0,
+      "near_dup_median": 0.0,
+      "near_dup_q90": 0.125
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.98,
+      "trials": 300,
+      "rate_global": 0.17666666666666667,
+      "rate_cells": 0.31333333333333335,
+      "near_dup_median": 0.8750000000000001,
+      "near_dup_q90": 1.5
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.95,
+      "trials": 300,
+      "rate_global": 0.49666666666666665,
+      "rate_cells": 0.7333333333333333,
+      "near_dup_median": 0.625,
+      "near_dup_q90": 1.25
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.9,
+      "trials": 300,
+      "rate_global": 0.8466666666666667,
+      "rate_cells": 0.98,
+      "near_dup_median": 0.25,
+      "near_dup_q90": 0.5
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.8,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 0.125,
+      "near_dup_q90": 0.25
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.7,
+      "trials": 300,
+      "rate_global": 0.9966666666666667,
+      "rate_cells": 1.0,
+      "near_dup_median": 0.0,
+      "near_dup_q90": 0.25
+    },
+    {
+      "kind": "concentration",
+      "law": "copula_d6",
+      "value": 0.6,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 0.0,
+      "near_dup_q90": 0.25
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.98,
+      "trials": 300,
+      "rate_global": 0.3433333333333333,
+      "rate_cells": 0.2966666666666667,
+      "near_dup_median": 1.125,
+      "near_dup_q90": 1.875
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.95,
+      "trials": 300,
+      "rate_global": 0.9633333333333334,
+      "rate_cells": 0.92,
+      "near_dup_median": 1.25,
+      "near_dup_q90": 2.0
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.9,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 1.5,
+      "near_dup_q90": 2.25
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.8,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 2.25,
+      "near_dup_q90": 3.375
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.7,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 3.25,
+      "near_dup_q90": 4.75
+    },
+    {
+      "kind": "concentration",
+      "law": "corr_gaussian_d8",
+      "value": 0.6,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 4.5,
+      "near_dup_q90": 6.125
+    },
+    {
+      "kind": "overdensity",
+      "law": "copula_d6",
+      "value": 0.25,
+      "trials": 300,
+      "rate_global": 0.4866666666666667,
+      "rate_cells": 0.8033333333333333,
+      "near_dup_median": 0.8750000000000001,
+      "near_dup_q90": 1.375
+    },
+    {
+      "kind": "overdensity",
+      "law": "copula_d6",
+      "value": 0.5,
+      "trials": 300,
+      "rate_global": 0.9333333333333333,
+      "rate_cells": 1.0,
+      "near_dup_median": 0.5,
+      "near_dup_q90": 0.8750000000000001
+    },
+    {
+      "kind": "overdensity",
+      "law": "corr_gaussian_d8",
+      "value": 0.25,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 2.25,
+      "near_dup_q90": 3.375
+    },
+    {
+      "kind": "overdensity",
+      "law": "corr_gaussian_d8",
+      "value": 0.5,
+      "trials": 300,
+      "rate_global": 1.0,
+      "rate_cells": 1.0,
+      "near_dup_median": 3.5000000000000004,
+      "near_dup_q90": 5.5
+    }
+  ],
+  "elapsed_s": 770.5
+}

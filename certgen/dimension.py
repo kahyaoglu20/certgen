@@ -18,7 +18,10 @@ disagreement between the transport-based and the geometric view of the data.
 
 The slope estimate saturates in low dimension, where the decay approaches
 the parametric rate n^(-1/2): on isotropic Gaussians it is biased upward in
-low dimension and downward in high dimension (EXPONENT_SATURATION_TABLE).
+low dimension and downward in high dimension (EXPONENT_SATURATION_TABLE). An
+exponent near 4 is also what a law on finitely many points produces, so the
+value is reported as an observed rate of decay, with its interval, and is
+read as a dimension only for regular laws.
 The geometric estimators need distinct points; zero nearest-neighbour
 distances are excluded and the fraction of tied points is reported with
 every estimate.
@@ -43,7 +46,10 @@ __all__ = ["MIN_N_TRUSTWORTHY", "DimensionReport", "wasserstein_dimension",
 # Below this size the slope estimate has a worst-case bias above 25%.
 MIN_N_TRUSTWORTHY = 2048
 
-# For W_p the dimension-governed regime is d > 2p; p = 2 throughout.
+# Exponent of the W2 floor of a law on finitely many points (W2 ~ n^{-1/4},
+# Sommerfeld and Munk 2018). Regular laws in d >= 3 dimensions give d
+# (Goldman and Trevisan 2021), so 4 is not a regime boundary; it is the value
+# an atom-dominated law takes.
 RATE_REGIME_MIN_D = 4.0
 
 # Below this value the slope estimate has saturated: laws of intrinsic
@@ -88,8 +94,9 @@ def wasserstein_dimension(X: np.ndarray, n_rep: int = 3, seed: int = 0) -> float
             log_w.append(np.log(_w2(X[idx[:s]], X[idx[s:]])))
     slope = np.polyfit(log_n, log_w, 1)[0]
     if slope >= 0:
-        raise RuntimeError("non-decreasing W2 with n: the sample is degenerate "
-                           "or contains duplicated rows")
+        raise RuntimeError("non-decreasing W2 with n: the sample is degenerate, "
+                           "many of its rows coincide, or a few extreme rows "
+                           "dominate the distance")
     return float(-1.0 / slope)
 
 
@@ -182,6 +189,9 @@ class DimensionReport:
       d_ci90_from_exponent      90% interval built on 1/d_hat, the linearly
                                 estimated quantity, with the Student-t
                                 quantile on n_boot - 1 degrees of freedom
+      wasserstein_failures      re-splits in which W2 between halves did not
+                                decrease with n, so that the slope estimate
+                                is undefined (the estimate is then nan)
     """
     wasserstein: float
     twonn: float
@@ -202,19 +212,21 @@ class DimensionReport:
     d_ci90_from_exponent: tuple = (float("nan"), float("nan"))
     d_ci90_quantile: float = float("nan")
     tail_index: float = float("nan")
+    wasserstein_failures: int = 0
 
     @property
     def rate_regime(self) -> str:
-        """'parametric' (d_hat below D_IDENTIFIED_MIN), 'crossover' (below
-        4) or 'dimension_governed'."""
+        """The observed decay of the floor: 'near_parametric' (d_hat below
+        D_IDENTIFIED_MIN, decay close to n^(-1/2)), 'fast' (below 4, faster
+        than a law on finitely many points) or 'slow' (4 or more)."""
         d = self.wasserstein
         if not np.isfinite(d):
             return "undefined"
         if d < D_IDENTIFIED_MIN:
-            return "parametric"
+            return "near_parametric"
         if d < RATE_REGIME_MIN_D:
-            return "crossover"
-        return "dimension_governed"
+            return "fast"
+        return "slow"
 
     @property
     def spread(self) -> float:
@@ -227,9 +239,18 @@ class DimensionReport:
         return bool(np.isfinite(self.tie_fraction) and self.tie_fraction > 0.01)
 
     @property
-    def usable_for_sizing(self) -> bool:
+    def estimators_consistent(self) -> bool:
+        """The three estimators agree within a factor of two on a sample of
+        at least MIN_N_TRUSTWORTHY distinct-enough points (ties at most 1%).
+        A statement about the geometric estimators; it does not gate the
+        floor law, whose admissibility is the specification test."""
         return (self.n_samples >= MIN_N_TRUSTWORTHY and self.spread <= 2.0
                 and not self.lattice_suspected)
+
+    @property
+    def usable_for_sizing(self) -> bool:
+        """3.x name of `estimators_consistent`, which says what it measures."""
+        return self.estimators_consistent
 
     def summary(self) -> str:
         sd = (f" +/- {self.wasserstein_sd:.2f}"
@@ -259,8 +280,16 @@ def intrinsic_dimension(X: np.ndarray, n_rep: int = 3, seed: int = 0,
     of the splitting.
     """
     X = np.asarray(X, float)
-    dw_reps = np.array([wasserstein_dimension(X, n_rep=n_rep, seed=seed + s)
-                        for s in range(n_boot)])
+    reps, failures = [], 0
+    for s in range(n_boot):
+        try:
+            reps.append(wasserstein_dimension(X, n_rep=n_rep, seed=seed + s))
+        except RuntimeError:
+            # W2 did not decrease with n on this re-split
+            failures += 1
+    # A partial average would keep only the re-splits on which W2 happened to
+    # decrease, so one failure makes the estimate undefined.
+    dw_reps = np.array(reps if failures == 0 else [float("nan")] * n_boot, float)
     dw = float(dw_reps.mean())
     dw_sd = float(dw_reps.std(ddof=1)) if len(dw_reps) > 1 else float("nan")
     dw_se = (dw_sd / np.sqrt(n_boot)) if np.isfinite(dw_sd) else float("nan")
@@ -298,6 +327,16 @@ def intrinsic_dimension(X: np.ndarray, n_rep: int = 3, seed: int = 0,
     tail = tail_index_hill(X)
     d2, dm = twonn_dimension(X), mle_dimension(X)
     warn: List[str] = []
+    if failures:
+        from .encoding import top_row_variance_share
+        top = float(np.max(top_row_variance_share(X)))
+        warn.append(
+            f"the slope estimate is undefined: W2 between disjoint halves did not "
+            f"decrease with n on {failures} of {n_boot} re-splits. This happens when "
+            f"many rows coincide ({ties:.1%} of points have a coincident nearest "
+            f"neighbour) or when a few extreme rows dominate the distance (the "
+            f"0.1% most extreme rows of one column carry {top:.1%} of its "
+            "variance); the floor of such a sample is not governed by a dimension.")
     if len(X) < MIN_N_TRUSTWORTHY:
         warn.append(f"N={len(X)} < {MIN_N_TRUSTWORTHY}: the slope estimate has "
                     "a worst-case bias above 25% at this size.")
@@ -330,9 +369,10 @@ def intrinsic_dimension(X: np.ndarray, n_rep: int = 3, seed: int = 0,
             "returns a value near 2, so this is not a dimension estimate.")
     elif dw < RATE_REGIME_MIN_D:
         warn.append(
-            f"d_hat={dw:.2f} < 4: the decay is in the crossover between the "
-            "dimension-governed and the parametric rate, and the value cannot "
-            "be identified with the Weed-Bach dimension.")
+            f"d_hat={dw:.2f} < 4: the floor decays faster than that of a law "
+            "on finitely many points; for a regular law this is the regime of "
+            "low dimension (d_hat ~ d for d >= 3, with a logarithmic factor "
+            "at d = 2).")
     if np.isfinite(dw_sub) and np.isfinite(dw_sd) and dw_sub > 2.0 * dw_sd:
         warn.append(
             f"the subsample spread ({dw_sub:.2f} at m={m}) exceeds twice the "
@@ -347,4 +387,5 @@ def intrinsic_dimension(X: np.ndarray, n_rep: int = 3, seed: int = 0,
                            n_boot=int(n_boot), subsample_m=int(m),
                            exponent=ex, exponent_sd=ex_sd, exponent_se=ex_se,
                            d_ci90_from_exponent=d_ci,
-                           d_ci90_quantile=q_ci, tail_index=tail)
+                           d_ci90_quantile=q_ci, tail_index=tail,
+                           wasserstein_failures=int(failures))

@@ -1,9 +1,24 @@
 {
- "_definition": "source tables of the benchmark study and digests of the encoded matrices before standardisation and subsampling",
+ "_definition": "source tables of the benchmark study, their complete rows and pools, and digests of the encoded pools",
+ "pool_rows": 16000,
+ "pool_seed": 0,
  "sources": {
   "adult": {
    "rows": 48842,
-   "columns": 14,
+   "complete_rows": 45222,
+   "numeric_columns": 6,
+   "categorical_columns": 8,
+   "categorical_levels": [
+    8,
+    16,
+    7,
+    14,
+    6,
+    5,
+    2,
+    41
+   ],
+   "pool_rows": 16000,
    "repository": "OpenML",
    "data_id": 1590,
    "name": "adult",
@@ -12,25 +27,23 @@
    "licence": "Public",
    "original_data_url": "https://archive.ics.uci.edu/ml/datasets/adult"
   },
-  "covertype": {
-   "rows": 581012,
-   "columns": 54,
-   "repository": "UCI Machine Learning Repository, through sklearn.datasets.fetch_covtype"
-  },
-  "census-income": {
-   "rows": 299285,
-   "columns": 42,
-   "repository": "OpenML",
-   "data_id": 4535,
-   "name": "Census-Income",
-   "version": 1,
-   "md5_checksum": "0805d7b00e6ef0a54a87cc469b58d2c4",
-   "licence": "Public",
-   "original_data_url": null
-  },
   "bank-marketing": {
    "rows": 45211,
-   "columns": 16,
+   "complete_rows": 45211,
+   "numeric_columns": 7,
+   "categorical_columns": 9,
+   "categorical_levels": [
+    12,
+    3,
+    4,
+    2,
+    2,
+    2,
+    3,
+    12,
+    4
+   ],
+   "pool_rows": 16000,
    "repository": "OpenML",
    "data_id": 1461,
    "name": "bank-marketing",
@@ -39,64 +52,69 @@
    "licence": "Public",
    "original_data_url": "https://archive.ics.uci.edu/ml/datasets/bank+marketing"
   },
-  "higgs": {
-   "rows": 98050,
-   "columns": 28,
+  "census-income": {
+   "rows": 299285,
+   "complete_rows": 299285,
+   "numeric_columns": 13,
+   "categorical_columns": 29,
+   "categorical_levels": [
+    9,
+    17,
+    3,
+    7,
+    24,
+    15,
+    5,
+    10,
+    2,
+    3,
+    6,
+    8,
+    6,
+    6,
+    51,
+    38,
+    8,
+    10,
+    9,
+    10,
+    3,
+    4,
+    5,
+    43,
+    43,
+    43,
+    5,
+    3,
+    2
+   ],
+   "pool_rows": 16000,
    "repository": "OpenML",
-   "data_id": 23512,
-   "name": "higgs",
-   "version": 2,
-   "md5_checksum": "1a216f3bb3f6a961b4023179fca78452",
-   "licence": "Public",
-   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/HIGGS"
-  },
-  "MagicTelescope": {
-   "rows": 19020,
-   "columns": 10,
-   "repository": "OpenML",
-   "data_id": 1120,
-   "name": "MagicTelescope",
+   "data_id": 4535,
+   "name": "Census-Income",
    "version": 1,
-   "md5_checksum": "f6dee76810bd7211716fee7b2b0317cb",
+   "md5_checksum": "0805d7b00e6ef0a54a87cc469b58d2c4",
    "licence": "Public",
    "original_data_url": null
   },
-  "pendigits": {
-   "rows": 10992,
-   "columns": 16,
-   "repository": "OpenML",
-   "data_id": 32,
-   "name": "pendigits",
-   "version": 1,
-   "md5_checksum": "6e472ab352f3f62cc4087dc78eda8d3d",
-   "licence": "Public",
-   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/optical+recognition+of+handwritten+digits"
-  },
-  "letter": {
-   "rows": 20000,
-   "columns": 16,
-   "repository": "OpenML",
-   "data_id": 6,
-   "name": "letter",
-   "version": 1,
-   "md5_checksum": "9d8a79dccd72f429b67b88387e994db8",
-   "licence": "Public",
-   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/Letter+Recognition"
-  },
-  "shuttle": {
-   "rows": 58000,
-   "columns": 9,
-   "repository": "OpenML",
-   "data_id": 40685,
-   "name": "shuttle",
-   "version": 1,
-   "md5_checksum": "898301c06eebd6e4bbb893bf65d0ae92",
-   "licence": "public",
-   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/Statlog+(Shuttle)"
+  "covertype": {
+   "rows": 581012,
+   "complete_rows": 581012,
+   "numeric_columns": 54,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
+   "repository": "UCI Machine Learning Repository, through sklearn.datasets.fetch_covtype"
   },
   "electricity": {
    "rows": 45312,
-   "columns": 8,
+   "complete_rows": 45312,
+   "numeric_columns": 7,
+   "categorical_columns": 1,
+   "categorical_levels": [
+    7
+   ],
+   "pool_rows": 16000,
    "repository": "OpenML",
    "data_id": 151,
    "name": "electricity",
@@ -107,7 +125,11 @@
   },
   "eeg-eye-state": {
    "rows": 14980,
-   "columns": 14,
+   "complete_rows": 14980,
+   "numeric_columns": 14,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 14980,
    "repository": "OpenML",
    "data_id": 1471,
    "name": "eeg-eye-state",
@@ -116,9 +138,43 @@
    "licence": "Public",
    "original_data_url": null
   },
+  "higgs": {
+   "rows": 98050,
+   "complete_rows": 98049,
+   "numeric_columns": 28,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
+   "repository": "OpenML",
+   "data_id": 23512,
+   "name": "higgs",
+   "version": 2,
+   "md5_checksum": "1a216f3bb3f6a961b4023179fca78452",
+   "licence": "Public",
+   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/HIGGS"
+  },
+  "MagicTelescope": {
+   "rows": 19020,
+   "complete_rows": 19020,
+   "numeric_columns": 10,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
+   "repository": "OpenML",
+   "data_id": 1120,
+   "name": "MagicTelescope",
+   "version": 1,
+   "md5_checksum": "f6dee76810bd7211716fee7b2b0317cb",
+   "licence": "Public",
+   "original_data_url": null
+  },
   "MiniBooNE": {
    "rows": 130064,
-   "columns": 50,
+   "complete_rows": 130064,
+   "numeric_columns": 50,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
    "repository": "OpenML",
    "data_id": 41150,
    "name": "MiniBooNE",
@@ -126,135 +182,310 @@
    "md5_checksum": "400fbfb8eaea0c1165ecedbafd517b98",
    "licence": "CC0",
    "original_data_url": "http://archive.ics.uci.edu/ml/datasets/MiniBooNE particle identification#"
+  },
+  "letter": {
+   "rows": 20000,
+   "complete_rows": 20000,
+   "numeric_columns": 16,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
+   "repository": "OpenML",
+   "data_id": 6,
+   "name": "letter",
+   "version": 1,
+   "md5_checksum": "9d8a79dccd72f429b67b88387e994db8",
+   "licence": "Public",
+   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/Letter+Recognition"
+  },
+  "pendigits": {
+   "rows": 10992,
+   "complete_rows": 10992,
+   "numeric_columns": 16,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 10992,
+   "repository": "OpenML",
+   "data_id": 32,
+   "name": "pendigits",
+   "version": 1,
+   "md5_checksum": "6e472ab352f3f62cc4087dc78eda8d3d",
+   "licence": "Public",
+   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/optical+recognition+of+handwritten+digits"
+  },
+  "shuttle": {
+   "rows": 58000,
+   "complete_rows": 58000,
+   "numeric_columns": 9,
+   "categorical_columns": 0,
+   "categorical_levels": [],
+   "pool_rows": 16000,
+   "repository": "OpenML",
+   "data_id": 40685,
+   "name": "shuttle",
+   "version": 1,
+   "md5_checksum": "898301c06eebd6e4bbb893bf65d0ae92",
+   "licence": "public",
+   "original_data_url": "https://archive.ics.uci.edu/ml/datasets/Statlog+(Shuttle)"
   }
  },
  "cells": [
   {
    "cell": "adult:E1",
-   "role": "analysed",
    "source": "adult",
    "encoding": "E1",
-   "rows": 48842,
+   "rows": 16000,
    "columns": 6,
-   "sha256": "dc99125460c65cb1d2eff5166c436567feda93597aae5d4670220c7656d79611"
+   "sha256": "9812512d45c86d23e13609c9ecf7a6592a13d981d01fec537f0a9fa9de82674b"
+  },
+  {
+   "cell": "adult:E1r",
+   "source": "adult",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 6,
+   "sha256": "13e4a5660e2ce31f796f47c5f33388b80593bfcb97186d406ca6a401530d1554"
   },
   {
    "cell": "adult:E2",
-   "role": "analysed",
    "source": "adult",
    "encoding": "E2",
-   "rows": 45222,
+   "rows": 16000,
    "columns": 14,
-   "sha256": "ecd37c087719507b10744c6e10dafc6bb6f7ee99e1b53cfee3d9d6e6e21fc7c0"
+   "sha256": "6cf4ca95539ad7f6ec8c8bd58518bfbb1f412cb79cac56b8bcbc37838717f265"
   },
   {
-   "cell": "covertype:E1",
-   "role": "analysed",
-   "source": "covertype",
-   "encoding": "E1",
-   "rows": 581012,
-   "columns": 54,
-   "sha256": "d9a3cc751bf9e6d3ab6ab547d84a7f78b89b7768f183c2ed4f55d8dc27f6c55f"
-  },
-  {
-   "cell": "census-income:E1",
-   "role": "analysed",
-   "source": "census-income",
-   "encoding": "E1",
-   "rows": 299285,
-   "columns": 13,
-   "sha256": "fa52b096238a1bdcebcdcd596e72189e32bd5ba52b5bd940257ed4c83f7e0e3d"
+   "cell": "adult:E2oh",
+   "source": "adult",
+   "encoding": "E2oh",
+   "rows": 16000,
+   "columns": 105,
+   "sha256": "b530498d5e1019cbac3fcd5a503a805788b657930a158de8afd33aab6bb6f21e"
   },
   {
    "cell": "bank-marketing:E1",
-   "role": "analysed",
    "source": "bank-marketing",
    "encoding": "E1",
-   "rows": 45211,
+   "rows": 16000,
    "columns": 7,
-   "sha256": "47080a35a5692cf59b35bafed48a7e6f9f8bc285bad4c40bff026ea36df013d0"
+   "sha256": "933e29cd7136e644349609b0e9d99980de7081e2b8f233b75b25c533465c8632"
+  },
+  {
+   "cell": "bank-marketing:E1r",
+   "source": "bank-marketing",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 7,
+   "sha256": "85d2185c9768cd0cb30ae6f2ad5d4d2ad4e26eb7348f0db920e219ea90ebae85"
   },
   {
    "cell": "bank-marketing:E2",
-   "role": "analysed",
    "source": "bank-marketing",
    "encoding": "E2",
-   "rows": 45211,
+   "rows": 16000,
    "columns": 16,
-   "sha256": "2be13987c8833532ef358bdf86b191c876656e25f1b7845410fca1494bc81342"
+   "sha256": "8c8b1d808c6071c36e15e1e95e7151a34144eecede2ee867426c335a489d020d"
   },
   {
-   "cell": "higgs:E1",
-   "role": "analysed",
-   "source": "higgs",
-   "encoding": "E1",
-   "rows": 98049,
-   "columns": 28,
-   "sha256": "219c41f667378d57af6c705cf24c31a9f2564f0121af972c9c00392532a21fe0"
+   "cell": "bank-marketing:E2oh",
+   "source": "bank-marketing",
+   "encoding": "E2oh",
+   "rows": 16000,
+   "columns": 51,
+   "sha256": "97903babf18ebfa7f7c02273eb87103c0a2c3712b02e9c33b039dabc640c9d6b"
   },
   {
-   "cell": "MagicTelescope:E1",
-   "role": "analysed",
-   "source": "MagicTelescope",
+   "cell": "census-income:E1",
+   "source": "census-income",
    "encoding": "E1",
-   "rows": 19020,
-   "columns": 10,
-   "sha256": "a187636bde656beea2c6c1c8a509e8d3afb74f9ec454493000d391e56aa061a4"
+   "rows": 16000,
+   "columns": 13,
+   "sha256": "a0b7238fc854ac70c9d726e3092df660899ad8ab383f44dc0e939c96cf535424"
   },
   {
-   "cell": "pendigits:E1",
-   "role": "analysed",
-   "source": "pendigits",
-   "encoding": "E1",
-   "rows": 10992,
-   "columns": 16,
-   "sha256": "12e5c745f43d6541ecf86968aa33119853cebd7f7a11cb89b236c38fddfd08e9"
+   "cell": "census-income:E1r",
+   "source": "census-income",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 13,
+   "sha256": "bc10e9f7c61fe1096df754d87737fb0fe8832ee550f46e18c0099460b7bc0e2b"
   },
   {
-   "cell": "letter:E1",
-   "role": "analysed",
-   "source": "letter",
-   "encoding": "E1",
-   "rows": 20000,
-   "columns": 16,
-   "sha256": "752386e33102fa120746de18eecc77ffb53676c954c77d96a00875e1da6b358f"
+   "cell": "census-income:E2",
+   "source": "census-income",
+   "encoding": "E2",
+   "rows": 16000,
+   "columns": 42,
+   "sha256": "2486af359380a4fea0c10fb2b942b2ffb7dd3be7f9952ea6ce36f83e857f46b1"
   },
   {
-   "cell": "shuttle:E1",
-   "role": "analysed",
-   "source": "shuttle",
+   "cell": "census-income:E2oh",
+   "source": "census-income",
+   "encoding": "E2oh",
+   "rows": 16000,
+   "columns": 411,
+   "sha256": "6477be8da40dfc1f6c7468b48147856155c8d057fad48da5645cbb783227ed94"
+  },
+  {
+   "cell": "covertype:E1",
+   "source": "covertype",
    "encoding": "E1",
-   "rows": 58000,
-   "columns": 9,
-   "sha256": "79bb4b6ac5aa71fd2b84b62b61ec2ad260d80181c684f3be2cd328413444a0cd"
+   "rows": 16000,
+   "columns": 54,
+   "sha256": "39296d00d6999959e0085e7a6254fa787be174298adef4151efaf16566ddb6bf"
+  },
+  {
+   "cell": "covertype:E1r",
+   "source": "covertype",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 54,
+   "sha256": "404caf5858fca0e37a3646c6702f800aa82b597eba0e4f584713e88291e6dfa8"
   },
   {
    "cell": "electricity:E1",
-   "role": "excluded",
    "source": "electricity",
    "encoding": "E1",
-   "rows": 45312,
+   "rows": 16000,
    "columns": 7,
-   "sha256": "29692d582c38394a5ee20a1f3c09e0df559a4842bc0cad42f9cc2641f1e0912e"
+   "sha256": "5a24ae8f7c9446c3786e78ef143a28835bdb5cfe5926b744e2157660b7e0e040"
+  },
+  {
+   "cell": "electricity:E1r",
+   "source": "electricity",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 7,
+   "sha256": "6fe6e150fd43d16ee08b3aa416e7eba68da62d7fd0ca1dc0f1bac45f89c464c9"
+  },
+  {
+   "cell": "electricity:E2",
+   "source": "electricity",
+   "encoding": "E2",
+   "rows": 16000,
+   "columns": 8,
+   "sha256": "8777289ba16aa72e87f1d729128c696d14b6948a9d27277a644991a1e66932a3"
+  },
+  {
+   "cell": "electricity:E2oh",
+   "source": "electricity",
+   "encoding": "E2oh",
+   "rows": 16000,
+   "columns": 14,
+   "sha256": "ab972f18683dee794f555df308320d50913f47b49819f901b61a15a3fcf4ea2d"
   },
   {
    "cell": "eeg-eye-state:E1",
-   "role": "excluded",
    "source": "eeg-eye-state",
    "encoding": "E1",
    "rows": 14980,
    "columns": 14,
-   "sha256": "dab8e81900a5d8a59b2abd7718a8eca12b5ecc2896b4c7af099c6489afebe5a6"
+   "sha256": "976a6d8cb2008776f59189ca5a65b21d5d96837dbf3afb89f5d0fef10e1b30d8"
+  },
+  {
+   "cell": "eeg-eye-state:E1r",
+   "source": "eeg-eye-state",
+   "encoding": "E1r",
+   "rows": 14980,
+   "columns": 14,
+   "sha256": "e5790e868093bb651295bc7835a6d3e1f4940c1ab94b7de833694bcc06ad5673"
+  },
+  {
+   "cell": "higgs:E1",
+   "source": "higgs",
+   "encoding": "E1",
+   "rows": 16000,
+   "columns": 28,
+   "sha256": "fbf48d066513fd06a22bb2bd9c156d6cfd18696f44c39e98b0f0c83e17045935"
+  },
+  {
+   "cell": "higgs:E1r",
+   "source": "higgs",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 28,
+   "sha256": "a77969cd33fe10555d38fd27e836631c4cd7cb4ac90400308bedf84f7305e5e2"
+  },
+  {
+   "cell": "MagicTelescope:E1",
+   "source": "MagicTelescope",
+   "encoding": "E1",
+   "rows": 16000,
+   "columns": 10,
+   "sha256": "81049eb345f7a365245f56abcefcc006354549633da6fc98d37af5625717d3dd"
+  },
+  {
+   "cell": "MagicTelescope:E1r",
+   "source": "MagicTelescope",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 10,
+   "sha256": "2690028495884c6e9a66b0021caafb2c3f08bfdd3cad5076f74e30a1a2e127fc"
   },
   {
    "cell": "MiniBooNE:E1",
-   "role": "excluded",
    "source": "MiniBooNE",
    "encoding": "E1",
-   "rows": 130064,
+   "rows": 16000,
    "columns": 50,
-   "sha256": "487e6957a8989637196d3a55efd35e64d6785b5b3e0bfe20e25746449d687926"
+   "sha256": "002b12dbc66865e597f795cdf2da1e7a34e1c0e610db456de13d3f0e7e6c1bfd"
+  },
+  {
+   "cell": "MiniBooNE:E1r",
+   "source": "MiniBooNE",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 50,
+   "sha256": "4501fb9c76ab376ec5cb19f2ae94405575f95eee36a8d881f0d5710d945b4bda"
+  },
+  {
+   "cell": "letter:E1",
+   "source": "letter",
+   "encoding": "E1",
+   "rows": 16000,
+   "columns": 16,
+   "sha256": "de1c4cf52c230cfeb4b2e15553a07a30117e161844fda1cc1beeb52915ffa97b"
+  },
+  {
+   "cell": "letter:E1r",
+   "source": "letter",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 16,
+   "sha256": "a77e9dd9058a43026e8cf677ad9506f0a4bf7606d211ba711aa9f44f52b092e6"
+  },
+  {
+   "cell": "pendigits:E1",
+   "source": "pendigits",
+   "encoding": "E1",
+   "rows": 10992,
+   "columns": 16,
+   "sha256": "77452c669f51778a1105704f16c1f88cf49dabd64c78d0d3e45728ba80b6861d"
+  },
+  {
+   "cell": "pendigits:E1r",
+   "source": "pendigits",
+   "encoding": "E1r",
+   "rows": 10992,
+   "columns": 16,
+   "sha256": "6dcde800e24d3d7bfd200ffaf7dbde375254e3b672cddd82385c56ea3542ed65"
+  },
+  {
+   "cell": "shuttle:E1",
+   "source": "shuttle",
+   "encoding": "E1",
+   "rows": 16000,
+   "columns": 9,
+   "sha256": "ea751eb18521082336777a0fdd9ded1af7331f19464e453dfb224d1170f2ee01"
+  },
+  {
+   "cell": "shuttle:E1r",
+   "source": "shuttle",
+   "encoding": "E1r",
+   "rows": 16000,
+   "columns": 9,
+   "sha256": "579a8c8ce4a744b767e4a2e08bb14b95730d798f2c9a46882a007e2285137641"
   }
  ],
- "elapsed_s": 72.8
+ "elapsed_s": 25.9
 }

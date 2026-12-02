@@ -7,30 +7,39 @@
 
 [Manuscript (PDF)](paper/main.pdf) · [Project page](https://kahyaoglu20.github.io/#certgen) · [Portfolio](https://kahyaoglu20.github.io)
 
-**Prospective design and floor-corrected reporting for evaluations of
-generative models based on the 2-Wasserstein distance.**
+**Exact tests, detectable differences and sample-size design for evaluations
+of generative models based on the 2-Wasserstein distance.**
 
-Two independent samples of the same data are at a strictly positive W₂
-distance from each other. This *resolution floor* is what an ideal generator
-would still score, and it decays with the sample size at a rate set by the
-intrinsic dimension of the data. `certgen` measures the floor on the real
-data alone, before any model is trained, and uses it to answer three
-questions:
+A generative model is usually judged by the W₂ distance between a generated
+sample and a sample of real data. That number is a measurement: it is biased
+upward by the *resolution floor* (the distance between two independent
+samples of the same law), and it fluctuates. `certgen` answers, from the real
+data alone and before any model is trained, the questions that precede the
+reading of such a measurement:
 
-- **Design.** How many samples does an evaluation need to resolve a
-  difference of a given size, and is the sample-size rule valid for these
-  data?
-- **Reporting.** How good is a generator relative to simple reference
-  generators, is its sample suspiciously close to the training data, and
-  which differences between models are detectable at stated error rates?
-- **Certification.** Above which intrinsic dimension can no latent-generative
-  Wasserstein certificate of the standard form be informative at a given
-  sample size?
+- **Is a generator distinguishable from the data?** An exact pooled
+  permutation test, and the smallest shift it detects at a stated level and
+  power.
+- **Which differences between two generators can an evaluation resolve, and
+  how many samples does it need?** A paired design whose minimum detectable
+  difference falls as n^(-1/2) whatever the dimension, sized from a pilot at
+  one size.
+- **What does a distance mean?** The floor is the bias, and for generators
+  that rescale or shift the data law it is exactly λ times the squared floor:
+  the plug-in distance rewards under-dispersed generators. `certgen` reports a
+  debiased squared distance, skill against reference generators, an
+  assumption-free upper confidence bound and a two-sided interval for W₂.
+- **Is the sample copied from the data?** An exact rank test of distances to
+  the closest training rows, with the near-duplicate and dispersion ratios
+  that say what a flag can and cannot mean.
+- **What can a certificate prove at N observations?** A bracket of the
+  statistical term of latent-generative certificates by the floor at size N.
 
-The methods, their operating characteristics and an empirical study on public
-tabular benchmarks are described in the accompanying manuscript,
-*How Many Samples Does a Generative Evaluation Need? Intrinsic Dimension and
-the Design of Distributional Comparisons* (`paper/main.pdf`).
+The methods, their operating characteristics, a pre-specified study on
+public tabular benchmarks and a validation on trained tabular generators are
+described in the accompanying manuscript, *How Many Samples Does a Generative
+Evaluation Need? Resolution Floors, Exact Tests and the Design of Wasserstein
+Comparisons* (`paper/main.pdf`).
 
 ## Installation
 
@@ -46,43 +55,47 @@ pip install -e ".[dev,figures,experiments]"   # tests, figures, all experiments
 ```python
 import certgen as cg
 
-# Design: fit the floor law on the real data and size the evaluation.
+# Before any model is trained: what can an evaluation with 500 rows per side resolve?
+m = cg.null_moments(X_real, n=500)          # squared floor and same-law spread
+print(m.summary())
+print("smallest detectable shift:", cg.minimum_detectable_shift(m))
+
+# Comparing two generators: a pilot of two independent-columns samples.
+t1 = cg.t1_sampler(X_real)
+pilot = cg.paired_pilot(X_real, t1, t1, n=500, n_rep=10)
+print("minimum detectable difference at n = 2000:", cg.mdd_at(pilot, 2000))
+print("rows per side for a difference of 0.05:", cg.required_n_for_difference(pilot, 0.05))
+print(cg.tail_diagnostic(X_real))           # the rule needs fourth moments
+
+# Where the level of the bias matters: the floor law and its specification test.
 law = cg.fit_floor_law(X_real)
 print(law.summary())
-if law.single_exponent_ok:
-    print(law.required_n_interval(target_floor=0.05, calibrate=True))
-    print(cg.resolvable_effect(law, n=2000, alpha=0.05, power=0.80))
-else:
-    print(law.required_n_range(target_floor=0.05))
 
-# Reporting: evaluate a generated sample.
-report = cg.evaluate(X_real, X_generated)
-print(report.summary())            # skill, both tail p-values, leakage screen
-
-# Certification: the dimension limit at N observations.
-limit = cg.certification_limit(4096)
-print(limit["d_star_limit_measured"], limit["d_star_limit_measured_ci90"])
-print(cg.intrinsic_dimension(X_real).summary())
+# After training: the report of one generated sample.
+report = cg.evaluate(X_real, X_generated, n_per_side=500)
+print(report.summary())    # permutation p-values, debiased distance, skill, interval, copying
 ```
 
 The same functions are available on the command line:
 
 ```bash
-certgen design real.csv --target 0.05 --severity
-certgen resolve real.csv --n 2000
-certgen evaluate real.csv generated.csv
-certgen limit 4096 --dhat 12.3
+certgen design real.csv --n 2000 --delta 0.05     # floor, detectability, sizing
+certgen test real.csv generated.csv               # exact same-law permutation test
+certgen compare real.csv a.csv b.csv --n 1000     # paired comparison of two generators
+certgen evaluate real.csv generated.csv           # the full report
+certgen limit 4096 --dhat 12.3                    # reference-table limit for certificates
 ```
 
-Sample sizes are withheld (returned as NaN) when the floor profile does not
-follow a single power law or when its exponent lies below the
-dimension-governed regime; `FloorLaw.required_n_range` then shows how far the
-half-grid prescriptions disagree.
+The floor law `C n^(-1/d_eff)` plans the level of the bias and is inverted
+only where its specification test does not reject a single exponent;
+`FloorLaw.required_n_range` otherwise shows how far the half-grid
+prescriptions disagree. The size of a comparison comes from the variance
+rule, which does not need the floor law.
 
 ## Repository
 
 | folder | contents |
-|---|---|
+| --- | --- |
 | `certgen/` | the library |
 | `experiments/` | one script per measurement reported in the manuscript; see [`experiments/README.md`](experiments/README.md) |
 | `results/` | the measured artifacts, one JSON file per experiment |
@@ -95,13 +108,14 @@ half-grid prescriptions disagree.
 ## Verification
 
 ```bash
-python -m pytest                    # library, manuscript, Lean records, repository (a few minutes)
-python tools/reproduce.py           # re-run every offline experiment and compare (about 25 minutes)
+python -m pytest                    # library, manuscript, Lean records, repository
+python tools/reproduce.py           # re-run every offline experiment and compare
 ```
 
 The test suite checks the library's behaviour; that every number in the
 manuscript is computed from an artifact and every numeric literal in it is
-accounted for; that every reference is verified in two bibliographic indexes;
+accounted for; that every reference is verified, in two bibliographic
+indexes or by hand against its source;
 that every figure is drawn from the current artifacts; and that the recorded
 Lean builds certify the current proofs. `tools/reproduce.py` re-executes the
 experiments in a copy of the project and compares every regenerated artifact
@@ -109,13 +123,17 @@ with the stored one. See [`docs/reproducing.md`](docs/reproducing.md).
 
 ## Scope
 
-The framework uses W₂ because its plug-in estimator is biased upward under
-the same-law null; unbiased statistics such as the energy distance and the
-MMD have no floor, and `fit_floor_law` refuses them. It ranks no generators.
-The leakage screen protects the validity of a fidelity statement and is not a
-privacy guarantee. The certification limit concerns what can be proved about
-a generator at a given sample size, not how good the generator is.
+The framework uses W₂ because, among the statistics the manuscript compares
+(energy distance, MMD, sliced W₂ and the Sinkhorn divergence), its
+permutation test is as powerful as any against changes of location or scale
+and, with the Sinkhorn divergence, far more powerful against changes of
+dependence; the upward bias of its plug-in estimator is what the floor
+measures. It ranks no generators. The copying test
+protects the validity of a fidelity statement and is not a privacy
+guarantee. Training variance, which a design from real data cannot see, is
+measured in the manuscript's study of trained generators but not predicted.
 
-The latent-generative Wasserstein certificate analysed here is that of Dao et
-al. (2023) and Lee et al. (2025); the rate of the floor is that of Weed and
-Bach (2019). [`CHANGELOG.md`](CHANGELOG.md) describes the current release.
+The latent-generative certificates discussed are those of Dao et al. (2023),
+Lee et al. (2025) and Mbacke et al. (2023); the rate of the floor is that of
+Weed and Bach (2019). [`CHANGELOG.md`](CHANGELOG.md) describes the current
+release.

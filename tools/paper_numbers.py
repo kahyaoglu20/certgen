@@ -1,10 +1,11 @@
 """Every measured number of the manuscript, computed from results/.
 
 Each function covers one part of paper/main.tex and returns the numbers it
-quotes, formatted exactly as they are printed. tests/test_manuscript.py
-requires every value to appear in the manuscript, and every numeric literal
-of the manuscript body to be one of these values, a design parameter listed
-in DESIGN_PARAMETERS, or a figure quoted from a cited work (CITED_FIGURES).
+quotes, formatted exactly as they are printed; tables are returned as the
+LaTeX of their bodies. tests/test_manuscript.py requires every value to
+appear in the manuscript, and every numeric literal of the manuscript body to
+be one of these values, a design parameter listed in DESIGN_PARAMETERS, or a
+figure quoted from a cited work (CITED_FIGURES).
 
     python tools/paper_numbers.py            # print every number
 """
@@ -12,11 +13,9 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
-from scipy.stats import chi2, spearmanr
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -35,18 +34,14 @@ def word(k: int) -> str:
     return WORDS[k] if 0 <= k < len(WORDS) else str(k)
 
 
-def dash(x, fmt) -> str:
-    """A formatted value, or a dash where it is undefined."""
-    return fmt(x) if x is not None and np.isfinite(x) else "---"
-
-
 def rnd(x, nd: int) -> str:
     """x rounded half-up on its decimal representation to twelve significant
     digits, so that 0.8575, also when computed as 0.8574999999999999,
     prints as 0.858."""
     q = Decimal(f"{float(x):.12g}").quantize(Decimal(1).scaleb(-nd),
                                              rounding=ROUND_HALF_UP)
-    return f"{q:.{nd}f}"
+    s = f"{q:.{nd}f}"
+    return "0." + "0" * nd if s.startswith("-0.") and float(s) == 0 and nd else s
 
 
 def f1(x):
@@ -61,6 +56,12 @@ def f3(x):
     return rnd(x, 3)
 
 
+def signed(x, nd=3):
+    """A value with an explicit sign; the minus as a math minus."""
+    v = rnd(x, nd)
+    return ("$-$" + v[1:]) if v.startswith("-") else v
+
+
 def pct0(x):
     return rnd(100 * x, 0) + "\\%"
 
@@ -70,8 +71,25 @@ def pct1(x):
 
 
 def spct1(x):
+    """A signed percentage with one decimal; the minus as a math minus."""
     v = rnd(100 * x, 1)
-    return (v if v.startswith("-") else "+" + v) + "\\%"
+    return (("$-$" + v[1:]) if v.startswith("-") else v) + "\\%"
+
+
+def span(vals, fmt):
+    """'lo--hi' of formatted values, or one value when both print alike."""
+    a, b = fmt(min(vals)), fmt(max(vals))
+    return a if a == b else f"{a}--{b}"
+
+
+def pct_span(vals):
+    """A range of percentages printed once with the unit: 60--74\\%."""
+    return span([100 * v for v in vals], lambda x: rnd(x, 0)) + "\\%"
+
+
+def pct1_span(vals):
+    """A range of percentages with one decimal: 4.7--30.5\\%."""
+    return span([100 * v for v in vals], lambda x: rnd(x, 1)) + "\\%"
 
 
 def thousands(n):
@@ -79,484 +97,1094 @@ def thousands(n):
     return f"{int(n):,}".replace(",", "\\,")
 
 
-def seconds(t):
-    return (f"{t:.3f}" if t < 0.1 else f"{t:.2f}" if t < 1
-            else f"{t:.1f}" if t < 10 else f"{t:.0f}")
+def sci(x, nd=1):
+    """x in scientific notation for the running text: 4.8 \\times 10^{-15}."""
+    m, e = f"{float(x):.{nd}e}".split("e")
+    return f"${m} \\times 10^{{{int(e)}}}$"
 
 
-# ----------------------------------------------------------------- Section 1
-def introduction():
-    a = load("resolution_atlas.json")
-    c = next(x for x in a["cells"]
-             if x["table"] == "adult:E1" and x["n_per_side"] == 250)
-    excluded = set(a["summary"]["not_admissible"])
-    at4000 = [x["dskill_T1_over_T1_p80_true"] for x in a["cells"]
-              if x["n_per_side"] == 4000 and x["table"] not in excluded]
-    return {"adult_span": f3(c["skill_span_T1"]),
-            "adult_sd": f3(c["D_T1_sd_over_seeds"]),
-            "adult_sd_over_span": f"{c['D_T1_sd_over_seeds'] / c['skill_span_T1']:.0f}",
-            "rho4000_min_pct": pct1(min(at4000)),
-            "rho4000_max": f1(max(at4000))}
+def tabular(spec, header, rows, top=True):
+    """The body of a booktabs table."""
+    L = [f"\\begin{{tabular}}{{{spec}}}", "\\toprule", " & ".join(header) + " \\\\",
+         "\\midrule"]
+    L += [" & ".join(r) + " \\\\" for r in rows]
+    L += ["\\bottomrule", "\\end{tabular}"]
+    return "\n".join(L)
 
 
-# ----------------------------------------------------------------- Section 3
+# --------------------------------------------------------------------------
+# Section 3: the plug-in distance and its floor
+
 def floor_section():
-    ex = load("copula_examples.json")
-    law = ex["floor_law"]["law"]
-    ub = ex["unbiased_statistics"]
-    sl = ex["sliced_exponent"]
-    sat = load("slope_estimator_bias.json")
-    out = {"law_C": f"{law['C']:.4f}", "law_deff": f2(law["d_eff"]),
-           "law_r2": f3(law["r2"]),
-           "energy_zero_lo": f"{100 * ub['range_energy'][0]:.0f}",
-           "energy_zero_hi": f"{100 * ub['range_energy'][1]:.0f}",
-           "mmd_zero_lo": f"{100 * ub['range_mmd'][0]:.0f}",
-           "mmd_zero_hi": f"{100 * ub['range_mmd'][1]:.0f}",
-           "sliced_deff": f2(sl["d_eff_sliced"]),
-           "sliced_underestimate": pct0(ex["sliced_underestimate"]["underestimate"]),
-           "sat_sd_1": f2(sat["cells"][0]["sd"])}
-    for c in sat["cells"]:
-        out[f"sat_dhat_{c['nominal_d']}"] = f2(c["d_hat"])
-        out[f"sat_bias_{c['nominal_d']}"] = f"{100 * c['rel_bias']:+.0f}\\%"
-    cost = load("ot_cost.json")
-    for c in cost["cells"]:
-        out[f"cost_{c['d']}_{c['n']}"] = seconds(c["seconds_median"])
-    out["cost_cpu"] = " ".join(re.sub(r"\((?:R|TM)\)", "", cost["cpu"]).split())
-    exps = cost["time_exponent_in_n_(n>=1024)"]
-    out["cost_exp_8"], out["cost_exp_32"] = f2(exps["8"]), f2(exps["32"])
-    out["cost_exp_lo"], out["cost_exp_hi"] = (f1(min(exps.values())),
-                                              f1(max(exps.values())))
+    a = load("affine_moments.json")
+    cells = a["cells"]
+    at100 = [c for c in cells if c["n"] == min(x["n"] for x in cells)]
+    gains = [c["relative_gain_at_lam_star"] for c in at100]
+    return {
+        "aff_d": str(a["d"]),
+        "aff_pairs": str(a["pairs"]),
+        "aff_identity_err": sci(max(r["max_rel_error"] for r in a["identity"])),
+        "aff_max_z": f1(max(a["max_abs_z_bias"], a["max_abs_z_var"])),
+        "aff_lamstar_err": f3(max(abs(c["lam_star_measured"] - c["lam_star_pred"])
+                                  for c in cells)),
+        "aff_gain_lo": pct1(min(gains)),
+        "aff_gain_hi": pct1(max(gains)),
+        "aff_n_list": ", ".join(thousands(n) for n in sorted({c["n"] for c in cells})),
+        "aff_lams": ", ".join(rnd(l, 1).rstrip("0").rstrip(".") if l != 1 else "1"
+                              for l in sorted({r["lam"] for c in cells for r in c["rows"]})),
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 4: tests
+
+CALIB_LAWS = {"gaussian_d8": "Gaussian, $d = 8$",
+              "corr_gaussian_d8": "correlated Gaussian, $d = 8$",
+              "t3_d6": "Student-$t_3$ marginals, $d = 6$",
+              "lognormal_d6": "lognormal marginals, $d = 6$",
+              "copula_d6": "Gaussian copula, $d = 6$",
+              "mixed_d6": "binary and Gaussian, $d = 6$"}
+
+
+def calibration_section():
+    """Same-law tests against the ratio N/n (Sections 3.5 and 4.1, B.2)."""
+    c = load("same_law_calibration.json")
+    cells = c["cells"]
+    n = c["n_per_side"]
+    ratio = lambda x: round(x["N"] / n)          # noqa: E731
+    at = lambda r: [x for x in cells if ratio(x) == r]   # noqa: E731
+    rows, last = [], None
+    for x in sorted(cells, key=lambda x: (list(CALIB_LAWS).index(x["law"]), x["N"])):
+        name = CALIB_LAWS[x["law"]] if x["law"] != last else ""
+        last = x["law"]
+        rows.append([name, str(ratio(x)), f3(x["replicate_hi_05"]), f3(x["replicate_lo_05"]),
+                     f3(x["permutation_hi_05"]), f3(x["permutation_lo_05"]), f2(x["kappa"])])
+    body = tabular("lrccccc", ["law", "$N/n$", "upper", "lower", "upper", "lower",
+                               "$\\kappa$"], rows).split("\n")
+    # a two-level header: the tests over their two tails
+    body[1:2] = ["\\toprule",
+                 " & & \\multicolumn{2}{c}{re-split} & \\multicolumn{2}{c}{permutation} & \\\\",
+                 "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}"]
+    table = "\n".join(body)
+    perm = [x[k] for x in cells for k in ("permutation_hi_05", "permutation_lo_05")]
+    return {
+        "calib_n": str(n),
+        "calib_n_laws": word(len({x["law"] for x in cells})),
+        "calib_trials": thousands(c["trials_per_cell"]),
+        "calib_B": str(c["n_rep"]),
+        "calib_ratios": ", ".join(str(r) for r in sorted({ratio(x) for x in cells})),
+        "calib_rep_size_half": pct1_span([x["replicate_hi_05"] for x in at(2)]),
+        "calib_rep_max": pct1(max(x["replicate_hi_05"] for x in cells)),
+        "calib_rep_size_eighth": pct1_span([x["replicate_hi_05"] for x in at(8)]),
+        "calib_perm_size": pct1_span(perm),
+        "calib_mc_se": pct1(c["mc_se_at_005"]),
+        "kappa_half": span([x["kappa"] for x in at(2)], f2),
+        "kappa_eighth": span([x["kappa"] for x in at(8)], f2),
+        "table_calibration": table,
+    }
+
+
+def _atoms(law):
+    """Number of support points of a purely discrete law named 'k m-level' or
+    'k binary', else None."""
+    import re as _re
+    m = _re.fullmatch(r"(\d+) (binary|(\w+)-level)", law)
+    if not m:
+        return None
+    levels = 2 if m.group(2) == "binary" else WORDS.index(m.group(3))
+    return levels ** int(m.group(1))
+
+
+def leakage_section():
+    """Operating characteristics of the copying test (Section 4.4, B.4)."""
+    t = load("leakage_test.json")
+    rows = t["rows"]
+
+    def get(kind, law, value):
+        hit = [r for r in rows if r["kind"] == kind and r["law"] == law
+               and np.isclose(r["value"], value)]
+        assert len(hit) == 1, (kind, law, value)
+        return hit[0]
+    size = [r for r in rows if r["kind"] == "size"]
+    laws2 = ("copula_d6", "corr_gaussian_d8")
+    mild, strong = 0.9, min(r["value"] for r in rows if r["kind"] == "concentration")
+    over = max(r["value"] for r in rows if r["kind"] == "overdensity")
+    return {
+        "leak_n_laws": word(len(size)),
+        "leak_n_real": thousands(t["n_real"]),
+        "leak_n_gen": str(t["n_gen"]),
+        "leak_trials": str(t["trials"]),
+        "leak_cells": str(t["cells"]),
+        "leak_size_max": pct1(max(r["rate_global"] for r in size)),
+        "leak_mc_se": pct1(t["mc_se_at_005"]),
+        "leak_copy_frac": pct0(0.1),
+        "leak_copy_power": pct0(get("copying", "copula_d6", 0.1)["rate_global"]),
+        "leak_copy_frac_all": pct0(min(r["value"] for r in rows if r["kind"] == "copying"
+                                       and r["rate_global"] == 1.0)),
+        "leak_copy_ndr": f1(get("copying", "copula_d6", 0.1)["near_dup_median"]),
+        "leak_copy5_frac": pct0(0.05),
+        "leak_copy5_ndr": f1(get("copying", "copula_d6", 0.05)["near_dup_median"]),
+        "leak_perturb_q_rate": pct0(get("perturbation", "copula_d6", 0.25)["rate_global"]),
+        "leak_perturb_h_rate": pct1(get("perturbation", "copula_d6", 0.5)["rate_global"]),
+        "leak_contract_lam": rnd(mild, 1),
+        "leak_contract_rate": pct_span([get("concentration", l, mild)["rate_global"]
+                                        for l in laws2]),
+        "leak_strong_lam": rnd(strong, 1),
+        "leak_conc_ndr_cop": f1(get("concentration", "copula_d6", strong)["near_dup_median"]),
+        "leak_conc_ndr_corr": f1(get("concentration", "corr_gaussian_d8", strong)
+                                 ["near_dup_median"]),
+        "leak_over_rate": pct_span([get("overdensity", l, over)["rate_global"] for l in laws2]),
+        "leak_support_max": thousands(max(
+            int(lv) ** int(c) for c, lv in (r["law"][3:].split("_num")[0].split("x")
+                                            for r in size if r["law"].startswith("cat")))),
+    }
+
+
+def regime_section():
+    """Exponents of discrete, mixed, clustered and regular laws (3.6, B.6)."""
+    r = load("regime_laws.json")
+    rows_in = r["rows"]
+    rows = []
+    for x in rows_in:
+        lo, hi = x["d_eff_ci90"]
+        a = _atoms(x["law"])
+        import re as _re
+        name = _re.sub(r" d=(\d+)$", r", $d = \1$", x["law"])
+        rows.append([name, "---" if a is None else f"${a}$" if a < 10 ** 4
+                     else f"$10^{{{len(str(a)) - 1}}}$",
+                     f2(x["d_eff"]), f"[{f2(lo)}, {f2(hi)}]", f3(x["quad_p"]),
+                     "yes" if x["admissible"] else "no"])
+    table = tabular("lcccc" + "c", ["law", "atoms", "$\\deff$", "$90\\%$ interval",
+                                    "$p$ quad.", "admissible"], rows)
+    ci4 = [x for x in rows_in if x["ci_contains_4"]]
+    assert all(_atoms(x["law"]) for x in ci4)                # the text says so
+    atoms = sorted(a for a in (_atoms(x["law"]) for x in rows_in) if a)
+    g4 = [x for x in rows_in if x["law"] == "Gaussian d=4"]
+    assert len(g4) == 1 and not g4[0]["ci_contains_4"]
+    return {
+        "regime_n_laws": str(len(rows_in)),
+        "regime_N": thousands(r["N"]),
+        "regime_n_adm": str(sum(x["admissible"] for x in rows_in)),
+        "regime_atoms_lo": str(atoms[0]),
+        "regime_atoms_hi": f"10^{{{len(str(atoms[-1])) - 1}}}",
+        "regime_ci4_atoms": " and ".join(str(_atoms(x["law"])) for x in
+                                         sorted(ci4, key=lambda x: _atoms(x["law"]))),
+        "regime_g4": f2(g4[0]["d_eff"]),
+        "table_regimes": table,
+    }
+
+
+def statterm_section():
+    """The statistical term against its bracket (Section 9.2, B.10)."""
+    s = load("statistical_term.json")
+    rows = s["rows"]
+    frac = [1.0 / r["ratio_r_over_S"] for r in rows]       # dual lower bound / upper end
+    assert all(f <= 1.0 + 1e-9 for f in frac)
+    dims = sorted({r["d"] for r in rows})
+    ns = sorted({r["N"] for r in rows})
+    return {
+        "st_n_laws": word(len(dims)),
+        "st_d_lo": str(dims[0]),
+        "st_d_hi": str(dims[-1]),
+        "st_n_min": str(ns[0]),
+        "st_n_max": thousands(ns[-1]),
+        "st_frac_lo": pct0(min(frac)),
+        "st_frac_hi": pct0(max(frac)),
+        "st_steps": thousands(s["steps"]),
+        "st_eval": str(s["eval_batches"]),
+        "st_reps": word(s["reps"]),
+    }
+
+
+def tables_section():
+    """Transfer of the isotropic reference tables to other laws (App. B.9)."""
+    sm = load("transfer_smooth_laws.json")["band_residual_summary"]
+    fam = load("transfer_probe.json")["families"]
+    lat = fam["lattice"]["band_range"] + fam["mixed_type"]["band_range"]
+    assert not fam["heavy_tailed"]["transfers"]          # the text says so
+    return {
+        "tab_smooth_n": str(sm["n_cells"]),
+        "tab_smooth_lo": spct1(sm["min_residual"]),
+        "tab_smooth_hi": spct1(sm["max_residual"]),
+        "tab_lattice_lo": spct1(min(lat)),
+        "tab_lattice_hi": spct1(max(lat)),
+        "tab_heavy_hi": spct1(fam["heavy_tailed"]["band_range"][1]),
+    }
+
+
+def ot_section():
+    """Cost of one exact two-sample distance (Section 3.7)."""
+    o = load("ot_cost.json")
+    top = max(c["n"] for c in o["cells"])
+    big = [c for c in o["cells"] if c["n"] == top]
+    return {
+        "ot_n": thousands(top),
+        "ot_sec": span([c["seconds_median"] for c in big], lambda x: rnd(x, 0)),
+        "ot_gb": f2(big[0]["cost_matrix_GB"]),
+        "ot_exp": span(list(o["time_exponent_in_n_(n>=1024)"].values()), f1),
+    }
+
+
+def matching_section():
+    """The bipartite matching constant on the unit square (Section 3.7)."""
+    m = load("matching_constants.json")
+    return {"matching_slope": f3(m["square_slope_in_log_n"]),
+            "matching_slope_se": f3(m["square_slope_se"])}
+
+
+STAT_NAMES = (("w2sq", "$\\Dsq$"), ("energy_u", "energy"), ("mmd2_u", "MMD$^2$"),
+              ("sliced_w2", "sliced $\\Wtwo$"), ("sinkhorn", "Sinkhorn"))
+OT_STATS, OTHER_STATS = ("w2sq", "sinkhorn"), ("energy_u", "mmd2_u", "sliced_w2")
+
+
+def statistics_section():
+    """Power of the permutation test by statistic (Section 4.5)."""
+    c = load("statistic_comparison.json")
+    rows_in = c["rows"]
+    family = {"null": "null", "translation": "translation", "contraction": "contraction",
+              "shrinkage": "dependence"}
+    rows = []
+    for r in rows_in:
+        if r["kind"] == "synthetic":
+            label = family[r["name"]]
+            eff = "---" if r["name"] == "null" else f1(r["value"])
+        else:
+            tag, gen = r["name"].split("|")
+            label = f"\\texttt{{{tag}}}, {gen}"
+            eff = f"$n = {int(r['value'])}$"
+        rows.append([label, eff] + [f2(r["power"][s]) for s, _ in STAT_NAMES])
+    table = tabular("lr" + "c" * len(STAT_NAMES), ["alternative", "effect"]
+                    + [h for _, h in STAT_NAMES], rows)
+
+    def get(kind, name, value):
+        hit = [r for r in rows_in if r["kind"] == kind and r["name"] == name
+               and np.isclose(r["value"], value)]
+        assert len(hit) == 1, (kind, name, value)
+        return hit[0]["power"]
+    null = get("synthetic", "null", 0.0)
+    tr, shr = get("synthetic", "translation", 1.0), get("synthetic", "shrinkage", 1.0)
+    t2n = min(int(r["value"]) for r in rows_in if r["kind"] == "table")
+    t2 = [r["power"] for r in rows_in if r["kind"] == "table"
+          and r["name"].endswith("|T2") and int(r["value"]) == t2n]
+    return {
+        "stat_B": str(c["n_perm"]),
+        "stat_d": str(c["d"]),
+        "stat_n": str(c["n_synthetic"]),
+        "stat_trials": str(c["trials"]),
+        "stat_null_lo": pct1(min(null.values())),
+        "stat_null_hi": pct1(max(null.values())),
+        "stat_mc_se": pct1(np.sqrt(0.05 * 0.95 / c["trials"])),
+        "stat_tr_w2": f2(tr["w2sq"]),
+        "stat_tr_other": span([tr[s] for s in ("energy_u", "mmd2_u", "sliced_w2", "sinkhorn")], f2),
+        "stat_shr_ot": span([shr[s] for s in OT_STATS], f2),
+        "stat_shr_other": span([shr[s] for s in OTHER_STATS], f2),
+        "stat_t2_n": str(t2n),
+        "stat_t2_ot": span([p[s] for p in t2 for s in OT_STATS], f2),
+        "stat_t2_other": span([p[s] for p in t2 for s in OTHER_STATS], f2),
+        "table_statistics": table,
+    }
+
+
+def ppc_vae_section():
+    """Tightness of the plan-pullback bounds on trained VAEs (Section 9.3, B.11)."""
+    s = load("plan_pullback_vae.json")["summary"]
+    assert s["all_ppc_valid"] and s["all_direct_valid"]      # bounds, as the text says
+    return {
+        "ppc_vae_lo": f2(s["ppc_over_exact"]["min"]),
+        "ppc_vae_hi": f2(s["ppc_over_exact"]["max"]),
+        "ppc_direct_lo": f2(s["direct_over_exact"]["min"]),
+        "ppc_direct_hi": f2(s["direct_over_exact"]["max"]),
+        "ppc_lip_lo": rnd(s["lipschitz_over_exact"]["min"], 0),
+        "ppc_lip_hi": rnd(s["lipschitz_over_exact"]["max"], 0),
+    }
+
+
+def ppc_cost_section():
+    """Cost of the plan-pullback bound against the exact output-space distance
+    (Section 9.3, App. B.11, Table tab:ppccost); the assertions are the claims
+    of the text. Span keys are for the paper, _lo/_hi keys for the letter."""
+    import re as _re
+    a = load("plan_pullback_cost.json")
+    rows, k = a["rows"], a["latent_dim"]
+    ms = sorted({r["m"] for r in rows})
+    ns = sorted({r["N"] for r in rows})
+    tanh = [r for r in rows if r["decoder"] == "tanh"]
+    lin = [r for r in rows if r["decoder"] == "linear"]
+    assert len(tanh) == len(lin) == len(ms) * len(ns) == len(rows) // 2
+    assert all(r["bound"] >= r["exact"] * (1 - 1e-9) for r in rows)      # a bound
+    sec = {(r["decoder"], r["m"], r["N"]): r["seconds"] for r in rows}
+    # the cost-matrix step: faster in every row, but far below m/k
+    cost = [r["speedup_cost_step"] for r in rows]
+    assert min(cost) > 1
+    assert all(r["speedup_cost_step"] < 0.2 * r["m"] / k for r in rows)
+    # the latent matrix at the largest N whatever m, against the output-space
+    # matrix at the smallest m, which has m/k times its arithmetic
+    lat_top = [r["seconds"]["cost_latent"] for r in rows if r["N"] == ns[-1]]
+    out_low = [r["seconds"]["cost_output"] for r in rows if r["m"] == ms[0] and r["N"] == ns[-1]]
+    assert max(lat_top) < 1.15 * min(lat_top)                           # "whatever m"
+    assert max(lat_top) < min(out_low) < ms[0] / k * min(lat_top)       # far from m/k
+    # the assignment: harder on the latent costs of the saturating decoder,
+    # about as hard for the linear control
+    asg_t = [r["assignment_ratio"] for r in tanh]
+    asg_l = [r["assignment_ratio"] for r in lin]
+    assert min(asg_t) > 1.5 and 0.8 < min(asg_l) and max(asg_l) < 1.25
+    # overall
+    top = [r for r in tanh if r["m"] == ms[-1]]
+    low = [r for r in tanh if r["m"] == ms[0]]
+    assert all(r["speedup_total"] > 1 for r in top)                     # faster at the top m
+    assert all(r["speedup_total"] < 1 for r in low)                     # slower at the lowest
+    assert all(r["speedup_total"] > 1 for r in lin)                     # linear: faster
+    # the bound saved at most the time of the output-space cost matrix
+    assert all(r["seconds_exact"] - r["seconds_bound"] < r["seconds"]["cost_output"]
+               for r in rows)
+    # had the bound's cost-matrix step taken no time at all
+    def free(r):
+        t = r["seconds"]
+        return r["seconds_exact"] / (t["decode"] + t["assign_latent"])
+    assert all(free(r) < 1 for r in low)                                # still slower
+    free_max = max(free(r) for r in rows)
+    assert free_max < 4                                                 # a small factor
+    # the example: the top cell of the saturating decoder
+    ex = sec[("tanh", ms[-1], ns[-1])]
+    assert ex["pair"] > ex["cost_latent"]                               # the N distances matter
+    cpu = " ".join(_re.sub(r"\((R|TM)\)", "", a["cpu"]).split())
+
+    def cell(r):
+        return [f1(r["speedup_cost_step"]), f2(r["assignment_ratio"]), f2(r["speedup_total"])]
+
+    body = []
+    for m in ms:
+        if body:
+            body.append("\\addlinespace")
+        for N in ns:
+            t = [r for r in tanh if r["m"] == m and r["N"] == N][0]
+            li = [r for r in lin if r["m"] == m and r["N"] == N][0]
+            body.append(" & ".join([thousands(m), thousands(N)] + cell(t) + cell(li)) + " \\\\")
+    table = "\n".join([
+        "\\begin{tabular}{rrcccccc}", "\\toprule",
+        " & & \\multicolumn{3}{c}{saturating decoder} & \\multicolumn{3}{c}{linear decoder} \\\\",
+        "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
+        "$m$ & $N$ & cost step & assignment & total & cost step & assignment & total \\\\",
+        "\\midrule"] + body + ["\\bottomrule", "\\end{tabular}"])
+
+    out = {
+        "ppc_k": str(k),
+        "ppc_hidden": str(a["hidden"]),
+        "ppc_threads": word(a["threads"]),
+        "ppc_repeats": word(a["repeats"]),
+        "ppc_cpu": cpu,
+        "ppc_m_min": thousands(ms[0]), "ppc_m_max": thousands(ms[-1]),
+        "ppc_n_min": thousands(ns[0]), "ppc_n_max": thousands(ns[-1]),
+        "ppc_mk_lo": thousands(ms[0] // k), "ppc_mk_hi": thousands(ms[-1] // k),
+        "ppc_cost_lo": f1(min(cost)), "ppc_cost_hi": f1(max(cost)),
+        "ppc_lat_top": span(lat_top, f2),
+        "ppc_out_low": span(out_low, f1),
+        "ppc_free_max": f1(free_max),
+        "ppc_ratio_tanh": span([r["bound_over_exact"] for r in tanh], f3),
+        "ppc_ratio_lin": span([r["bound_over_exact"] for r in lin], f3),
+        "ppc_ex_cost_exact": f1(ex["cost_output"]),
+        "ppc_ex_asg_exact": f1(ex["assign_output"]),
+        "ppc_ex_lat": f2(ex["cost_latent"]),
+        "ppc_ex_pair": f1(ex["pair"]),
+        "ppc_ex_asg_bound": f1(ex["assign_latent"]),
+        "table_ppc_cost": table,
+    }
+    for name, vals, fmt in (("ppc_asg_tanh", asg_t, f1), ("ppc_asg_lin", asg_l, f2),
+                            ("ppc_tot_top", [r["speedup_total"] for r in top], f2),
+                            ("ppc_slow_low", [1.0 / r["speedup_total"] for r in low], f1),
+                            ("ppc_tot_lin", [r["speedup_total"] for r in lin], f2)):
+        out[name] = span(vals, fmt)
+        out[name + "_lo"], out[name + "_hi"] = fmt(min(vals)), fmt(max(vals))
     return out
 
 
-# ----------------------------------------------------------------- Section 4
-def design_section():
-    ex = load("copula_examples.json")["floor_law"]
-    out = {"resolvable_500": f3(ex["resolvable_effect"]["500"]),
-           "resolvable_5000": f3(ex["resolvable_effect"]["5000"]),
-           "resolvable_target": f3(ex["target_effect"]),
-           "n_required": thousands(round(ex["n_required_for_target"], -3))}
-    st = load("stress_tests.json")["goodness_of_fit_power"]["by_grid_length"]
-    out["r2_power_4"], out["r2_power_6"], out["r2_power_8"] = (
-        f2(st[0]["power_r2"]), f3(st[1]["power_r2"]), f3(st[2]["power_r2"]))
-    out["fixed_cut_rejects"] = pct0(st[0]["rejection_fixed_cut_1.25_under_null"])
-    size = load("curvature_test_size.json")
-    for c in size["cells"]:
-        d = c["nominal_d"]
-        out[f"size_{d}"] = f3(c["size"])
-        out[f"size_deff_{d}"] = f2(c["d_eff_median"])
-        out[f"size_drift_{d}"] = f"{c['mean_log_drift']:+.3f}"
-    trials = sorted(set(size["trials_per_cell"].values()))
-    out["size_trials_lo"], out["size_trials_hi"] = str(trials[0]), str(trials[-1])
-    power = load("curvature_test_power.json")
-    for c in power["cells"]:
-        if (c["grid_kind"], c["n_points"]) in (("densified", 6), ("densified", 12),
-                                               ("range_extension", 8),
-                                               ("range_extension", 12)):
-            p = c["power"]
-            out[f"power_{c['grid_kind']}_{c['n_points']}_{c['median_se']}"] = (
-                f2(p) if round(p, 2) * 1000 == round(p * 1000) else f3(p))
-    for k in (8, 12):
-        out[f"power_nmax_{k}"] = thousands(max(
-            c["n_max"] for c in power["cells"]
-            if c["grid_kind"] == "range_extension" and c["n_points"] == k))
-    bench = load("benchmark_floor_laws.json")["records"]
-    se = [float(np.median(r["floor_se_log"])) for r in bench
-          if r["single_exponent_ok"]]
-    out["bench_se_lo"], out["bench_se_hi"] = pct1(min(se)), pct1(max(se))
-    admissible = {r["dataset"] for r in bench if r["single_exponent_ok"]}
-    sev = [t for t in load("severity.json")["tables"] if t["dataset"] in admissible]
-    infl = [t["interval_inflation_vs_binomial_only"] for t in sev]
-    out["sev_infl_lo"], out["sev_infl_hi"] = f2(min(infl)), f2(max(infl))
-    out["sev_infl_med"] = f2(float(np.median(infl)))
-    out["sev_between_larger"] = str(sum(t["sd_between_seed"] > t["sd_within_binomial"]
-                                        for t in sev))
-    out["sev_cells"] = str(len(sev))
-    cov = load("interval_coverage.json")
-    prim = ([c["coverage_n_interior"] for c in cov["cells"]]
-            + [c["coverage_n_extrapolated"] for c in cov["cells"]])
-    lc9 = cov["level_calibration"]["delivered_by_level"]["0.9"]
-    out["cov_lo"] = f3(min(min(prim), lc9["min"]))
-    out["cov_hi"] = f3(max(max(prim), lc9["max"]))
-    out["cov_med"] = f3(float(np.median(prim)))
-    cvs = sorted({c["replicate_cv"] for c in cov["level_calibration"]["cells"]})
-    out["cov_cv_regime"] = ", ".join(f2(v) for v in cvs)
-    out["cov_calibrated_level"] = (
-        f"{cov['level_calibration']['inverse_map_requested_to_nominal']['0.9']:.4f}")
-    inf = load("inference_checks.json")
-    out["crn_var_ratio"] = f2(inf["crn_vs_independent"]["drift_statistic"]
-                              ["var_ratio_crn_over_independent"])
-    ratio = [r["d_W_sd_subsample"] / r["d_W_sd"] for r in bench
-             if r["single_exponent_ok"]]
-    out["subsample_ratio_lo"], out["subsample_ratio_hi"] = f1(min(ratio)), f1(max(ratio))
-    out["subsample_ratio_med"] = f1(float(np.median(ratio)))
-    return out
+def pv_section():
+    """The floor law beyond its fitting grid (Sections 5.3, 7.4 and 11, letter F4):
+    the floor measured on rows outside the pool against the fitted law, and the
+    calibrated prescription interval against the size of the measurement, on the
+    qualifying cells; the assertions are the claims of the text."""
+    a = load("prescription_validation.json")
+    rows = [r for r in a["rows"] if r["qualifies"]]
+    beyond = [r for r in rows if r["beyond_grid"]]
+    edge = [r for r in rows if not r["beyond_grid"]]
+    sb, se = a["summary"]["beyond_grid"], a["summary"]["edge_of_grid"]
+    assert sb["cases"] == len(beyond) and se["cases"] == len(edge)
+    gmax = {r["grid_max"] for r in rows}
+    assert len(gmax) == 1
+    gmax = gmax.pop()
+    n_edge = sorted({r["n"] for r in edge})
+    n_beyond = sorted({r["n"] for r in beyond})
+    assert len(n_edge) == 1 and len(n_beyond) == 2 and n_beyond[0] >= 2 * gmax
+    # every cell measured beyond the grid was measured at its edge too
+    assert {r["dataset"] for r in beyond} <= {r["dataset"] for r in edge}
+
+    # the cells whose outside rows stay near the range of the pool, and the one
+    # whose outside rows lie far beyond it
+    ratio = {r["dataset"]: r["outside_max_norm"] / r["pool_max_norm"] for r in rows}
+    near = sorted({t for t, v in ratio.items() if v < 2}, key=str.lower)
+    far = sorted({t for t, v in ratio.items() if v > 100})
+    assert len(far) == 1 and len(near) + len(far) == len(ratio)
+    far = far[0]
+    ok = [r for r in beyond if r["dataset"] in near]
+    assert len({r["dataset"] for r in ok}) == 2 and ok
+
+    # at the edge of the grid
+    e_near = [r for r in edge if r["dataset"] in near]
+    edge_err = max(abs(r["relative_error"]) for r in e_near)
+    assert edge_err < 0.02 and all(r["covered_envelope"] for r in edge)
+    edge_cov = sum(r["covered"] for r in edge)
+    assert 0 < edge_cov < len(edge)
+    # beyond it, where the outside rows resemble the pool
+    err = [r["relative_error"] for r in ok]
+    size = max(abs(r["point_over_n"] - 1) for r in ok)
+    assert max(abs(e) for e in err) < 0.03 and size < 0.15
+    assert not any(r["covered"] for r in ok) and all(r["covered_envelope"] for r in ok)
+    # the cell whose outside rows lie far beyond the pool
+    fr = [r for r in rows if r["dataset"] == far]
+    out_norm, pool_norm = fr[0]["outside_max_norm"], fr[0]["pool_max_norm"]
+    top = n_beyond[-1]
+    d_top = sorted(s_["d"] for s_ in a["solves"] if s_["tag"] == far and s_["n"] == top)
+    assert len(d_top) == 2
+    # the replicate that drew the farthest row is at that row's distance / sqrt(n)
+    assert abs(d_top[-1] / (out_norm / top ** 0.5) - 1) < 1e-3
+    pred_top = [r for r in fr if r["n"] == top][0]["predicted_floor"]
+    assert d_top[0] > pred_top
+    lo = n_beyond[0]
+    pred_lo = [r for r in fr if r["n"] == lo][0]["predicted_floor"]
+    d_lo = [s_["d"] for s_ in a["solves"] if s_["tag"] == far and s_["n"] == lo]
+    exc_lo = [d / pred_lo - 1 for d in d_lo]
+    assert min(exc_lo) > 0          # every replicate beyond the grid exceeded the law
+    times = int(round(n_beyond[-1] / gmax))
+    assert abs(n_beyond[-1] / gmax - times) < 0.15
+    return {
+        "pv_n_edge": thousands(n_edge[0]),
+        "pv_n_lo": thousands(n_beyond[0]),
+        "pv_n_hi": thousands(n_beyond[-1]),
+        "pv_grid_max": thousands(gmax),
+        "pv_times": word(times),
+        "pv_cells": word(len(edge)),
+        "pv_cells_beyond": word(sb["cells"]),
+        "pv_edge_err": pct1(edge_err),
+        "pv_edge_ok": word(len(e_near)),
+        "pv_edge_cov": word(edge_cov),
+        "pv_ok_cells": " and ".join(f"\\texttt{{{t}}}" for t in near
+                                    if t in {r["dataset"] for r in ok}),
+        "pv_ok_range": f1(max(ratio[t] for t in {r["dataset"] for r in ok})),
+        "pv_ok_err": f"{spct1(min(err))} to {spct1(max(err))}",
+        "pv_ok_size": pct0(size),
+        "pv_ok_cases": word(len(ok)),
+        "pv_mb_cell": far,
+        "pv_mb_out": thousands(int(round(out_norm))),
+        "pv_mb_pool": str(int(round(pool_norm))),
+        "pv_mb_rep": thousands(int(round(d_top[-1]))),
+        "pv_mb_clean": f2(d_top[0]),
+        "pv_mb_pred": f2(pred_top),
+        "pv_mb_exc": f"{pct0(min(exc_lo))} to {pct0(max(exc_lo))}",
+    }
 
 
-# ----------------------------------------------------------------- Section 5
 def reporting_section():
-    rep = load("reporting_endpoints.json")
-    sk = rep["skill_T1"]
-    out = {f"skill_{tag}": f"{sk[k]['median']:+.2f}" for k, tag in
-           (("fresh draw", "fresh"), ("T2 sample", "t2"), ("T1 sample", "t1"),
-            ("T0 sample", "t0"))}
-    out["skill_fresh_min"] = f2(sk["fresh draw"]["min"])
-    out["skill_fresh_max"] = f2(sk["fresh draw"]["max"])
-    out["self_disjoint"] = f2(rep["t_self_over_floor"]["disjoint_remainder"]["median"])
-    out["self_whole"] = f2(rep["t_self_over_floor"]["whole_sample"]["median"])
-    out["endpoint_seeds"] = str(rep["config"]["R"])
-    mem = load("stress_tests.json")["memorisation"]
-    out["copy_skill_t2"] = f"{mem['exact_copy']['skill_T2']:+.2f}"
-    out["fresh_skill_t2"] = f"{mem['fresh_draw']['skill_T2']:+.2f}"
-    s1 = load("copula_examples.json")["skill_above_one"]
-    out["p_above_one_4"] = f2(s1["4"]["p_skill_T2_above_1"])
-    out["p_above_one_8"] = f2(s1["8"]["p_skill_T2_above_1"])
-    out["p_above_one_trials"] = str(s1["8"]["trials"])
-    t2 = [s1[d]["p_V_below_minus_005"]["T2_gaussian"] for d in ("4", "8")]
-    out["v_rule_lo"], out["v_rule_hi"] = (f"{100 * min(t2):.0f}",
-                                          f"{100 * max(t2):.0f}")
-    lk = load("leakage_screen.json")
-    out["leak_rows"] = thousands(max(r["N_real"] for r in lk["by_table_size"]
-                                     if r["flagged"]))
-    out["leak_escape"] = f2(lk["by_perturbation"]["escape_rel"])
-    out["leak_discrete_cases"] = str(len(lk["discrete_laws"]))
-    inf = load("inference_checks.json")["power_two_sd_rule"]
-    out["two_sd_power"] = f2(inf["measured_power"])
-    out["two_sd_trials"] = str(inf["setting"]["R"])
-    out["two_sd_analytic"] = f3(inf["analytic"])
-    mp = load("stress_tests.json")["mdd_proxy"]["cells"]
-    lv = [c["ratio_level_scaled"] for c in mp]
-    out["proxy_copula_lo"], out["proxy_copula_hi"] = f2(min(lv)), f2(max(lv))
-    out["unscaled_near_floor"] = f2(mp[0]["ratio_floor_level"])
-    out["unscaled_at_t1"] = f2(mp[-1]["ratio_floor_level"])
-    out["proxy_replicates"] = str(load("stress_tests.json")["mdd_proxy"]["replicates"])
-    sh = load("copula_examples.json")["shift_spread"]
-    out["shift_sd_ratio"] = f1(sh["sd_ratio"])
-    eq = load("equivalence_test.json")
-    out["tost_eta"] = f"{eq['config']['delta']:.4f}"
-    out["tost_boundary"] = f1(max(eq["rates"]["boundary +delta"]["equiv_rate"],
-                                  eq["rates"]["boundary -delta"]["equiv_rate"]))
-    out["tost_fresh"] = f1(eq["rates"]["honest (fresh draws)"]["equiv_rate"])
-    out["tost_frac"] = f3(eq["p_hi_uniformity"]["frac_le_05"])
-    out["tost_median"] = f3(eq["p_hi_uniformity"]["median"])
-    out["tost_n"] = str(eq["p_hi_uniformity"]["n"])
+    """Skill endpoints and resampled real rows through evaluate (Section 6.1)."""
+    r = load("reporting_endpoints.json")
+    sk, ts, cfg = r["skill_T1"], r["t_self_over_floor"], r["config"]
+    return {
+        "rep_rho": rnd(cfg["rho"], 1),
+        "rep_R": str(cfg["R"]),
+        "rep_fresh": f3(sk["fresh draw"]["median"]),
+        "rep_fresh_lo": f3(sk["fresh draw"]["min"]),
+        "rep_fresh_hi": f3(sk["fresh draw"]["max"]),
+        "rep_t2": f2(sk["T2 sample"]["median"]),
+        "rep_t1": f2(sk["T1 sample"]["median"]),
+        "rep_t0": signed(sk["T0 sample"]["median"], 2),
+        "rep_tself_out": f2(ts["disjoint_remainder"]["median"]),
+        "rep_tself_all": f2(ts["whole_sample"]["median"]),
+    }
+
+
+def copula_section():
+    """Worked examples on Gaussian copulas (Sections 2, 4.5, 5.3)."""
+    c = load("copula_examples.json")
+    law, sl, ss = c["floor_law"]["law"], c["sliced_exponent"], c["sliced_same_law"]
+    assert not law["admissible"]                                   # the text says so
+    return {
+        "cop_r2": f3(law["r2"]),
+        "cop_quad_p": f3(law["quad_p"]),
+        "cop_deff": f2(sl["d_eff_exact"]),
+        "cop_sl_deff": f2(sl["d_eff_sliced"]),
+        "cop_sl_n": thousands(ss["n"]),
+        "cop_sl_d": str(ss["d"]),
+        "cop_sl_smaller": pct0(ss["smaller_by"]),
+        "cop_clip": pct_span(c["unbiased_statistics"]["range_all"]),
+    }
+
+
+def stress_section():
+    """Implementation checks through certgen.evaluate (Sections 4.4, 5.2, 5.3)."""
+    s = load("stress_tests.json")
+    mem, fresh = s["memorisation"]["memoriser_subset"], s["memorisation"]["fresh_draw"]
+    assert not mem["valid"] and fresh["valid"]                 # the text says so
+    g = s["goodness_of_fit_power"]["by_grid_length"]
+    cut_key = [k for k in g[0] if k.startswith("rejection_fixed_cut_")][0]
+    cut = cut_key.split("_")[3]
+    proxy = s["mdd_proxy"]["cells"]
+    ratios = [c[k] for c in proxy for k in ("ratio_floor_level", "ratio_level_scaled")]
+    return {
+        "stress_mem_p": f2(mem["p_hi"]),
+        "stress_mem_skill": f2(mem["skill_T1"]),
+        "stress_mem_ndr": f1(mem["near_duplicate_ratio"]),
+        "stress_fresh_ndr": f1(fresh["near_duplicate_ratio"]),
+        "stress_r2_power": pct0(max(x["power_r2"] for x in g)),
+        "stress_cut": cut,
+        "stress_cut_null": pct0(max(x[cut_key] for x in g)),
+        "stress_proxy": f2(max(max(ratios), 1 / min(ratios))),
+    }
+
+
+def level_section():
+    """Level of the permutation test for every statistic (Section 4.5)."""
+    lv = load("inference_checks.json")["permutation_level"]
+    rates = list(lv["upper"].values()) + list(lv["lower"].values())
+    return {"stat_level_lo": pct1(min(rates)), "stat_level_hi": pct1(max(rates)),
+            "stat_level_trials": thousands(lv["trials"])}
+
+
+def variance_section():
+    """The variance-based rule on the benchmark cells (Sections 5.2 and 7.4)."""
+    v = load("variance_rule.json")
+    A, B = v["atlas"], v["beyond"]["rows"]
+    tail = {r["dataset"]: r["tail_dominated"]
+            for r in load("benchmark_floor_laws.json")["records"]}
+    flat = [r for r in A["rows"] if r["slope_sd_pair2"] > -0.35]
+    assert flat and all(tail[r["table"]] for r in flat)     # the text says so
+    flat_tables = sorted({r["table"].split(":")[0] for r in flat})
+    assert len(flat_tables) == 1
+
+    def factor(xs):
+        return max(max(xs), 1 / min(xs))
+    ok = [r["measured_over_predicted_8000"] for r in B if r["fourth_moments_plausible"]]
+    heavy = [r["measured_over_predicted_8000"] for r in B if not r["fourth_moments_plausible"]]
+    return {
+        "var_slope_median": signed(float(np.median([r["slope_sd_pair2"] for r in A["rows"]])), 2),
+        "var_par_within": str(A["parametric"]["within_1.3"]),
+        "var_par_total": str(A["parametric"]["n"]),
+        "var_floor_within": str(A["floor_law"]["within_1.3"]),
+        "var_floor_total": str(A["floor_law"]["n"]),
+        "var_flat_n": word(len(flat)),
+        "var_flat_table": flat_tables[0],
+        "var_flat_factor": f1(max(x for r in flat
+                                  for k, x in r["measured_over_predicted"].items()
+                                  if k.startswith("parametric"))),
+        "var_beyond_worst": f2(factor(ok)),
+        "var_beyond_heavy": f2(factor(heavy)),
+    }
+
+
+def detectability_section():
+    """The minimum detectable shift against measured power (Section 4.2, B.3)."""
+    d = load("detectability.json")
+    cells, tests = d["cells"], d["tests"]
+    oracle = [c["predictions"]["top eigenvector"]["oracle_power"] for c in cells]
+    perm = []
+    for c in cells:
+        dmin = c["predictions"]["top eigenvector"]["delta_min"]
+        hit = [t for t in tests if t["law"] == c["law"] and t["n"] == c["n"]
+               and t["alternative"] == "top eigenvector"
+               and np.isclose(t["value"], dmin, rtol=1e-9)]
+        assert len(hit) == 1
+        perm.append(hit[0]["permutation_hi"])
+    lams = sorted({t["value"] for t in tests if t["alternative"] == "dilation"})
+    lam = lams[0]
+    contract = [t for t in tests if t["alternative"] == "dilation"
+                and np.isclose(t["value"], lam)]
+    corr = [t["replicate_lo"] for t in contract if t["law"] == "corr_gaussian_d8"]
+    return {
+        "mds_power_oracle_lo": f2(min(oracle)),
+        "mds_power_oracle_hi": f2(max(oracle)),
+        "mds_power_perm_lo": f2(min(perm)),
+        "mds_power_perm_hi": f2(max(perm)),
+        "mds_n_cells": word(len(cells)),
+        "mds_trials": str(d["trials"]),
+        "mds_n_list": ", ".join(str(n) for n in sorted({c["n"] for c in cells})),
+        "mds_n_perm": str(d["n_perm"]),
+        "mds_contract_lam": rnd(lam, 1),
+        "mds_contract_perm": pct_span([t["permutation_hi"] for t in contract]),
+        "mds_contract_rep_lo": pct_span(corr),
+    }
+
+
+def equivalence_section():
+    e = load("equivalence_test.json")
+    bnd = [r for r in e["rows"] if r["location"] == "boundary" and r.get("trials", 0) > 0]
+    free = [r["p_equiv|none|observed"] for r in bnd]
+    deb = [r["p_equiv|geometric|observed"] for r in bnd]
+    cover = [r["ucb_cover|observed"] for r in e["rows"] if r.get("trials", 0) > 0]
+    rows = []
+    for r in sorted(bnd, key=lambda r: (r["family"], r["margin_over_floor"])):
+        rows.append([r["family"], f1(r["margin_over_floor"]),
+                     f3(r["p_equiv|none|observed"]),
+                     f3(r["p_equiv|geometric|observed"]),
+                     f3(r["p_equiv|geometric|boundary"]),
+                     f3(r["ucb_cover|observed"])])
+    body = tabular("lrcccc", ["family", "margin", "free", "debiased",
+                              "debiased, boundary sd", "UCB covers"], rows).split("\n")
+    # the test on the statistic's scale has its own block: its rates are not
+    # those of either test above
+    extra = ["\\midrule",
+             "\\multicolumn{6}{l}{test on the statistic's scale, translations "
+             "at its boundary} \\\\"]
+    for g in e["legacy"]:
+        extra.append(f"\\quad {g['direction']} & --- & "
+                     f"\\multicolumn{{4}}{{c}}{{{f3(g['p_declare_equivalent'])}}} \\\\")
+    i = body.index("\\bottomrule")
+    table = "\n".join(body[:i] + extra + body[i:])
+    return {
+        "eq_free_max": pct1(max(free)),
+        "eq_deb_lo": pct1(min(deb)),
+        "eq_deb_hi": pct1(max(deb)),
+        "eq_ucb_cover": pct0(min(cover)),
+        "eq_d": str(e["d"]),
+        "eq_n": str(e["n_per_side"]),
+        "eq_trials": str(e["trials"]),
+        "eq_mc_se": pct1(np.sqrt(0.05 * 0.95 / e["trials"])),
+        "eq_legacy_min": pct1(min(g["p_declare_equivalent"] for g in e["legacy"])),
+        "eq_legacy_max": pct1(max(g["p_declare_equivalent"] for g in e["legacy"])),
+        "eq_legacy_sd_lo": f2(min(g["sd_ratio"] for g in e["legacy"])),
+        "eq_legacy_sd_hi": f2(max(g["sd_ratio"] for g in e["legacy"])),
+        "eq_margin_free": f2(e["minimum_establishable_margin"]["free"] / e["null"]["floor"]),
+        "eq_margin_deb": f2(e["minimum_establishable_margin"]["debiased"] / e["null"]["floor"]),
+        "table_equivalence": table,
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 5: comparing generators and planning sample size
+
+def spec_section():
+    p = load("curvature_test_power.json")
+    out = {"spec_power_quad": f3(p["six_point_mean_power"]["quadratic"]),
+           "spec_power_drift": f3(p["six_point_mean_power"]["drift"]),
+           "spec_size_quad": f3(p["six_point_mean_size"]["quadratic"]),
+           "spec_size_drift": f3(p["six_point_mean_size"]["drift"])}
     return out
 
 
-# ----------------------------------------------------------------- Section 6
-def certificate_section():
-    ref = load("reference_tables.json")
-    out = {}
-    for c in ref["r_cells"]:
-        out[f"r_{c['N']}_{c['d']}"] = f3(c["r_mean"])
-    for c in ref["dhat_cells"]:
-        out[f"dhat_{c['N']}_{c['d']}"] = f1(c["d_hat_mean"])
-    for c in ref["crossings"]:
-        N = c["N"]
-        out[f"cross_nom_{N}"] = f1(c["d_star_limit_nominal"])
-        out[f"cross_meas_{N}"] = f1(c["d_star_limit_measured"])
-        out[f"cross_meas_ci_{N}"] = (f"[{f1(c['measured_ci90'][0])}, "
-                                     f"{f1(c['measured_ci90'][1])}]")
-    sens = [c["dlogd_dlogr_at_crossing"] for c in ref["crossings"]]
-    out["sens_lo"], out["sens_hi"] = f1(min(sens)), f1(max(sens))
-    out["r_se_max_d4"] = f"{np.ceil(max(c['r_se'] for c in ref['r_cells'] if c['d'] >= 4) * 1e4) / 1e4:.4f}"
-    out["r_se_max"] = f"{np.ceil(max(c['r_se'] for c in ref['r_cells']) * 1e3) / 1e3:.3f}"
-    ratio = [c["d_star_limit_nominal"] / c["d_star_limit_measured"]
-             for c in ref["crossings"]]
-    out["headroom_lo"], out["headroom_hi"] = f2(min(ratio)), f2(max(ratio))
-    Ns = sorted(c["N"] for c in ref["crossings"])
-    out["top_n"] = thousands(Ns[-1])
-    out["n_rep_tables"] = str(ref["n_rep_r"])
-    br = load("two_sample_vs_one_sample.json")
-    v = [c["ratio_mean"] for c in br["ratio_by_d_N"].values()]
-    out["bridge_lo"], out["bridge_hi"] = f3(min(v)), f2(max(v))
-    out["bridge_ref_m"] = thousands(br["cells"][0]["M"])
-    tr = load("transfer_smooth_laws.json")
-    out["transfer_dhat_lo"] = f1(min(c["d_hat"] for c in tr["cells"]))
-    out["transfer_dhat_hi"] = f1(max(c["d_hat"] for c in tr["cells"]))
-    b = tr["band_residual_summary"]
-    out["transfer_median"] = spct1(b["median_residual"])
-    out["transfer_lo"], out["transfer_hi"] = (spct1(b["min_residual"]),
-                                              spct1(b["max_residual"]))
-    iso = [c["residual_vs_table_at_dhat"] for c in tr["isotropic_reference_cells"]]
-    out["iso_lo"], out["iso_hi"] = spct1(min(iso)), spct1(max(iso))
-    pr = load("transfer_probe.json")
-    fam = pr["families"]
-    out["lattice_lo"] = spct1(fam["lattice"]["band_range"][0])
-    out["lattice_hi"] = spct1(fam["lattice"]["band_range"][1])
-    out["mixed_lo"] = spct1(fam["mixed_type"]["band_range"][0])
-    out["mixed_hi"] = spct1(fam["mixed_type"]["band_range"][1])
-    out["t3_residual"] = spct1(max(fam["heavy_tailed"]["all_range"]))
-    for c in pr["cells"]:
-        if c["law"] == "student_t_nu5":
-            key = "t5_band" if c["in_band"] else "t5_out"
-            out[key] = spct1(c["residual_vs_table_at_dhat"])
-    lap = [abs(c["residual_vs_table_at_dhat"]) for c in pr["cells"]
-           if c["law"] == "laplace_rot"]
-    out["laplace_max"] = f"{np.ceil(100 * max(lap)):.0f}"
-    ti = load("tail_index.json")
-    for r in ti["reference_laws"]:
-        out[f"tail_ref_{r['law']}"] = f1(r["median"])
-    out["tail_lo"], out["tail_hi"] = f2(ti["summary"]["min"]), f2(ti["summary"]["max"])
-    out["tail_flagged"] = str(len(ti["summary"]["below_threshold"]))
-    out["tail_tables"] = str(len(ti["tables"]))
-    return out
+# --------------------------------------------------------------------------
+# Section 6: reporting
+
+def skill_section():
+    s = load("skill_scale.json")
+    cells = sorted(s["cells"], key=lambda c: c["n"])
+    first, last = cells[0], cells[-1]
+
+    def err(kind):
+        return max(abs(c["ratios"][g][kind] - c["ratios"][g]["truth_squared"])
+                   for c in cells for g in c["ratios"])
+    rows = []
+    for c in cells:
+        for g, r in c["ratios"].items():
+            rows.append([thousands(c["n"]), g, signed(r["release_3_3"]),
+                         signed(r["one-sided"]), signed(r["arithmetic"]),
+                         signed(r["geometric"])])
+    table = tabular("rlcccc", ["$n$", "generator", "distance scale", "one-sided",
+                               "arithmetic", "geometric"], rows)
+    return {
+        "skill_r33_contract_125": signed(first["ratios"]["contraction"]["release_3_3"]),
+        "skill_r33_contract_2000": signed(last["ratios"]["contraction"]["release_3_3"]),
+        "skill_geo_err_max": f3(err("geometric")),
+        "skill_arith_err_max": f3(err("arithmetic")),
+        "skill_one_err_max": f2(err("one-sided")),
+        "table_skill": table,
+    }
 
 
-# ----------------------------------------------------------------- Section 7
-def pullback_section():
-    a = load("plan_pullback_vae.json")
-    s = a["summary"]
-    return {"ppc_lo": f2(s["ppc_over_exact"]["min"]),
-            "ppc_hi": f2(s["ppc_over_exact"]["max"]),
-            "ppc_med": f2(s["ppc_over_exact"]["median"]),
-            "lip_lo": f"{s['lipschitz_over_exact']['min']:.0f}",
-            "lip_hi": f"{s['lipschitz_over_exact']['max']:.0f}",
-            "lip_med": f"{s['lipschitz_over_exact']['median']:.0f}",
-            "loc_lo": f1(s["local_lipschitz_over_exact"]["min"]),
-            "loc_hi": f1(s["local_lipschitz_over_exact"]["max"]),
-            "loc_med": f1(s["local_lipschitz_over_exact"]["median"]),
-            "vae_eval": str(a["config"]["n_eval"]),
-            "vae_epochs": str(a["config"]["epochs"])}
+# --------------------------------------------------------------------------
+# Section 7: the benchmark study
+
+def _dfmt(x):
+    return "$\\infty$" if not np.isfinite(x) else f2(x)
 
 
-# ----------------------------------------------------------------- Section 8
-CELL_ORDER = ("adult:E1", "adult:E2", "bank-marketing:E1", "bank-marketing:E2",
-              "census-income:E1", "covertype:E1=E2", "higgs:E1", "letter:E1",
-              "MagicTelescope:E1", "pendigits:E1", "shuttle:E1")
+def _pfmt(x):
+    return "---" if x is None or not np.isfinite(x) else f3(x)
 
 
 def benchmark_section():
-    recs = {r["dataset"]: r for r in load("benchmark_floor_laws.json")["records"]}
-    rng = {t["dataset"]: t for t in load("half_fit_ranges.json")["tables"]}
-    sev = {t["dataset"]: t for t in load("severity.json")["tables"]}
-    out = {}
-    for k in CELL_ORDER:
-        r = recs[k]
-        out[f"floor_row_{k}"] = (
-            f"{f2(r['d_eff'])} & {f3(r['r2'])} & {dash(r['drift_p'], f3)} & "
-            f"{'yes' if r['single_exponent_ok'] else 'no'} & "
-            f"${f2(r['d_wasserstein'])} \\pm {f2(r['d_W_sd'])}$ & "
-            f"{f2(r['spread'])}$\\times$")
-        s = sev[k]
-        if s["drift_50_median"] is not None and np.isfinite(s["drift_50_median"]):
-            lo, hi = s["drift_50_ci90_combined"]
-            d50 = f"{f2(s['drift_50_median'])} [{f2(lo)}, {f2(hi)}]"
-            obs = s["drift_observed"]
-            inside = "below" if obs < lo else "above" if obs > hi else "inside"
-        else:
-            d50, inside = "---", "---"
-        ratio = rng[k]["worst_ratio_wls"]
-        times = f"{f2(ratio)}$\\times$" if np.isfinite(ratio) else "---"
-        out[f"scope_row_{k}"] = f"{times} & {dash(r['drift_p'], f3)} & {d50} & {inside}"
-    adm = [recs[k] for k in CELL_ORDER if recs[k]["single_exponent_ok"]]
-    out["admissible"] = str(len(adm))
-    out["r2_min_adm"] = f3(min(r["r2"] for r in adm))
-    out["p_lo_adm"] = f3(min(r["drift_p"] for r in adm))
-    out["p_hi_adm"] = f3(max(r["drift_p"] for r in adm))
-    out["deff_lo_adm"] = f2(min(r["d_eff"] for r in adm))
-    out["deff_hi_adm"] = f2(max(r["d_eff"] for r in adm))
-    sh = recs["shuttle:E1"]
-    out["shuttle_r2"] = f3(sh["r2"])
-    out["shuttle_cv125"] = f2(sh["floor_cv"][0])
-    out["shuttle_floors"] = "/".join(f2(v) for v in sh["floors"])
-    cov = {t["dataset"]: t for t in load("interval_coverage.json")["real_tables"]}
-    w = cov["shuttle:E1"]["targets"]
-    out["shuttle_width_10k"] = f1(w["floor_at_n=10000"]["width_ratio"])
-    out["shuttle_width_40k"] = f"{w['floor_at_n=40000']['width_ratio']:.0f}"
-    out["shuttle_spread"] = f2(sh["spread"])
-    out["shuttle_twonn"], out["shuttle_mle"] = f2(sh["d_twonn"]), f2(sh["d_mle"])
-    out["shuttle_dhat"] = f2(sh["d_wasserstein"])
-    sp = [r["spread"] for r in adm]
-    out["spread_lo_adm"], out["spread_hi_adm"] = f2(min(sp)), f2(max(sp))
-    d50 = [sev[r["dataset"]]["drift_50_median"] for r in adm]
-    out["d50_max"], out["d50_min"] = f2(max(d50)), f2(min(d50))
-    def position(k):
-        t = sev[k]
-        lo, hi = t["drift_50_ci90_combined"]
-        return ("below" if t["drift_observed"] < lo else
-                "above" if t["drift_observed"] > hi else "inside")
-    rejected = [k for k in CELL_ORDER if np.isfinite(recs[k]["drift_p"])
-                and recs[k]["drift_p"] < 0.05]
-    out["rejected_p"] = " and ".join(f3(recs[k]["drift_p"]) for k in rejected)
-    out["n_rejected"] = str(len(rejected))
-    out["admissible_below"] = str(sum(position(r["dataset"]) == "below" for r in adm))
-    out["rejected_above"] = str(sum(position(k) == "above" for k in rejected))
-    wr = sorted(rng[r["dataset"]]["worst_ratio_wls"] for r in adm)
-    out["halffit_lo"], out["halffit_hi"] = f2(wr[0]), f2(wr[-1])
-    out["halffit_med"] = f2(float(np.median(wr)))
-    widths = {10000: [], 40000: []}
-    for r in adm:
-        for n in widths:
-            widths[n].append(cov[r["dataset"]]["targets"][f"floor_at_n={n}"]["width_ratio"])
-    out["width10k_lo"], out["width10k_hi"] = f2(min(widths[10000])), f2(max(widths[10000]))
-    out["width40k_lo"], out["width40k_hi"] = f2(min(widths[40000])), f2(max(widths[40000]))
-    grid_max = max(sh["n_grid"])
-    out["beyond_10k"] = f1(10000 / grid_max)
-    out["beyond_40k"] = f"{40000 / grid_max:.0f}"
-    out["bench_minutes"] = f"{sum(r['wall_s'] for r in recs.values()) / 60:.0f}"
-    diag = load("benchmark_diagnostics.json")
-    el = diag["exclusions"]["electricity:E1"]["w2_medians_by_side"]
-    out["electricity_medians"] = "/".join(f3(el[s]) for s in ("1000", "2000", "4000"))
-    eeg = diag["exclusions"]["eeg-eye-state:E1"]
-    out["eeg_max_z"] = f1(eeg["max_abs_z"])
-    eg = dict(zip(eeg["floor_law"]["n_grid"], eeg["floor_law"]["floors"]))
-    out["eeg_floor_1000"], out["eeg_floor_2000"] = f3(eg[1000]), f2(eg[2000])
-    out["miniboone_r2"] = f2(diag["exclusions"]["MiniBooNE:E1"]["floor_law"]["r2"])
-    co = diag["correlations"]
-    out["adult_corr_max"] = f3(co["max_pairwise_abs_corr"])
-    out["adult_corr_med"] = f3(co["median_pairwise_abs_corr"])
-    return out
+    s = load("benchmark_floor_laws.json")
+    summ = s["summary"]
+    recs = s["records"]
+    qual = set(summ["qualifying"])
+    holm = set(summ["rejected_after_holm"])
+    rows = []
+    for r in recs:
+        lo, hi = r["d_eff_ci90"]
+        flags = "".join(f for f, c in (("T", r["tail_dominated"]),
+                                       ("M", not r["decreasing"]),
+                                       ("H", r["dataset"] in holm)) if c)
+        rows.append([f"\\texttt{{{r['dataset']}}}", _dfmt(r["d_eff"]),
+                     f"[{_dfmt(lo)}, {_dfmt(hi)}]", _pfmt(r["quad_p"]),
+                     _pfmt(r["drift_p"]), _dfmt(r["d_wasserstein"]),
+                     flags or "", "Q" if r["dataset"] in qual else ""])
+    table = tabular("lccccccc", ["cell", "$\\deff$", "$90\\%$ interval", "$p$ quad.",
+                                 "$p$ drift", "$\\dhat$", "flags", ""], rows)
+    q = [r for r in recs if r["dataset"] in qual]
+    # Section 7.2 says every non-decreasing floor is a standardised encoding of
+    # a tail-dominated cell
+    by = {r["dataset"]: r for r in recs}
+    assert all(by[c]["encoding"] != "E1r" and by[c]["tail_dominated"]
+               for c in summ["not_decreasing"])
+    e1 = [r for r in recs if r["encoding"] == "E1"]
+    e1r = [r for r in recs if r["encoding"] == "E1r"]
+    return {
+        "n_tables": word(len({r["source"] for r in recs})),
+        "bench_n_cells": str(len(recs)),
+        "bench_n_nondec": word(len(summ["not_decreasing"])),
+        "bench_n_tail": str(len(summ["tail_dominated"])),
+        "bench_n_rej": word(len(summ["rejected_at_005"])),
+        "bench_n_rej_holm": word(len(summ["rejected_after_holm"])),
+        "bench_n_adm": str(len(summ["admissible"])),
+        "bench_n_qual": word(len(qual)),
+        "bench_deff_lo": f2(min(r["d_eff"] for r in q)),
+        "bench_deff_hi": f2(max(r["d_eff"] for r in q)),
+        "bench_n_ci4": word(len(summ["d_eff_ci_contains_4"])),
+        "bench_n_qual_e1r": word(sum(r["dataset"] in qual for r in e1r)),
+        "bench_n_e1r": word(len(e1r)),
+        "bench_n_qual_e1": word(sum(r["dataset"] in qual for r in e1)),
+        "bench_n_e1": word(len(e1)),
+        "bench_n_dim_consistent": str(sum(bool(r["estimators_consistent"]) for r in recs)),
+        "table_floor_laws": table,
+    }
 
 
 def atlas_section():
     a = load("resolution_atlas.json")
-    s = a["summary"]
-    e = s["extended_true_p80"]
-    out = {"atlas_cells": str(e["cells"]), "atlas_min": f3(e["min"]),
-           "atlas_med": f3(e["median"]), "atlas_max": f3(e["max"]),
-           "atlas_frac": pct0(e["frac_ge_1"])}
-    p = s["proxy_over_true_sd"]
-    out["proxy_lo"], out["proxy_med"], out["proxy_hi"] = (f2(p["min"]),
-                                                          f2(p["median"]),
-                                                          f2(p["max"]))
-    out["proxy_cells"] = str(p["cells"])
-    out["noise_cells"] = str(len(s["cells_where_T1_span_inside_baseline_noise"]))
-    tables = []
-    for c in a["cells"]:
-        if c["table"] not in tables:
-            tables.append(c["table"])
-    for t in tables:
-        cs = sorted((c for c in a["cells"] if c["table"] == t),
-                    key=lambda c: c["n_per_side"])
-        top = cs[-1]
-        lo, hi = top["dskill_T1_over_T1_p80_true_ci90"]
-        out[f"row_{t}"] = (
-            f"{f3(top['dskill_T1_over_T1_p80'])} & "
-            f"{f3(top['dskill_T1_over_T1_p80_true'])} & [{f3(lo)}, {f3(hi)}] & "
-            f"{f3(float(np.median([c['dskill_T1_over_T1_p80_true'] for c in cs])))} & "
-            f"{f2(float(np.median([c['proxy_over_true_sd'] for c in cs])))} & "
-            f"{sum(not c['span_T1_exceeds_baseline_noise'] for c in cs)}")
-    best = [100 * c["dskill_T1_over_T1_p80_true"] for c in a["cells"]
-            if c["n_per_side"] == 4000
-            and c["table"] in ("letter:E1", "pendigits:E1", "MagicTelescope:E1")]
-    out["best_pct_lo"], out["best_pct_hi"] = f1(min(best)), f1(max(best))
-    worst = [c["dskill_T1_over_T1_p80_true"] for c in a["cells"]
-             if c["table"] in ("adult:E1", "bank-marketing:E1")]
-    out["worst_min"] = f"{np.floor(10 * min(worst)) / 10:.1f}"
-    adm = [c for c in a["cells"] if c["table"] not in set(s["not_admissible"])]
-    rel = np.array([(c["D_T1"] - c["floor"]) / c["floor"] for c in adm])
-    rho = np.array([c["dskill_T1_over_T1_p80_true"] for c in adm])
-    out["spearman"] = f2(float(spearmanr(rel, rho).statistic))
-    out["atlas_cpu_h"] = f1(sum(c["seconds"] for c in a["cells"]) / 3600)
-    r = a["r_pair"]
-    out["sd_lo_pct"] = f"{100 * (1 - np.sqrt((r - 1) / chi2.ppf(0.95, r - 1))):.0f}"
-    out["sd_hi_pct"] = f"{100 * (np.sqrt((r - 1) / chi2.ppf(0.05, r - 1)) - 1):.0f}"
-    out["chi2_dof"] = str(r - 1)
-    out["r_pair"] = str(r)
-    out["max_rows"] = thousands(a["max_rows"])
-    out["atlas_n_rep"] = str(a["n_rep"])
-    return out
+    sm = a["summary"]
+    cell = {(c["table"], c["n_per_side"]): c for c in a["cells"]}
+    lo_n, hi_n = min(a["n_grid"]), max(a["n_grid"])
+    adult = cell[("adult:E1", lo_n)]
+    return {
+        "atlas_r_pair": str(a["r_pair"]),
+        "atlas_rho_qual_median": f3(sm["rho2_qualifying"]["median"]),
+        "atlas_rho_qual_lo": f3(sm["rho2_qualifying"]["min"]),
+        "atlas_rho_qual_hi": f2(sm["rho2_qualifying"]["max"]),
+        "atlas_frac_qual": pct0(sm["rho2_qualifying"]["frac_ge_1"]),
+        "atlas_n_qual": str(sm["rho2_qualifying"]["cells"]),
+        "atlas_rho_all_median": f2(sm["rho2_all"]["median"]),
+        "atlas_frac_all": pct0(sm["rho2_all"]["frac_ge_1"]),
+        "atlas_n_all": str(sm["rho2_all"]["cells"]),
+        "atlas_letter_lo_n": f3(cell[("letter:E1", lo_n)]["rho2"]),
+        "atlas_letter_hi_n": f3(cell[("letter:E1", hi_n)]["rho2"]),
+        "atlas_adult_lo_n": f1(adult["rho2"]),
+        "atlas_adult_hi_n": f2(cell[("adult:E1", hi_n)]["rho2"]),
+        "intro_n": str(lo_n),
+        "intro_gap": f3(adult["range2"]),
+        "intro_sd": f3(adult["sd_pair2"]),
+    }
 
 
-def margin_section():
-    a = load("certification_margins.json")
-    h = a["heavy_tail_sensitivity"]
-    out = {"heavy_divisor": f"{1 + h['worst_heavy_tail_residual']:.3f}",
-           "n_mc": thousands(a["n_mc"])}
-    for r in a["per_table"]:
-        t = r["dataset"]
-        out[f"row_{t}"] = (f"{f2(r['d_hat'])} & ${f2(r['margin_q05'])}\\times$ & "
-                           f"${f2(r['margin_r_units_q05'])}\\times$ & "
-                           f"${f2(h['margin_r_units_q05_if_applied'][t])}\\times$")
-    rq = [r["margin_r_units_q05"] for r in a["per_table"]]
-    out["rq05_lo"], out["rq05_hi"] = f2(min(rq)), f2(max(rq))
-    hv = sorted(h["margin_r_units_q05_if_applied"].values())
-    out["heavy_lo_above1"] = f2(min(v for v in hv if v >= 1))
-    out["heavy_hi"] = f2(max(hv))
-    out["heavy_below1"] = f2(min(hv))
-    out["heavy_above1_count"] = word(sum(v >= 1 for v in hv)).capitalize()
-    out["dhat_max"] = f2(max(r["d_hat"] for r in a["per_table"]))
-    ti = {r["table"]: r for r in load("tail_index.json")["tables"]}
-    out["tail_higgs"] = f2(ti["higgs:E1"]["tail_index_hill"])
-    return out
+def _law_name(law):
+    kind, d = law.rsplit("_d", 1)
+    return {"gaussian": "Gaussian", "corr_gaussian": "correlated Gaussian",
+            "copula": "Gaussian copula"}[kind] + f", $d = {d}$"
 
 
-# ------------------------------------------------- Sections 9 to 10, appendix
-def implementation_section():
-    out = {}
-    tied = load("stress_tests.json")["tied_observations"]
-    out["tied_spread_replaced"] = f2(tied[-1]["spread_zero_distance_replaced"])
-    q = load("inference_checks.json")["exponent_ci_quantile"]
-    out["cover_z"], out["cover_t"] = f3(q["simulated_cover_z"]), f3(q["simulated_cover_t"])
-    out["lean_pinned"] = str(load("lean_build.json")["pinned_results"])
-    ref = load("reference_tables.json")
-    small = [c for c in ref["r_cells"] + ref["dhat_cells"]
-             if c.get("source") != "large_n"]
-    out["tables_cpu_h"] = f1(sum(c["seconds"] for c in small) / 3600)
-    large = load("reference_tables_large_n.json")
-    for key, t in large["timing"].items():
-        out[f"large_median_s_{key}"] = f"{t['median_s']:.0f}"
-        out[f"large_peak_gb_{key}"] = f1(t["peak_rss_gb_max"])
-    out["large_cpu_h"] = f"{sum(t['total_cpu_h'] for t in large['timing'].values()):.0f}"
-    cal = large["calibration"]
-    out["calib_n"] = str(len(cal))
-    out["calib_r_identical"] = str(sum(c["rel_diff"] == 0.0 for c in cal
-                                       if c["kind"] == "r"))
-    out["calib_dhat_n"] = str(sum(c["kind"] == "dhat" for c in cal))
-    out["calib_identical"] = word(sum(c["rel_diff"] == 0.0 for c in cal))
-    top = max(c["N"] for c in ref["crossings"])
-    out["next_n"] = thousands(2 * top)
-    gb = 8.0 * (2 * top) ** 2 / 1e9
-    out["next_matrix_gb"] = f"{gb:.1f}" if gb < 10 else f"{gb:.0f}"
-    return out
+def spec_smooth_section():
+    """The specification tests end to end on smooth laws (Section 5.3, B.7)."""
+    s = load("curvature_test_size.json")
+    cells = {c["law"]: c for c in s["cells"]}
+    iso = [cells[k] for k in ("gaussian_d3", "gaussian_d4", "gaussian_d6")]
+    multi = [cells[k] for k in ("corr_gaussian_d8", "copula_d6")]
+    bend = [cells["gaussian_d12"]] + multi
+    ratio = [c["q_sd_across_pools"] / c["q_sd_null"] for c in s["cells"]]
+    shift = [c["q_mean"] / c["q_sd_null"] for c in bend]
+    rows = [[_law_name(c["law"]), f2(c["d_eff_median"]), f2(c["reject_quadratic"]),
+             f2(c["reject_drift"]), f2(c["reject_quadratic_eighth"]),
+             f2(c["reject_drift_eighth"]), signed(c["q_mean"] / c["q_sd_null"], 2),
+             f2(c["q_sd_across_pools"] / c["q_sd_null"])] for c in s["cells"]]
+    table = tabular("lccccccc", ["law", "$\\deff$", "quad.", "drift", "quad.\\ $N/8$",
+                                 "drift $N/8$", "mean $q$", "sd ratio"], rows)
+    return {
+        "spec_smooth_trials": str(s["trials_per_law"]),
+        "spec_smooth_N": thousands(s["N"]),
+        "spec_smooth_grid_lo": str(s["N"] // 64),
+        "spec_smooth_grid_hi": thousands(s["N"] // 2),
+        "spec_smooth_nrep": str(s["n_rep"]),
+        "spec_smooth_boot": thousands(s["drift_boot"]),
+        "spec_iso": span([c["reject_quadratic"] for c in iso], f2),
+        "spec_d8": f2(cells["gaussian_d8"]["reject_quadratic"]),
+        "spec_d12": f2(cells["gaussian_d12"]["reject_quadratic"]),
+        "spec_dmax": str(max(int(k.rsplit("_d", 1)[1]) for k in cells
+                             if k.startswith("gaussian_"))),
+        "spec_multi": span([c["reject_quadratic"] for c in multi], f2),
+        "spec_multi_adm": pct_span([1 - c["reject_quadratic"] for c in multi]),
+        "spec_q_ratio": span(ratio, f2),
+        "spec_shift": span(shift, f1),
+        "table_spec_smooth": table,
+    }
 
 
-SECTIONS = (introduction, floor_section, design_section, reporting_section,
-            certificate_section, pullback_section, benchmark_section,
-            atlas_section, margin_section, implementation_section)
+def halffit_section():
+    """Agreement of the half-grid prescriptions, by encoding."""
+    t = load("half_fit_ranges.json")["tables"]
+    targets = sorted(int(k.split("=")[1]) for k in t[0]["targets"])
+    e1r = [x["worst_ratio_wls"] for x in t if x["dataset"].endswith(":E1r")]
+    other = [x["worst_ratio_wls"] for x in t if not x["dataset"].endswith(":E1r")]
+    # the text claims agreement on every normal-score cell
+    assert all(np.isfinite(v) for v in e1r)
+    bad = sum(1 for v in other if not np.isnan(v) and v > 2)
+    undefined = sum(1 for v in other if np.isnan(v))
+    return {
+        "hf_e1r_max": f2(max(e1r)),
+        "hf_n_other": str(len(other)),
+        "hf_n_bad": word(bad),
+        "hf_n_undef": word(undefined),
+        "hf_t_lo": thousands(targets[0]),
+        "hf_t_hi": thousands(targets[-1]),
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 5 and Appendix B: the prescription interval under misspecification
+
+def interval_section():
+    m = load("interval_coverage.json")["misspecified"]
+    rows = sorted(m["rows"], key=lambda r: r["median_se"])
+    targets = sorted({int(k.rsplit("_", 1)[1]) for r in rows for k in r
+                      if k.startswith("coverage_envelope_")})
+    near, far = targets[0], targets[-1]
+    top, mod = rows[0], rows[1:]          # highest precision first
+    return {
+        "iv_target_near": thousands(near),
+        "iv_target_far": thousands(far),
+        "iv_point_near": span([r[f"point_over_truth_median_{near}"] for r in rows], f2),
+        "iv_point_far": span([r[f"point_over_truth_median_{far}"] for r in rows], f2),
+        "iv_se_top": f2(top["median_se"]),
+        "iv_se_mod": " and ".join(f2(r["median_se"]) for r in mod),
+        "iv_pass_mod": pct_span([r["pass_rate"] for r in mod]),
+        "iv_cov_near": pct_span([r[f"coverage_{near}"] for r in mod]),
+        "iv_cov_far": pct_span([r[f"coverage_{far}"] for r in mod]),
+        "iv_env_near": pct_span([r[f"coverage_envelope_{near}"] for r in mod]),
+        "iv_env_far": pct_span([r[f"coverage_envelope_{far}"] for r in mod]),
+        "iv_pass_top": pct1(top["pass_rate"]),
+        "iv_env_near_top": pct0(top[f"coverage_envelope_{near}"]),
+        "iv_env_far_top": pct0(top[f"coverage_envelope_{far}"]),
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 8: validation on trained generators
+
+GEN_NAMES = {"copula": "copula", "gmm": "mixture", "vae": "autoencoder",
+             "ddpm": "diffusion"}
+
+
+def _list_words(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def trained_section():
+    t = load("trained_generators.json")
+    P, S, C = t["protocol"], t["summary"], t["cells"]
+    cells = P["cells"]
+    gens = P["generators"]["list"]
+    top = str(max(P["n_grid"]))
+    n_models = len(gens) * len(P["seeds"])
+    n_pairs = n_models * (n_models - 1) // 2
+
+    # the classes at the largest size: debiased squared distance and dispersion
+    rows = []
+    for g in gens:
+        row = [GEN_NAMES[g]]
+        for tag in cells:
+            ms = [m["by_n"][top] for m in C[tag]["models"] if m["gen"] == g]
+            deb = [m["debiased_mean"] for m in ms]
+            disp = np.mean([m["dispersion_ratio"] for m in ms])
+            rng = "" if g == "copula" else f" [{f3(min(deb))}, {f3(max(deb))}]"
+            row.append(f"{f3(np.mean(deb))}{rng}")
+            row.append(f2(disp))
+        rows.append(row)
+    header = ["generator"] + [h for tag in cells
+                              for h in (f"\\texttt{{{tag}}}", "disp.")]
+    table = tabular("l" + "rc" * len(cells), header, rows)
+
+    # permutation test of each model against the data
+    dist = {tag: sum(e["report"]["p_hi"] <= P["alpha"] for e in C[tag]["evaluate"])
+            for tag in cells}
+
+    # power calibration
+    bins = S["power_calibration"]
+    low, high, mid = bins[0], bins[-1], bins[1:-1]
+    mid_text = _list_words([f"{f2(b['mean_observed'])} against {f2(b['mean_predicted'])}"
+                            for b in mid])
+
+    # training against sampling variance at the largest size
+    ratio = {g: [C[tag]["classes"][g][top]["train_over_sampling"] for tag in cells]
+             for g in gens}
+    infl_vae, infl_other, limit_vae = [], [], []
+    for tag in cells:
+        for cc in C[tag]["class_comparisons"]:
+            x = cc["by_n"][top]["inflation"]
+            if "vae" in cc["classes"]:
+                infl_vae.append(x)
+                limit_vae.append(cc["mdd_limit_single_run"])
+            else:
+                infl_other.append(x)
+    vae_hi = [r for r in ratio["vae"] if r > 1]
+
+    # the copying test as a negative control
+    flagged = [(tag, e["gen"], e["report"]["leakage"]["dcr_frac_ratio"])
+               for tag in cells for e in C[tag]["evaluate"]
+               if e["report"]["leakage"] and e["report"]["leakage"]["suspected"]]
+    flag_cells = sorted({f[0] for f in flagged})
+    per_gen = {g: sum(1 for f in flagged if f[1] == g) for g in gens}
+    seeds = len(P["seeds"])
+    parts = []
+    for g in gens:
+        k = per_gen[g]
+        if k:
+            name = {"copula": "copulas", "gmm": "mixtures", "vae": "autoencoders",
+                    "ddpm": "diffusion models"}[g]
+            parts.append(f"all {word(seeds)} {name}" if k == seeds
+                         else f"{word(k)} of the {word(seeds)} {name}")
+
+    train = t["training"]
+    secs = {g: float(np.median([r["train_seconds"] for r in train if r["gen"] == g]))
+            for g in gens}
+    V, D = P["generators"]["vae"], P["generators"]["ddpm"]
+    return {
+        "n_trained_cells": word(len(cells)),
+        "trained_middle": P["selection"]["middle"],
+        "trained_n_train": thousands(P["n_train"]),
+        "trained_seeds": word(seeds),
+        "trained_gmm_k": str(P["generators"]["gmm_components"]),
+        "trained_n0": str(P["n0"]),
+        "trained_grid": ", ".join(thousands(n) for n in P["n_grid"]),
+        "trained_reps": str(P["replicates"]),
+        "trained_n_models": str(n_models),
+        "trained_n_pairs": str(n_pairs),
+        "trained_top_n": thousands(int(top)),
+        "table_trained": table,
+        "trained_eval_n": thousands(P["eval_n"]),
+        "trained_dist": _list_words([f"{dist[tag]} on \\texttt{{{tag}}}" for tag in cells]),
+        # spread and level
+        "trained_sd_med": f2(S["sd_obs_over_pred"]["median"]),
+        "trained_sd_q10": f2(S["sd_obs_over_pred"]["q10"]),
+        "trained_sd_q90": f2(S["sd_obs_over_pred"]["q90"]),
+        "trained_sd_atn_med": f2(S["sd_obs_over_pilot_at_n"]["median"]),
+        "trained_clt_med": f2(S["se_clt_over_sd_obs"]["median"]),
+        "trained_clt_q10": f2(S["se_clt_over_sd_obs"]["q10"]),
+        "trained_clt_q90": f2(S["se_clt_over_sd_obs"]["q90"]),
+        "trained_size_rate": pct1(S["size_identical_pairs"]["rate"]),
+        "trained_size_lo": pct1(S["size_identical_pairs"]["ci95"][0]),
+        "trained_size_hi": pct1(S["size_identical_pairs"]["ci95"][1]),
+        "trained_size_tests": thousands(S["size_identical_pairs"]["tests"]),
+        # predicted against observed resolvability
+        "trained_pairs_total": thousands(S["sd_obs_over_pred"]["n"]),
+        "trained_power_err": f3(S["mean_abs_power_error"]),
+        "trained_low_bin": pct0(low["bin"][1]),
+        "trained_low_obs": pct1(low["mean_observed"]),
+        "trained_low_pred": pct1(low["mean_predicted"]),
+        "trained_high_bin": pct0(high["bin"][0]),
+        "trained_high_obs": pct1(high["mean_observed"]),
+        "trained_high_pred": pct1(high["mean_predicted"]),
+        "trained_mid_bins": mid_text,
+        "trained_declared": thousands(S["declared_resolvable"]["pairs"]),
+        "trained_declared_power": f3(S["declared_resolvable"]["mean_observed_power"]),
+        "trained_undeclared": thousands(S["declared_unresolvable"]["pairs"]),
+        "trained_undeclared_power": f3(S["declared_unresolvable"]["mean_observed_power"]),
+        # training against sampling variance
+        "trained_vae_ratio": span(vae_hi, f1),
+        "trained_vae_ratio_max": f1(max(ratio["vae"])),
+        "trained_vae_ratio_low": f2(min(ratio["vae"])),
+        "trained_gmm_ratio": span(ratio["gmm"], f2),
+        "trained_ddpm_ratio": f2(max(ratio["ddpm"])),
+        "trained_infl_vae": f1(max(infl_vae)),
+        "trained_infl_other": f2(max(infl_other)),
+        "trained_limit_vae": span(limit_vae, f2),
+        # copying test
+        "trained_leak_flagged": str(len(flagged)),
+        "trained_leak_models": str(n_models * len(cells)),
+        "trained_leak_cells": _list_words([f"\\texttt{{{c}}}" for c in flag_cells]),
+        "trained_leak_detail": _list_words(parts),
+        "trained_leak_ndr": span([f[2] for f in flagged], f1),
+        # appendix
+        "trained_vae_epochs": str(V["epochs"]),
+        "trained_vae_batch": str(V["batch"]),
+        "trained_vae_hidden": str(V["hidden"]),
+        "trained_vae_latent": str(V["latent"]),
+        "trained_ddpm_T": thousands(D["T"]),
+        "trained_ddpm_steps": thousands(D["steps"]),
+        "trained_ddpm_hidden": str(D["hidden"]),
+        "trained_ddpm_sample": str(D["sample_steps"]),
+        "trained_ddpm_batch": str(D["batch"]),
+        "trained_secs_vae": f1(secs["vae"]),
+        "trained_secs_ddpm": thousands(round(secs["ddpm"])),
+        "trained_secs_gmm": f1(secs["gmm"]),
+        "trained_eval_perm": str(P["eval_perm"]),
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 9: what finite samples allow one to certify
+
+def certify_section():
+    d = load("direct_floor_ratios.json")
+    q = [r for r in d["rows"] if r["qualifies"]]
+    r_top = [r["r_direct_top"] for r in q]
+    resid = [r["table_residual_top"] for r in q]
+    s = d["summary"]                      # cross-check of the stored summary
+    assert s["qualifying"] == len(q)
+    assert np.isclose(s["max_r_qualifying"], max(r_top))
+    assert np.isclose(s["min_r_qualifying"], min(r_top))
+    return {
+        "dr_n_qual": word(len(q)),
+        "dr_min": f3(min(r_top)),
+        "dr_max": f3(max(r_top)),
+        "dr_resid_lo": spct1(min(resid)),
+        "dr_resid_hi": spct1(max(resid)),
+    }
+
+
+SECTIONS = (floor_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
+            tables_section, ot_section, statterm_section, level_section, calibration_section, detectability_section, variance_section,
+            statistics_section,
+            equivalence_section, spec_section, skill_section,
+            spec_smooth_section, benchmark_section, halffit_section, atlas_section,
+            interval_section,
+            trained_section, certify_section)
 
 
 def all_numbers() -> dict:
-    """{section.key: formatted value} for every number the manuscript quotes."""
+    """{key: formatted value} for every number the manuscript quotes."""
     out = {}
     for fn in SECTIONS:
-        out.update({f"{fn.__name__}.{k}": v for k, v in fn().items()})
+        for k, v in fn().items():
+            if k in out:
+                raise KeyError(f"duplicate key {k}")
+            out[k] = v
     return out
 
 
 # Design parameters and conventions stated in the manuscript itself.
 DESIGN_PARAMETERS = {
-    "0.05": "significance level; admissibility threshold of the curvature p-value",
-    "0.80": "power", "80": "power in percent", "0.90": "interval level", "0.95": "R^2 threshold; interval quantile",
-    "0.975": "normal quantile index", "0.10": "p-value band", "0.5": "lattice step",
-    "0.8": "copula correlation", "0.6": "copula marginal", "0.2": "null exponent 1/5",
-    "0.35": "two-scale amplitude", "0.25": "factor noise; equivalence margin factor",
-    "0.85": "anisotropy decay", "0.1": "illustrative distance",
-    "0.09": "illustrative floor", "0.001": "illustrative floor",
-    "1.25": "fixed drift threshold; standard-error constant sqrt(pi/2)",
-    "0.500": "analytical power 1/2", "0.0": "measured frequency", "1.0": "measured frequency",
-    "12": "replicates", "19": "minimum replicates", "20": "replicates",
-    "30": "paired replicates", "10": "base of 10^k", "16": "dimension",
-    "24": "latent dimension", "28": "factors; band edge", "32": "dimension",
-    "64": "dimension", "128": "dimension; width", "256": "size; width",
-    "512": "size", "1024": "size", "2048": "size", "4096": "size", "8192": "size",
-    "16384": "size", "32768": "size", "125": "grid", "250": "grid", "500": "grid",
-    "1000": "grid", "2000": "grid", "4000": "grid; rows", "5000": "size",
-    "8000": "rows; Monte-Carlo draws", "10000": "target", "40000": "target",
-    "1300": "training rows", "1797": "rows of digits", "50": "ambient dimension",
-    "100": "percent", "2026": "year", "90": "interval level",
-    "95": "Monte-Carlo interval level", "15": "theorem numbering",
-    "3.3": "software version",
+    "0.05": "significance level; latent mean shift (App. B.11)", "0.80": "power", "0.90": "interval level",
+    "0.975": "normal quantile index", "0.5": "margin in floors; distance ratio",
+    "1.5": "margin in floors", "0.25": "squared ratio", "0.6": "correlation",
+    "0.159": "1/(2 pi), cited constant", "0.2": "exponent",
+    "4.0": "software version 4.0.0", "64": "first grid point N/64",
+    "512": "projections of sliced W2",
+    "0.95": "threshold on R^2 of the floor-law fit",
+    "95": "level of the Clopper-Pearson interval",
+    "0.1": "standard deviation of the decoder biases (App. B.11)",
+    "1.1": "scale of the second latent sample (App. B.11)",
 }
 
 # Figures quoted from cited works, with the citation key.
 CITED_FIGURES = {
-    "24.7": "chen2026", "58.6": "chen2026", "3.2": "dufour2026",
-    "75": "card2020", "2000": "card2020",
+    "3.2": "dufour2026", "75": "card2020", "2000": "card2020",
 }
 
 
 if __name__ == "__main__":
     for k, v in all_numbers().items():
-        print(f"{k:<50} {v}")
+        print(f"{k:<28} {v}")

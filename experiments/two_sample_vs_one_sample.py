@@ -1,5 +1,6 @@
 """Two-sample against one-sample distance on isotropic Gaussians
-(Section 6.2, Appendix B.3).
+(source of certgen.latent.TWO_SAMPLE_VS_ONE_SAMPLE; not quoted in the
+manuscript).
 
 For d in {2, 4, 8, 16, 32} and N in {256, 1024}, the two-sample distance
 W2(X_N, X'_N) (exact assignment) is compared with the distance between X_N

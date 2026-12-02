@@ -41,10 +41,12 @@ universe u
 /-- A symmetric distribution function with an explicit quantile function.
 
 Eight laws: `cdf` is monotone, symmetric about the origin, and valued in
-`[0, 1]`; `zq` inverts `cdf` on the open unit interval, is monotone, and
-places the median at the origin. `Real` with the error function and its
-inverse is the intended model; `bridge/Bridge.lean` explains why the
-compiled instance uses the uniform law instead. -/
+`[0, 1]`; `zq` inverts `cdf` on the open unit interval, is monotone there,
+and places the median at the origin. Nothing is required of `zq` outside
+the open unit interval, where a law with full support has no finite
+quantile, so the Gaussian (the intended model) and the logistic law satisfy
+the interface; `bridge/Bridge.lean` discharges it for the logistic and the
+uniform law. -/
 class SymCdf (α : Type u) extends LinOrdFieldDiv α where
   /-- The distribution function. -/
   cdf : α → α
@@ -60,8 +62,8 @@ class SymCdf (α : Type u) extends LinOrdFieldDiv α where
   zq : α → α
   /-- `zq` inverts `cdf` on the open unit interval. -/
   zq_char : ∀ {t : α}, (0 : α) < t → t < (1 : α) → cdf (zq t) = t
-  /-- The quantile function is monotone. -/
-  zq_mono : ∀ {s t : α}, s ≤ t → zq s ≤ zq t
+  /-- The quantile function is monotone on the open unit interval. -/
+  zq_mono : ∀ {s t : α}, (0 : α) < s → s ≤ t → t < (1 : α) → zq s ≤ zq t
   /-- The median sits at the origin. -/
   zq_half : zq (1 / ((1 : α) + 1)) = (0 : α)
 
@@ -162,18 +164,10 @@ theorem half_le {a : α} : a / ((1 : α) + 1) ≤ 1 / ((1 : α) + 1) ↔ a ≤ (
     calc a ≤ (1 : α) := h
       _ = (1 : α) / ((1 : α) + 1) * (1 + 1) := (div_mul_cancel one_add_ne_zero 1).symm
 
-theorem zq_nonneg {t : α} (ht : 1 / ((1 : α) + 1) ≤ t) : (0 : α) ≤ zq t := by
+theorem zq_nonneg {t : α} (ht : 1 / ((1 : α) + 1) ≤ t) (ht1 : t < (1 : α)) :
+    (0 : α) ≤ zq t := by
   rw [← zq_half]
-  exact zq_mono ht
-
-theorem crit_nonneg {a : α} (ha1 : a < (1 : α)) :
-    (0 : α) ≤ zq (1 - a / ((1 : α) + 1)) := by
-  apply zq_nonneg
-  have hhalf : (1 : α) - 1 / ((1 : α) + 1) = 1 / ((1 : α) + 1) := by
-    apply add_right_cancel (c := 1 / ((1 : α) + 1))
-    rw [sub_add_cancel', half_add]
-  rw [← hhalf]
-  exact sub_le_sub_right ((half_le).mpr (le_of_lt ha1))
+  exact zq_mono half_pos ht ht1
 
 theorem crit_pos {a : α} (_ha0 : (0 : α) < a) (ha1 : a < (1 : α)) :
     (0 : α) < 1 - a / ((1 : α) + 1) := by
@@ -195,6 +189,15 @@ theorem crit_lt_one {a : α} (ha0 : (0 : α) < a) :
   have hlt : (0 : α) < a / ((1 : α) + 1) := div_pos ha0 zero_lt_two
   rw [sub_lt_iff']
   exact lt_add_of_pos_right hlt
+
+theorem crit_nonneg {a : α} (ha0 : (0 : α) < a) (ha1 : a < (1 : α)) :
+    (0 : α) ≤ zq (1 - a / ((1 : α) + 1)) := by
+  apply zq_nonneg _ (crit_lt_one ha0)
+  have hhalf : (1 : α) - 1 / ((1 : α) + 1) = 1 / ((1 : α) + 1) := by
+    apply add_right_cancel (c := 1 / ((1 : α) + 1))
+    rw [sub_add_cancel', half_add]
+  rw [← hhalf]
+  exact sub_le_sub_right ((half_le).mpr (le_of_lt ha1))
 
 theorem crit_char {a : α} (ha0 : (0 : α) < a) (ha1 : a < (1 : α)) :
     cdf (zq (1 - a / ((1 : α) + 1))) = 1 - a / ((1 : α) + 1) :=
@@ -248,7 +251,7 @@ theorem power_at_critical_value {a : α} (ha0 : (0 : α) < a) (ha1 : a < (1 : α
     have h2 := power2_ge_first (zq (1 - a / ((1 : α) + 1))) a
     rw [h1] at h2
     exact h2
-  · have hc := crit_nonneg ha1
+  · have hc := crit_nonneg ha0 ha1
     have hself : zq (1 - a / ((1 : α) + 1)) - zq (1 - a / ((1 : α) + 1)) = (0 : α) :=
       sub_self _
     have hfar : cdf (-zq (1 - a / ((1 : α) + 1)) - zq (1 - a / ((1 : α) + 1)))

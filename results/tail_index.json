@@ -1,83 +1,294 @@
 {
- "_definition": "Hill estimate (largest 5%) of the tail index of ||x - median|| on standardised 8000-row subsamples of the benchmark cells and on reference laws",
+ "_definition": "Hill estimate (largest 5%) of the tail index of ||x - median|| and the moment diagnostic of the variance rule on every candidate pool, and the Hill estimate on reference laws",
  "threshold": 5.0,
  "tables": [
   {
    "table": "adult:E1",
-   "rows": 8000,
-   "tail_index_hill": 4.290713859855627,
-   "max_abs_z": 12.759380852574065,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 3.779986805826317,
+   "max_abs_value": 12.136762965870869,
+   "max_top_share": 0.14730101528975098,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "adult:E1r",
+   "rows": 16000,
+   "tail_index_hill": 9.501081206533488,
+   "max_abs_value": 4.003167571450173,
+   "max_top_share": 0.053542549096548694,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "adult:E2",
-   "rows": 8000,
-   "tail_index_hill": 5.541184853256719,
-   "max_abs_z": 12.059161479119052,
-   "below_threshold": false
+   "rows": 16000,
+   "tail_index_hill": 5.264742937200508,
+   "max_abs_value": 12.136762965870869,
+   "max_top_share": 0.14730101528975098,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
-   "table": "covertype:E1",
-   "rows": 8000,
-   "tail_index_hill": 2.7513601332483497,
-   "max_abs_z": 70.70360669724174,
-   "below_threshold": true
-  },
-  {
-   "table": "census-income:E1",
-   "rows": 8000,
-   "tail_index_hill": 3.2100177676932296,
-   "max_abs_z": 29.8288405462919,
-   "below_threshold": true
+   "table": "adult:E2oh",
+   "rows": 16000,
+   "tail_index_hill": 4.150934447001577,
+   "max_abs_value": 12.136762965870869,
+   "max_top_share": 0.9996877149107531,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
   },
   {
    "table": "bank-marketing:E1",
-   "rows": 8000,
-   "tail_index_hill": 3.416410654562297,
-   "max_abs_z": 101.04197274539835,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 3.496301854477734,
+   "max_abs_value": 94.83176848406046,
+   "max_top_share": 0.6615630461842962,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "bank-marketing:E1r",
+   "rows": 16000,
+   "tail_index_hill": 10.188730947523633,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.02376102900056655,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "bank-marketing:E2",
-   "rows": 8000,
-   "tail_index_hill": 3.9803255308261205,
-   "max_abs_z": 101.04197274539835,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 4.0371457881928,
+   "max_abs_value": 94.83176848406046,
+   "max_top_share": 0.6615630461842962,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "bank-marketing:E2oh",
+   "rows": 16000,
+   "tail_index_hill": 3.8537864531475923,
+   "max_abs_value": 94.83176848406046,
+   "max_top_share": 0.6615630461842962,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "census-income:E1",
+   "rows": 16000,
+   "tail_index_hill": 3.398890507020792,
+   "max_abs_value": 58.498790886369456,
+   "max_top_share": 0.6414181043127107,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "census-income:E1r",
+   "rows": 16000,
+   "tail_index_hill": 11.944016077719349,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.09270406075134269,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "census-income:E2",
+   "rows": 16000,
+   "tail_index_hill": 6.724509072058266,
+   "max_abs_value": 58.498790886369456,
+   "max_top_share": 0.6414181043127107,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "census-income:E2oh",
+   "rows": 16000,
+   "tail_index_hill": 4.068853158919427,
+   "max_abs_value": 58.498790886369456,
+   "max_top_share": 0.9999375585975564,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "covertype:E1",
+   "rows": 16000,
+   "tail_index_hill": 2.918368734339309,
+   "max_abs_value": 63.237647015056474,
+   "max_top_share": 0.999750187546761,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "covertype:E1r",
+   "rows": 16000,
+   "tail_index_hill": 10.46072787653571,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.9997501875471966,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "electricity:E1",
+   "rows": 16000,
+   "tail_index_hill": 5.497725994047537,
+   "max_abs_value": 95.35370469601344,
+   "max_top_share": 0.9624986871836769,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "electricity:E1r",
+   "rows": 16000,
+   "tail_index_hill": 7.8176311058981245,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.01323427266291751,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "electricity:E2",
+   "rows": 16000,
+   "tail_index_hill": 5.971275148275708,
+   "max_abs_value": 95.35370469601344,
+   "max_top_share": 0.9624986871836769,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "electricity:E2oh",
+   "rows": 16000,
+   "tail_index_hill": 5.616973669916375,
+   "max_abs_value": 95.35370469601344,
+   "max_top_share": 0.9624986871836769,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "eeg-eye-state:E1",
+   "rows": 14980,
+   "tail_index_hill": 2.593956410144267,
+   "max_abs_value": 122.3870478081785,
+   "max_top_share": 0.9999176163656202,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "eeg-eye-state:E1r",
+   "rows": 14980,
+   "tail_index_hill": 5.842928411824834,
+   "max_abs_value": 3.9875623125045623,
+   "max_top_share": 0.012622578259350996,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "higgs:E1",
-   "rows": 8000,
-   "tail_index_hill": 3.6470908833782394,
-   "max_abs_z": 21.412012251547825,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 3.9856527254586114,
+   "max_abs_value": 18.516576204950457,
+   "max_top_share": 0.17252678012520328,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "higgs:E1r",
+   "rows": 16000,
+   "tail_index_hill": 11.623802266542395,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.012615430665692626,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "MagicTelescope:E1",
-   "rows": 8000,
-   "tail_index_hill": 3.6472719045434516,
-   "max_abs_z": 10.810969104307347,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 3.735771216487575,
+   "max_abs_value": 12.805157313402207,
+   "max_top_share": 0.07886031202412061,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
   },
   {
-   "table": "pendigits:E1",
-   "rows": 8000,
-   "tail_index_hill": 10.938733372428029,
-   "max_abs_z": 5.248560010203159,
-   "below_threshold": false
+   "table": "MagicTelescope:E1r",
+   "rows": 16000,
+   "tail_index_hill": 7.405522357078547,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.012615431853903705,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "MiniBooNE:E1",
+   "rows": 16000,
+   "tail_index_hill": 1.857878435939331,
+   "max_abs_value": 22.705438033034696,
+   "max_top_share": 0.3127254748668273,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": true
+  },
+  {
+   "table": "MiniBooNE:E1r",
+   "rows": 16000,
+   "tail_index_hill": 6.949575813471734,
+   "max_abs_value": 4.003167571450173,
+   "max_top_share": 0.0175146909140661,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "letter:E1",
-   "rows": 8000,
-   "tail_index_hill": 9.477743574966416,
-   "max_abs_z": 5.7373291779878235,
-   "below_threshold": false
+   "rows": 16000,
+   "tail_index_hill": 10.025264047953591,
+   "max_abs_value": 5.735990700029111,
+   "max_top_share": 0.022724952210521662,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "letter:E1r",
+   "rows": 16000,
+   "tail_index_hill": 12.613039638070822,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.012953218043012804,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "pendigits:E1",
+   "rows": 10992,
+   "tail_index_hill": 11.54368357212877,
+   "max_abs_value": 5.248560010203159,
+   "max_top_share": 0.02756743122159185,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "pendigits:E1r",
+   "rows": 10992,
+   "tail_index_hill": 13.454566500515629,
+   "max_abs_value": 3.221850987819924,
+   "max_top_share": 0.01286853526065879,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   },
   {
    "table": "shuttle:E1",
-   "rows": 8000,
-   "tail_index_hill": 4.846617158549563,
-   "max_abs_z": 84.73408983679971,
-   "below_threshold": true
+   "rows": 16000,
+   "tail_index_hill": 5.306981957377152,
+   "max_abs_value": 88.94108765630126,
+   "max_top_share": 0.9947233289765254,
+   "fourth_moments_plausible": false,
+   "below_heavy_tail_threshold": false
+  },
+  {
+   "table": "shuttle:E1r",
+   "rows": 16000,
+   "tail_index_hill": 7.838259130488998,
+   "max_abs_value": 4.0031675714504615,
+   "max_top_share": 0.015349839063284496,
+   "fourth_moments_plausible": true,
+   "below_heavy_tail_threshold": false
   }
  ],
  "reference_laws": [
@@ -85,54 +296,78 @@
    "law": "student_t_nu3",
    "tail_index_hill": [
     3.1553028823162386,
-    2.729906112675276,
-    2.7114885742994264,
-    2.8859361702807225
+    2.7299061126752746,
+    2.711488574299428,
+    2.885936170280721
    ],
-   "median": 2.8079211414779994
+   "median": 2.8079211414779977
   },
   {
    "law": "student_t_nu5",
    "tail_index_hill": [
-    4.371016247035648,
-    4.419515037561749,
+    4.371016247035651,
+    4.41951503756175,
     3.925537304047345,
     4.495731204285332
    ],
-   "median": 4.395265642298698
+   "median": 4.3952656422987
   },
   {
    "law": "laplace_rot",
    "tail_index_hill": [
-    9.193618319107491,
-    10.131859824602675,
-    8.533054816456882,
-    8.848970506849405
+    9.193618319107477,
+    10.13185982460268,
+    8.533054816456898,
+    8.848970506849406
    ],
-   "median": 9.021294412978449
+   "median": 9.021294412978442
   },
   {
    "law": "aniso_gaussian_0.90",
    "tail_index_hill": [
-    17.44500207375552,
-    16.27847718059336,
-    15.325894141012025,
-    15.836027132341473
+    17.445002073755486,
+    16.278477180593356,
+    15.32589414101205,
+    15.836027132341448
    ],
-   "median": 16.057252156467417
+   "median": 16.057252156467403
   }
  ],
  "summary": {
-  "min": 2.7513601332483497,
-  "max": 10.938733372428029,
+  "min": 1.857878435939331,
+  "max": 13.454566500515629,
   "below_threshold": [
    "adult:E1",
-   "covertype:E1",
-   "census-income:E1",
+   "adult:E2oh",
    "bank-marketing:E1",
    "bank-marketing:E2",
+   "bank-marketing:E2oh",
+   "census-income:E1",
+   "census-income:E2oh",
+   "covertype:E1",
+   "eeg-eye-state:E1",
    "higgs:E1",
    "MagicTelescope:E1",
+   "MiniBooNE:E1"
+  ],
+  "moments_doubtful": [
+   "adult:E1",
+   "adult:E2oh",
+   "bank-marketing:E1",
+   "bank-marketing:E2",
+   "bank-marketing:E2oh",
+   "census-income:E1",
+   "census-income:E2",
+   "census-income:E2oh",
+   "covertype:E1",
+   "covertype:E1r",
+   "electricity:E1",
+   "electricity:E2",
+   "electricity:E2oh",
+   "eeg-eye-state:E1",
+   "higgs:E1",
+   "MagicTelescope:E1",
+   "MiniBooNE:E1",
    "shuttle:E1"
   ]
  }

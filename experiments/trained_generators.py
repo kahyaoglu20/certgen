@@ -1,0 +1,463 @@
+"""Validation of the design step on trained generators (Section 8, Appendix B.12).
+
+The design step states, before any model is trained, which differences
+between two generators a comparison with n rows per side resolves. This study
+tests that statement on trained tabular generators. The protocol below was
+fixed before any generator was trained.
+
+Cells     letter:E1 and adult:E1, the two ends proposed by the review, and a
+          middle cell chosen by rule: among the E1 cells with at least 4000
+          rows outside the analysis pool, the one whose atlas ratio rho^2 at
+          n = 1000 (results/resolution_atlas.json) is closest on the log scale
+          to the geometric mean of the ratios of the two ends.
+Split     the generators are trained on 4000 rows outside the pool (all of
+          letter's), in the pool's coordinates. Every evaluation reference is
+          drawn from the pool of 16000 rows, which no generator sees.
+Models    four standard generators (experiments/_generators.py): a Gaussian
+          copula, a 16-component Gaussian mixture, a variational autoencoder
+          and a denoising diffusion model, each trained with seeds 0-4. The
+          copula's fit is deterministic, so its five copies are one model;
+          they are a control, since pairs among them have no difference.
+Design    from the pool alone: the squared floor phi2_P(n) at every n, and
+          paired pilots at n0 = 500 (40 replicates) of two independent samples
+          of the independent-columns reference T1 (primary) and of T1 against
+          the Gaussian T2 with the pool's mean and covariance (secondary). The
+          predicted paired spread is s(n) = s(n0) (n0 / n)^{1/2} and the
+          minimum detectable difference MDD(n) = (z_{0.975} + z_{0.80}) s(n).
+          The pilots are also run at every n, to separate the transfer of the
+          spread from its extrapolation in n.
+Study     for n in {500, 1000, 2000, 4000}, 40 replicates: a fresh reference of
+          n pool rows shared by all 20 models, a fresh sample of n rows from
+          each, D^2 and its optimal potentials; ten generator self-pairs per
+          model and n give phi2_Q (pooled over identical models).
+Analysis  (1) Pairs of trained models (190 per cell): the paired difference
+          e = D^2_A - D^2_B - sqrt(phi2_P) (sqrt(phi2_QA) - sqrt(phi2_QB)) of
+          the geometric-debiased distances; its spread over replicates
+          against s(n); the per-study standard error from the potentials,
+          sqrt((Var(u_A - u_B) + Var v_A + Var v_B) / n), against that
+          spread; and, with two-fold cross-fitting over the replicates, the
+          predicted power Phi(|m|/s(n) - z) + Phi(-|m|/s(n) - z), m the mean
+          of e on one half, against the rejection rate of the per-study test
+          |e| > z_{0.975} se on the other half. Pairs within the copula give
+          the size of that test.
+          (2) Generator classes: the two-way decomposition of D^2 over seeds
+          and replicates into training, reference and residual variance at
+          every n, with the F test of no training variance, and the
+          inflation of the minimum detectable difference for a comparison of
+          two training procedures from one training run each.
+          (3) The full report of certgen.evaluate at n = 1000 for every model.
+
+    python experiments/trained_generators.py [--workers K] [--analyse]
+
+Reads results/resolution_atlas.json and the cached tables. Writes the trained
+models to experiments/_cache/trained, the raw measurements to
+results/trained_generators_raw.json (resumable by stage) and the analysis to
+results/trained_generators.json (about 12 CPU hours).
+"""
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
+import argparse  # noqa: E402
+import itertools  # noqa: E402
+import time  # noqa: E402
+import zlib  # noqa: E402
+
+import numpy as np  # noqa: E402
+from scipy.stats import beta as beta_dist  # noqa: E402
+from scipy.stats import f as f_dist  # noqa: E402
+from scipy.stats import norm  # noqa: E402
+
+import _artifacts as art  # noqa: E402
+import _benchmarks as B  # noqa: E402
+import _generators as G  # noqa: E402
+from _parallel import run_tasks  # noqa: E402
+
+ENDS = ("letter:E1", "adult:E1")
+N_TRAIN = 4000
+SEEDS = tuple(range(5))
+N_GRID = (500, 1000, 2000, 4000)
+REPS = 40
+N0 = 500
+PILOT_REPS = 40
+SELF_PAIRS = 10
+EVAL_N = 1000
+EVAL_PERM = 99
+ALPHA, POWER = 0.05, 0.80
+Z_A = float(norm.ppf(1 - ALPHA / 2))
+MULT = float(Z_A + norm.ppf(POWER))
+RAW = "trained_generators_raw.json"
+OUT = "trained_generators.json"
+MODEL_DIR = os.path.join(B.CACHE, "trained")
+MODELS = [(g, s) for g in G.GENERATORS for s in SEEDS]
+# Longest tasks first, so that the pool of workers drains evenly.
+COST = {"train": lambda t: -G.GENERATORS.index(t[1]),
+        "design": lambda t: -t[2],
+        "self": lambda t: -t[2],
+        "reps": lambda t: -t[1],
+        "evaluate": lambda t: -t[1]}
+
+
+def crc(s: str) -> int:
+    return zlib.crc32(s.encode())
+
+
+# ------------------------------------------------------------------- cells
+
+def rows_outside(tag):
+    """Rows outside the pool in the cache (0 when the pool is the whole table)."""
+    p = B._path(tag, "outside")
+    return int(np.load(p, mmap_mode="r").shape[0]) if os.path.exists(p) else 0
+
+
+def choose_cells():
+    """The two ends and the middle cell of the pre-specified rule."""
+    atlas = art.load("resolution_atlas.json")
+    rho = {c["table"]: c["rho2"] for c in atlas["cells"] if c["n_per_side"] == 1000}
+    target = 0.5 * (np.log(rho[ENDS[0]]) + np.log(rho[ENDS[1]]))
+    eligible = [t for t, _, e in B.cells() if e == "E1" and t not in ENDS
+                and rows_outside(t) >= N_TRAIN and t in rho and rho[t] > 0]
+    middle = min(eligible, key=lambda t: abs(np.log(rho[t]) - target))
+    return [ENDS[0], middle, ENDS[1]], {
+        "rho2_at_1000": {t: rho[t] for t in [ENDS[0], ENDS[1]] + eligible},
+        "eligible": eligible, "log_target": float(target), "middle": middle}
+
+
+def training_rows(tag):
+    O = B.outside(tag)
+    rng = np.random.default_rng([1817, crc(tag)])
+    return O[rng.choice(len(O), N_TRAIN, replace=False)] if len(O) > N_TRAIN else O
+
+
+def model_path(tag, g, s):
+    return os.path.join(MODEL_DIR, tag.replace(":", "_"), f"{g}-{s}.npz")
+
+
+_LOADED = {}
+
+
+def models(tag):
+    if tag not in _LOADED:
+        _LOADED[tag] = [G.load(model_path(tag, g, s)) for g, s in MODELS]
+    return _LOADED[tag]
+
+
+def identity_groups(ms):
+    """Indices of models with identical parameters (the copula's copies)."""
+    keys = []
+    for m in ms:
+        h = zlib.crc32(b"".join(np.ascontiguousarray(m[k]).tobytes() for k in sorted(m)
+                                if k not in ("seed", "train_seconds")))
+        keys.append(h)
+    return [[j for j, k in enumerate(keys) if k == key] for key in keys]
+
+
+# ------------------------------------------------------------------- tasks
+
+def train_task(task):
+    tag, g, s = task
+    path = model_path(tag, g, s)
+    if not os.path.exists(path):
+        G.save(path, G.fit(g, training_rows(tag), s))
+    m = G.load(path)
+    return {"tag": tag, "gen": g, "seed": s, "train_seconds": float(m["train_seconds"]),
+            "final_loss": float(m["final_loss"]) if "final_loss" in m else None,
+            "converged": bool(m["converged"]) if "converged" in m else None}
+
+
+def design_task(task):
+    tag, kind, n = task
+    import certgen as cg
+    P = B.pool(tag)
+    if kind == "floor":
+        nm = cg.null_moments(P, n, n_draws=40, seed=crc(tag) + n)
+        return {"tag": tag, "kind": kind, "n": n, "phi2": nm.phi2, "sd_d2": nm.sd_d2,
+                "se_phi2": nm.se_phi2}
+    blocks = B.column_blocks(tag)
+    mu, S = P.mean(0), np.cov(P, rowvar=False)
+    rng = np.random.default_rng([1818, crc(tag), n, crc(kind)])
+    diffs = []
+    for _ in range(PILOT_REPS):
+        X = P[rng.choice(len(P), n, replace=False)]
+        A = B.t1_blocks(P, n, rng, blocks)
+        Bg = (B.t1_blocks(P, n, rng, blocks) if kind == "T1-T1"
+              else rng.multivariate_normal(mu, S, size=n))
+        diffs.append(cg.w2_squared(X, A) - cg.w2_squared(X, Bg))
+    return {"tag": tag, "kind": kind, "n": n, "sd_pair": float(np.std(diffs, ddof=1)),
+            "mean_diff": float(np.mean(diffs))}
+
+
+def self_task(task):
+    tag, j, n = task
+    import certgen as cg
+    m = models(tag)[j]
+    vals = []
+    for k in range(SELF_PAIRS):
+        rng = np.random.default_rng([1819, crc(tag), j, n, k])
+        vals.append(cg.w2_squared(G.sample(m, n, rng), G.sample(m, n, rng)))
+    return {"tag": tag, "model": j, "n": n, "d2": vals}
+
+
+def rep_task(task):
+    tag, n, r = task
+    import certgen as cg
+    P = B.pool(tag)
+    rng = np.random.default_rng([1820, crc(tag), n, r])
+    X = P[rng.choice(len(P), n, replace=False)]
+    d2, var_v, U = [], [], []
+    for j, m in enumerate(models(tag)):
+        Y = G.sample(m, n, np.random.default_rng([1821, crc(tag), n, r, j]))
+        res = cg.w2_duals(X, Y)
+        d2.append(res.d2)
+        var_v.append(float(np.var(res.v)))
+        U.append(res.u - res.u.mean())
+    U = np.array(U)
+    C = U @ U.T / n
+    iu = np.triu_indices(len(MODELS), 1)
+    var_udiff = np.diag(C)[iu[0]] + np.diag(C)[iu[1]] - 2 * C[iu]
+    return {"tag": tag, "n": n, "rep": r, "d2": _compact(d2), "var_v": _compact(var_v),
+            "var_udiff": _compact(var_udiff)}
+
+
+def _compact(v):
+    """Ten significant digits, enough for every statistic computed from them."""
+    return [float(f"{x:.10g}") for x in np.asarray(v, float)]
+
+
+def eval_task(task):
+    tag, j = task
+    import certgen as cg
+    m = models(tag)[j]
+    rep = cg.evaluate(B.pool(tag), G.sampler(m), n_per_side=EVAL_N, n_perm=EVAL_PERM,
+                      seed=crc(tag) + j)
+    d = rep.to_dict()
+    return {"tag": tag, "model": j, "gen": MODELS[j][0], "seed": MODELS[j][1], "report": d}
+
+
+# ---------------------------------------------------------------- analysis
+
+def clopper_pearson(k, n, level=0.95):
+    a = (1 - level) / 2
+    lo = 0.0 if k == 0 else float(beta_dist.ppf(a, k, n - k + 1))
+    hi = 1.0 if k == n else float(beta_dist.ppf(1 - a, k + 1, n - k))
+    return [lo, hi]
+
+
+def anova_two_way(Y):
+    """Random-effects decomposition of Y[r, s] (replicates x seeds): seed
+    (training), replicate (shared reference) and residual components."""
+    R, S = Y.shape
+    gm = Y.mean()
+    ms_seed = R * np.sum((Y.mean(0) - gm) ** 2) / (S - 1)
+    ms_rep = S * np.sum((Y.mean(1) - gm) ** 2) / (R - 1)
+    res = Y - Y.mean(0)[None, :] - Y.mean(1)[:, None] + gm
+    ms_err = np.sum(res ** 2) / ((S - 1) * (R - 1))
+    var_train = max((ms_seed - ms_err) / R, 0.0)
+    var_ref = max((ms_rep - ms_err) / S, 0.0)
+    F = ms_seed / ms_err
+    df1, df2 = S - 1, (S - 1) * (R - 1)
+    # interval for theta = var_train / var_err from F / (1 + R theta) ~ F(df1, df2)
+    lo = max((F / f_dist.ppf(0.95, df1, df2) - 1) / R, 0.0)
+    hi = max((F / f_dist.ppf(0.05, df1, df2) - 1) / R, 0.0)
+    return {"var_train": float(var_train), "var_ref": float(var_ref), "var_err": float(ms_err),
+            "train_over_sampling": float(var_train / (var_ref + ms_err)),
+            "train_over_err_ci90": [float(lo), float(hi)],
+            "F": float(F), "p_no_training_variance": float(f_dist.sf(F, df1, df2))}
+
+
+def analyse(raw, cells, selection):
+    out = {"_definition": ("validation of the design step on trained tabular generators: "
+                           "predicted against observed spread, size and power of paired "
+                           "comparisons, and the decomposition of training and sampling "
+                           "variance"),
+           "protocol": {"cells": cells, "selection": selection, "n_train": N_TRAIN,
+                        "seeds": list(SEEDS), "n_grid": list(N_GRID), "replicates": REPS,
+                        "n0": N0, "pilot_replicates": PILOT_REPS, "self_pairs": SELF_PAIRS,
+                        "alpha": ALPHA, "power": POWER, "multiplier": MULT,
+                        "generators": {"list": list(G.GENERATORS), "gmm_components":
+                                       G.GMM_COMPONENTS, "vae": G.VAE, "ddpm": G.DDPM},
+                        "eval_n": EVAL_N, "eval_perm": EVAL_PERM},
+           "training": sorted(raw["train"], key=lambda r: (cells.index(r["tag"]),
+                                                           G.GENERATORS.index(r["gen"]), r["seed"])),
+           "cells": {}}
+    pairs = list(itertools.combinations(range(len(MODELS)), 2))
+    pool_rows = {"size": [], "calib": [], "ratio": [], "ratio_t2": [], "ratio_at_n": [],
+                 "clt": [], "declared": [], "undeclared": []}
+    for tag in cells:
+        ms_groups = identity_groups(models(tag))
+        cell = {"design": {}, "models": [], "pairs": [], "classes": {}, "evaluate": []}
+        floor = {r["n"]: r for r in raw["design"] if r["tag"] == tag and r["kind"] == "floor"}
+        pil = {(r["kind"], r["n"]): r for r in raw["design"] if r["tag"] == tag
+               and r["kind"] != "floor"}
+        for n in N_GRID:
+            s_pred = pil[("T1-T1", N0)]["sd_pair"] * np.sqrt(N0 / n)
+            s_pred2 = pil[("T1-T2", N0)]["sd_pair"] * np.sqrt(N0 / n)
+            cell["design"][str(n)] = {
+                "phi2_P": floor[n]["phi2"], "s_pred": float(s_pred), "s_pred_T1T2": float(s_pred2),
+                "s_pilot_at_n": pil[("T1-T1", n)]["sd_pair"],
+                "s_pilot_T1T2_at_n": pil[("T1-T2", n)]["sd_pair"],
+                "mdd": float(MULT * s_pred)}
+        for n in N_GRID:
+            dz = cell["design"][str(n)]
+            phi2P, s_pred = dz["phi2_P"], dz["s_pred"]
+            reps = sorted([r for r in raw["reps"] if r["tag"] == tag and r["n"] == n],
+                          key=lambda r: r["rep"])
+            D2 = np.array([r["d2"] for r in reps])                 # R x M
+            Vv = np.array([r["var_v"] for r in reps])
+            Vud = np.array([r["var_udiff"] for r in reps])         # R x pairs
+            selfv = {r["model"]: r["d2"] for r in raw["self"] if r["tag"] == tag and r["n"] == n}
+            phi2Q = np.array([np.mean([x for k in ms_groups[j] for x in selfv[k]])
+                              for j in range(len(MODELS))])
+            corr = np.sqrt(phi2P * phi2Q)
+            for j, (g, s) in enumerate(MODELS):
+                if n == N_GRID[0]:
+                    cell["models"].append({"gen": g, "seed": s, "by_n": {}})
+                cell["models"][j]["by_n"][str(n)] = {
+                    "d2_mean": float(D2[:, j].mean()), "d2_sd": float(D2[:, j].std(ddof=1)),
+                    "phi2_Q": float(phi2Q[j]), "dispersion_ratio": float(phi2Q[j] / phi2P),
+                    "debiased_mean": float(D2[:, j].mean() - corr[j])}
+            half = [np.arange(REPS) % 2 == 0, np.arange(REPS) % 2 == 1]
+            for p, (a, b) in enumerate(pairs):
+                e = D2[:, a] - D2[:, b] - (corr[a] - corr[b])
+                se = np.sqrt((Vud[:, p] + Vv[:, a] + Vv[:, b]) / n)
+                rej = np.abs(e) > Z_A * se
+                pred, obs = [], []
+                for h in (0, 1):
+                    mu = e[half[h]].mean()
+                    q = abs(mu) / s_pred
+                    pred.append(norm.cdf(q - Z_A) + norm.cdf(-q - Z_A))
+                    obs.append(rej[half[1 - h]].mean())
+                sd_obs = float(e.std(ddof=1))
+                same = ms_groups[a] == ms_groups[b]
+                kind = ("identical" if same else
+                        "within_class" if MODELS[a][0] == MODELS[b][0] else "between_class")
+                row = {"n": n, "a": a, "b": b, "type": kind, "mean": float(e.mean()),
+                       "sd_obs": sd_obs, "sd_obs_over_pred": sd_obs / s_pred,
+                       "sd_obs_over_pred_T1T2": sd_obs / dz["s_pred_T1T2"],
+                       "sd_obs_over_pilot_at_n": sd_obs / dz["s_pilot_at_n"],
+                       "se_clt_over_sd_obs": float(se.mean() / sd_obs),
+                       "pred_power": float(np.mean(pred)), "obs_power": float(np.mean(obs)),
+                       "rejections": int(rej.sum()),
+                       "declared_resolvable": bool(abs(e.mean()) >= MULT * s_pred)}
+                cell["pairs"].append(row)
+                if kind == "identical":
+                    pool_rows["size"].append(int(rej.sum()))
+                else:
+                    pool_rows["calib"].append((row["pred_power"], row["obs_power"]))
+                    pool_rows["ratio"].append(row["sd_obs_over_pred"])
+                    pool_rows["ratio_t2"].append(row["sd_obs_over_pred_T1T2"])
+                    pool_rows["ratio_at_n"].append(row["sd_obs_over_pilot_at_n"])
+                    pool_rows["clt"].append(row["se_clt_over_sd_obs"])
+                    (pool_rows["declared"] if row["declared_resolvable"]
+                     else pool_rows["undeclared"]).append(row["obs_power"])
+            for g in G.GENERATORS:
+                idx = [j for j, (gg, _) in enumerate(MODELS) if gg == g]
+                cell["classes"].setdefault(g, {})[str(n)] = anova_two_way(D2[:, idx])
+        # class comparisons from one training run each
+        top = str(N_GRID[-1])
+        comp = []
+        for g1, g2 in itertools.combinations(G.GENERATORS, 2):
+            i1 = [j for j, (gg, _) in enumerate(MODELS) if gg == g1]
+            i2 = [j for j, (gg, _) in enumerate(MODELS) if gg == g2]
+            delta = float(np.mean([cell["models"][j]["by_n"][top]["debiased_mean"] for j in i1])
+                          - np.mean([cell["models"][j]["by_n"][top]["debiased_mean"] for j in i2]))
+            by_n = {}
+            for n in N_GRID:
+                v_tr = (cell["classes"][g1][str(n)]["var_train"]
+                        + cell["classes"][g2][str(n)]["var_train"])
+                sds = [r["sd_obs"] for r in cell["pairs"] if r["n"] == n
+                       and {MODELS[r["a"]][0], MODELS[r["b"]][0]} == {g1, g2}]
+                v_s = float(np.mean(np.square(sds)))
+                by_n[str(n)] = {"var_sampling_pair": v_s, "var_training_pair": v_tr,
+                                "mdd_single_run": float(MULT * np.sqrt(v_s + v_tr)),
+                                "inflation": float(np.sqrt(1 + v_tr / v_s)),
+                                "resolvable_single_run": bool(abs(delta) >= MULT * np.sqrt(v_s + v_tr))}
+            v_tr_top = by_n[top]["var_training_pair"]
+            comp.append({"classes": [g1, g2], "delta_debiased_at_top": delta,
+                         "mdd_limit_single_run": float(MULT * np.sqrt(v_tr_top)),
+                         "by_n": by_n})
+        cell["class_comparisons"] = comp
+        cell["evaluate"] = sorted([r for r in raw.get("evaluate", []) if r["tag"] == tag],
+                                  key=lambda r: r["model"])
+        out["cells"][tag] = cell
+
+    def quant(v):
+        v = np.asarray(v, float)
+        return {"n": int(v.size), "median": float(np.median(v)),
+                "q10": float(np.quantile(v, 0.10)), "q90": float(np.quantile(v, 0.90))}
+    k, nn = int(np.sum(pool_rows["size"])), REPS * len(pool_rows["size"])
+    cal = np.array(pool_rows["calib"])
+    bins = np.linspace(0, 1, 6)
+    calib = []
+    for lo, hi in zip(bins[:-1], bins[1:]):
+        sel = (cal[:, 0] >= lo) & ((cal[:, 0] < hi) | (hi == 1.0))
+        if sel.any():
+            calib.append({"bin": [float(lo), float(hi)], "pairs": int(sel.sum()),
+                          "mean_predicted": float(cal[sel, 0].mean()),
+                          "mean_observed": float(cal[sel, 1].mean())})
+    out["summary"] = {
+        "size_identical_pairs": {"rejections": k, "tests": nn, "rate": k / nn if nn else None,
+                                 "ci95": clopper_pearson(k, nn) if nn else None},
+        "sd_obs_over_pred": quant(pool_rows["ratio"]),
+        "sd_obs_over_pred_T1T2": quant(pool_rows["ratio_t2"]),
+        "sd_obs_over_pilot_at_n": quant(pool_rows["ratio_at_n"]),
+        "se_clt_over_sd_obs": quant(pool_rows["clt"]),
+        "power_calibration": calib,
+        "mean_abs_power_error": float(np.mean(np.abs(cal[:, 0] - cal[:, 1]))),
+        "declared_resolvable": {"pairs": len(pool_rows["declared"]),
+                                "mean_observed_power": float(np.mean(pool_rows["declared"]))
+                                if pool_rows["declared"] else None},
+        "declared_unresolvable": {"pairs": len(pool_rows["undeclared"]),
+                                  "mean_observed_power": float(np.mean(pool_rows["undeclared"]))
+                                  if pool_rows["undeclared"] else None}}
+    return out
+
+
+# -------------------------------------------------------------------- main
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--analyse", action="store_true", help="only re-run the analysis")
+    a = ap.parse_args(argv)
+    t0 = time.time()
+    cells, selection = choose_cells()
+    print("cells:", cells, flush=True)
+    raw = art.load(RAW) if art.exists(RAW) else {}
+    if raw.get("cells") not in (None, cells):
+        raise SystemExit(f"{RAW} was measured on {raw['cells']}, not {cells}")
+    raw["cells"] = cells
+    stages = [
+        ("train", train_task, [(t, g, s) for t in cells for g, s in MODELS]),
+        ("design", design_task, [(t, k, n) for t in cells for k in ("T1-T1", "T1-T2")
+                                 for n in sorted(set(N_GRID) | {N0})]
+         + [(t, "floor", n) for t in cells for n in N_GRID]),
+        ("self", self_task, [(t, j, n) for t in cells for j in range(len(MODELS))
+                             for n in N_GRID]),
+        ("reps", rep_task, [(t, n, r) for t in cells for n in N_GRID for r in range(REPS)]),
+        ("evaluate", eval_task, [(t, j) for t in cells for j in range(len(MODELS))]),
+    ]
+    for name, fn, tasks in stages:
+        if a.analyse or name in raw:
+            continue
+        for t in cells:
+            B.pool(t)
+            B.column_blocks(t)
+        tasks.sort(key=COST[name])
+        print(f"stage {name}: {len(tasks)} tasks", flush=True)
+        raw[name] = run_tasks(fn, tasks, workers=a.workers, label=name, progress_every=20)
+        art.save(RAW, raw, indent=None, quiet=True)
+    out = analyse(raw, cells, selection)
+    out["elapsed_s"] = round(time.time() - t0, 1)
+    art.save(OUT, out, indent=1)
+    s = out["summary"]
+    print(f"size on identical pairs {s['size_identical_pairs']['rate']:.3f} "
+          f"{s['size_identical_pairs']['ci95']}; sd_obs/s_pred median "
+          f"{s['sd_obs_over_pred']['median']:.2f}; |pred - obs power| "
+          f"{s['mean_abs_power_error']:.3f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

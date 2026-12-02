@@ -1,5 +1,5 @@
 {
- "_definition": "(a) skill relative to T1 from certgen.evaluate on gaussian_copula(d=8, rho=0.8), N=1000 real rows, n=500 per side, median and range over R seeds; (b) T_self distance to a real reference of n=500 rows, resampled from the disjoint remainder or from the whole sample, divided by the floor at n=500",
+ "_definition": "(a) debiased squared-scale skill relative to T1 from certgen.evaluate on gaussian_copula(d=8, rho=0.8), N=1000 real rows, n=500 per side, median and range over R seeds; (b) T_self distance to a real reference of n=500 rows, resampled from the disjoint remainder or from the whole sample, divided by the floor at n=500",
  "config": {
   "d": 8,
   "rho": 0.8,
@@ -10,37 +10,37 @@
  },
  "skill_T1": {
   "fresh draw": {
-   "median": 1.0015687301997358,
-   "min": 0.9557057795532974,
-   "max": 1.0261077665264076
+   "median": 0.9976803233483695,
+   "min": 0.980096382642785,
+   "max": 1.0165251503661037
   },
   "T2 sample": {
-   "median": 0.8317381428242849,
-   "min": 0.783604482910145,
-   "max": 0.8558562510882531
+   "median": 0.9033138740571478,
+   "min": 0.8659054396534773,
+   "max": 0.9361676986876044
   },
   "T1 sample": {
-   "median": 0.004312529311418067,
-   "min": -0.055063210278447405,
-   "max": 0.044933650605512354
+   "median": 0.021592113654819778,
+   "min": -0.13345614854415344,
+   "max": 0.08408787302199838
   },
   "T0 sample": {
-   "median": -0.5162548354124659,
-   "min": -0.5966657916742093,
-   "max": -0.4714770685501912
+   "median": -1.4704391845995242,
+   "min": -1.8000383356309801,
+   "max": -1.2569994358998327
   }
  },
  "t_self_over_floor": {
   "disjoint_remainder": {
-   "median": 1.070682312885058,
-   "min": 1.0429308242727768,
-   "max": 1.1797519257376015
+   "median": 1.0728689361010875,
+   "min": 1.0417003506773341,
+   "max": 1.1313274530315631
   },
   "whole_sample": {
-   "median": 0.8756666931340262,
-   "min": 0.8384769341366125,
-   "max": 0.9301525088052802
+   "median": 0.8729261967631154,
+   "min": 0.8578092468433542,
+   "max": 0.9205834272091105
   }
  },
- "elapsed_s": 37.3
+ "elapsed_s": 57.9
 }

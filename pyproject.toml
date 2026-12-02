@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "certgen"
-version = "3.3.1"
-description = "Prospective design and floor-corrected reporting for evaluations of generative models"
+version = "4.0.0"
+description = "Exact tests, detectable differences and sample-size design for evaluations of generative models"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,7 +13,7 @@ authors = [{name = "Ömer Kahyaoğlu", email = "kahyaoglu20@itu.edu.tr"}]
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.23", "scipy>=1.9"]
 keywords = ["generative model evaluation", "optimal transport",
-            "Wasserstein distance", "intrinsic dimension", "power analysis",
+            "Wasserstein distance", "permutation test", "power analysis",
             "sample-size planning", "tabular data"]
 classifiers = [
     "Programming Language :: Python :: 3",

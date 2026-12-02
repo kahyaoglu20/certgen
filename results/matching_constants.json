@@ -1,0 +1,71 @@
+{
+  "_definition": "renormalised expected squared matching cost of two uniform samples on the unit square (n E W2^2) and cube (n^{2/3} E W2^2), exact assignment",
+  "square": [
+    {
+      "n": 500,
+      "replicates": 320,
+      "renormalised": 1.6576652779056564,
+      "se": 0.02580780429010651
+    },
+    {
+      "n": 1000,
+      "replicates": 240,
+      "renormalised": 1.7501981759077687,
+      "se": 0.02842618208294134
+    },
+    {
+      "n": 2000,
+      "replicates": 160,
+      "renormalised": 1.8583203255461012,
+      "se": 0.032721143900908585
+    },
+    {
+      "n": 4000,
+      "replicates": 80,
+      "renormalised": 2.0015847701110756,
+      "se": 0.048732520216706404
+    },
+    {
+      "n": 8000,
+      "replicates": 40,
+      "renormalised": 1.996431945763287,
+      "se": 0.06257835305642166
+    }
+  ],
+  "cube": [
+    {
+      "n": 500,
+      "replicates": 320,
+      "renormalised": 0.8034283831505219,
+      "se": 0.004138434747201013
+    },
+    {
+      "n": 1000,
+      "replicates": 240,
+      "renormalised": 0.7855031122601714,
+      "se": 0.0044320211232392395
+    },
+    {
+      "n": 2000,
+      "replicates": 160,
+      "renormalised": 0.770293575405143,
+      "se": 0.004305040328228828
+    },
+    {
+      "n": 4000,
+      "replicates": 80,
+      "renormalised": 0.7521324770327068,
+      "se": 0.004088114131660505
+    },
+    {
+      "n": 8000,
+      "replicates": 40,
+      "renormalised": 0.7445211622166169,
+      "se": 0.004818609499679478
+    }
+  ],
+  "square_slope_in_log_n": 0.14241508318061236,
+  "square_slope_se": 0.018368416198993775,
+  "theory_slope": 0.15915494309189535,
+  "elapsed_s": 357.5
+}

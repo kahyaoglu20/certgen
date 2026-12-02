@@ -1,47 +1,60 @@
 """
-Latent-generative models: an empirical certificate without a Lipschitz
-constant, and the sample-size limit on what any certificate can show.
+Latent-generative models: what finite samples allow one to certify.
+
+Certificates through the empirical measure
+------------------------------------------
+A bound on W2(Ups, Ups~) between the data law Ups and the law of a generator
+that is computed from N observations, and passes through their empirical
+measure Ups_N by the triangle inequality,
+
+    W2(Ups, Ups~) <= W2(Ups, Ups_N) + W2(Ups_N, Ups~_M) + W2(Ups~_M, Ups~),
+
+contains the statistical term S = W2(Ups, Ups_N), which no computation
+reduces. By convexity (certgen.moments) E S^2 <= E W2^2(Ups_N, Ups'_N), and
+by the triangle inequality E S >= E W2(Ups_N, Ups'_N) / 2, so the two-sample
+floor ratio
+
+    r(d, N) = E W2(X_N, X'_N) / tau,       tau = (tr Cov)^{1/2},
+
+brackets S / tau from both sides; tau is the distance of the best constant
+generator T0. Where r is below one on the data, the statistical term does not
+prevent a certificate better than T0; where S exceeds tau, every certificate
+of this route is no better than the constant baseline. `FLOOR_RATIO` tabulates
+r on isotropic Gaussian laws, `D_HAT_CALIBRATION` maps nominal dimension to
+the slope estimate d_hat a practitioner measures, and `certification_limit`
+states the dimension beyond which r exceeds one. On real data the ratio can be
+measured directly (`direct_floor_ratio`), which needs neither a dimension
+estimate nor the tables; the tables serve planning at sizes not yet
+collected. The limit concerns this route, not every certificate: the plug-in
+upper confidence bound of certgen.inference bounds W2(P, Q) from the plug-in
+distance itself, and its bias adapts to the less complex of the two laws.
 
 Plan-pullback bound
 -------------------
-Published Wasserstein certificates for latent-generative models (Dao et al.,
-arXiv:2307.08698; Lee et al., arXiv:2501.09876) bound the empirical term
-W2(g#Sigma_N, g#Sigma'_N) by L * W2(Sigma_N, Sigma'_N), with L a Lipschitz constant of
-the decoder g. The constant enters through one step: for any coupling pi of
-the latent measures, (g x g)#pi couples the decoded measures, so
+The empirical term compares decoded samples. For any coupling pi of two
+latent measures, (g x g)#pi couples the decoded measures, so
 
     W2(g#Sigma, g#Sigma')^2 <= integral of ||g(z) - g(z')||^2 dpi(z, z').
 
 For uniform empirical measures of equal size the latent-optimal coupling is
-an assignment, and the right-hand side can be evaluated exactly by decoding
-both endpoints of every assigned pair. `plan_pullback` does this; it needs
-no derivative of g and no Lipschitz constant. A Lipschitz constant remains
-necessary for statements about latent points that were not drawn.
+an assignment, and the right-hand side is evaluated exactly by decoding both
+endpoints of every assigned pair (`plan_pullback`), with no derivative and no
+Lipschitz constant of g. Where the exact output-space distance is affordable
+the bound is not needed. The exact distance needs an N x N matrix of distances
+in the output dimension m and an assignment on it, the bound the same matrix
+in the latent dimension k, an assignment of the same size and N distances in
+m. The assignment does not shrink, and on the latent costs it can take longer,
+so the bound saves a small factor at most and can be slower
+(results/plan_pullback_cost.json).
+`plan_pullback_direct` bounds the distance between the observations
+themselves and decoded prior draws, with the latent assignment between the
+encodings and the draws, so no reconstruction term is needed. A Lipschitz
+constant remains necessary for statements about latent points not drawn.
 
-Certification limit
--------------------
-A standard certificate splits W2(Ups, Ups~) into a statistical term
-W2(Ups, Ups_N), an empirical term and a sampling term. The statistical term
-depends only on the data and on N, and a bound is vacuous when it exceeds the
-data scale tau. Its expected size is approximated by the two-sample floor
-ratio
-
-    r(d, N) = E W2(X_N, X'_N) / tau,
-
-tabulated below on isotropic Gaussian laws (FLOOR_RATIO, indexed by nominal
-dimension). The surrogate is not an identity with the statistical term; the
-measured ratio between the two is TWO_SAMPLE_VS_ONE_SAMPLE.
-
-Real data are characterised by a measured slope estimate d_hat
-(`certgen.dimension.wasserstein_dimension`), which is biased upward in low
-and downward in high dimension. D_HAT_CALIBRATION maps nominal dimension to
-the expected d_hat, so that `certification_limit` can state the limit in the
-units a practitioner measures. The tables are generated from
-results/reference_tables.json by tools/write_library_tables.py; outside the
-tabulated N they are clamped, not extrapolated.
-
-The limit concerns what can be certified at a given sample size, not how
-good a generator is.
+The tables are generated from results/reference_tables.json by
+tools/write_library_tables.py; outside the tabulated N they are clamped, not
+extrapolated. The limit concerns what can be certified at a given sample
+size, not how good a generator is.
 """
 from __future__ import annotations
 
@@ -52,7 +65,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
-__all__ = ["PPCReport", "plan_pullback", "FLOOR_RATIO", "FLOOR_RATIO_SD",
+__all__ = ["PPCReport", "plan_pullback", "plan_pullback_direct",
+           "direct_floor_ratio", "FLOOR_RATIO", "FLOOR_RATIO_SD",
            "D_HAT_CALIBRATION", "D_HAT_CALIBRATION_SD", "TABULATED_N",
            "TWO_SAMPLE_VS_ONE_SAMPLE", "floor_ratio", "floor_ratio_measured",
            "nominal_to_measured", "measured_to_nominal", "vacuity_margin",
@@ -144,6 +158,60 @@ def plan_pullback(Z_data: np.ndarray, Z_gen: np.ndarray,
     return PPCReport(ppc, exact,
                      None if L_cert is None else L_cert * w2_lat,
                      w2_lat, n, warn)
+
+
+def plan_pullback_direct(X_data: np.ndarray, Z_data: np.ndarray,
+                         Z_gen: np.ndarray,
+                         decode: Callable[[np.ndarray], np.ndarray],
+                         compute_exact: bool = True,
+                         output_weight: float = 1.0) -> PPCReport:
+    """Upper bound on W2(Ups_N, g#Sigma'_N) between N observations and N
+    decoded prior draws, without a Lipschitz constant.
+
+    Z_data are latent codes of the observations X_data (for example encoder
+    means) and Z_gen prior draws. With sigma the latent-optimal assignment
+    between Z_data and Z_gen, the observations are matched with the decoded
+    draws g(Z_gen[sigma(i)]); any bijection gives a valid coupling, so
+
+        W2(Ups_N, g#Sigma'_N)^2 <= (1/N) sum_i ||x_i - g(z'_sigma(i))||^2,
+
+    and no reconstruction term enters. With `compute_exact` the output-space
+    assignment is solved as well, to measure the tightness.
+    """
+    X = np.asarray(X_data, float).reshape(len(X_data), -1)
+    Zd, Zg = np.asarray(Z_data, float), np.asarray(Z_gen, float)
+    if not (len(X) == len(Zd) == len(Zg)):
+        raise ValueError("X_data, Z_data and Z_gen must have the same length")
+    n = len(X)
+    C = cdist(Zd, Zg, "sqeuclidean")
+    i, j = linear_sum_assignment(C)
+    w2_lat = float(np.sqrt(C[i, j].mean()))
+    V = np.asarray(decode(Zg), float).reshape(n, -1)
+    bound = float(np.sqrt((output_weight * np.sum((X[i] - V[j]) ** 2, 1)).mean()))
+    exact = None
+    if compute_exact:
+        G = output_weight * (X @ V.T)
+        nx = output_weight * np.sum(X ** 2, 1)
+        nv = output_weight * np.sum(V ** 2, 1)
+        Co = nx[:, None] + nv[None, :] - 2.0 * G
+        ii, jj = linear_sum_assignment(Co)
+        exact = float(np.sqrt(np.maximum(Co[ii, jj], 0).mean()))
+    warn: List[str] = []
+    if exact is not None and bound < exact - 1e-9:
+        warn.append("bound below the exact W2, which is impossible; check the "
+                    "output weight.")
+    return PPCReport(bound, exact, None, w2_lat, n, warn)
+
+
+def direct_floor_ratio(floor_rms: float, X: np.ndarray) -> float:
+    """r = floor / tau measured on the data, with tau the root-mean-square
+    distance of the rows of X from their mean. Use the root mean square of
+    the replicate distances (sqrt of FloorReport.mean_sq) at the certificate's
+    sample size; by convexity E S^2 <= floor_rms^2, so r < 1 shows that the
+    statistical term does not prevent a certificate better than T0."""
+    X = np.asarray(X, float)
+    tau = float(np.sqrt(((X - X.mean(0)) ** 2).sum(1).mean()))
+    return float(floor_rms / tau) if tau > 0 else float("nan")
 
 
 # Mean ratio of the two-sample distance W2(X_N, X'_N) to the distance between
@@ -269,7 +337,9 @@ def floor_ratio_measured(d_hat: float, N: int) -> float:
 
 
 def vacuity_margin(d_hat: float, N: int) -> dict:
-    """Distance from vacuity of a data set with measured dimension `d_hat`.
+    """Margin of a data set with measured dimension `d_hat` from the point at
+    which the statistical term makes a certificate no better than the
+    constant baseline T0.
 
     Returns the margin in the units that decide vacuity, 1/r, together with
     the margin in dimension units (crossing / nominal dimension). Because r is

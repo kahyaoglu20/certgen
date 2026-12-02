@@ -1,8 +1,9 @@
 """Severity thresholds of the benchmark cells with their combined interval
-(Sections 4.5 and 8.3).
+(Section 5.3; used by prescription_validation.py).
 
 For each cell of results/benchmark_floor_laws.json the fitted floor law is
-rebuilt from the stored sweep, and FloorLaw.severity is run for eight seeds
+rebuilt from the stored profile, and FloorLaw.severity (the specification
+test of the study, the quadratic term) is run for eight seeds
 (drift_boot = 600, trials = 200). The per-seed thresholds drift_50 and their
 binomial intervals are combined into a 90% interval,
 
@@ -28,9 +29,9 @@ from _benchmarks import law_from_record
 from certgen.design import combine_severity
 
 
-def law_from(rec, n_rep=12):
+def law_from(rec, n_rep=20, drift_boot=2000):
     """The FloorLaw of a stored profile, with its bootstrap standard errors."""
-    return law_from_record(rec, n_rep)
+    return law_from_record(rec, n_rep, drift_boot=drift_boot)
 
 
 def main():
@@ -42,12 +43,13 @@ def main():
     seeds = tuple(range(args.seeds))
     src = art.load("benchmark_floor_laws.json")
     n_rep = int(src["_config"]["n_rep"])
+    boot = int(src["_config"]["drift_boot"])
     print(f"seeds {seeds}, drift_boot={args.boot}, trials={args.trials}")
     print(f"{'cell':<20} {'drift':>7} {'drift_50':>9} {'90% interval':>18} "
           f"{'inflation':>9} {'inside':>7}")
     out = []
     for rec in src["records"]:
-        law = law_from(rec, n_rep)
+        law = law_from(rec, n_rep, boot)
         ts, cis, obs = [], [], float("nan")
         for sd in seeds:
             sv = law.severity(drift_boot=args.boot, trials=args.trials, seed=sd)

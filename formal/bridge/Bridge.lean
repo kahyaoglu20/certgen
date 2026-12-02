@@ -25,18 +25,18 @@ trusted base against Mathlib's `Real`, so that each theorem of
   masses: the expectation is the finite weighted sum, with monotonicity,
   additivity, constants and scalar homogeneity from `Finset.sum`;
 * `SymCdf Real`: a symmetric distribution function with an explicit
-  quantile. The intended model of the paper's z-test is the Gaussian,
-  whose distribution function is the error function, and Mathlib v4.15.0
-  does not provide `Real.erf`. Moreover, the interface's *global* quantile
-  monotonicity rules out every strictly increasing cdf with full support
-  -- logistic and Gaussian alike -- because such a quantile is surjective
-  onto `ℝ`. The instance is therefore discharged on the **uniform law on
-  `[-1, 1]` with a clamped quantile** (see `uniCdf` below). Every theorem
-  of `Quantile.lean` -- the MDD power algebra, the fifty-percent power of
-  the two-standard-deviation rule, the severity bounds -- holds for the
-  two-sided level-α test built on any law satisfying the interface, the
-  uniform one included; the Gaussian needs both `Real.erf` and a
-  weakening of the monotonicity law to the open unit interval.
+  quantile. The interface asks for a monotone quantile on the open unit
+  interval only, so laws with full support are models. The instance is the
+  **logistic law**, `cdf x = 1 / (1 + exp (-x))` with quantile
+  `log (t / (1 - t))`; the uniform law on `[-1, 1]` with a clamped quantile
+  is a second model (`symCdfUniform`). The intended model of the paper's
+  z-test is the Gaussian, which satisfies every law of the interface;
+  Mathlib v4.15.0 has its distribution function (`ProbabilityTheory.cdf`
+  of `gaussianReal 0 1`) but no quantile function, so that instance is not
+  compiled here. Every theorem of `Quantile.lean` -- the MDD power algebra,
+  the fifty-percent power of the two-standard-deviation rule, the severity
+  bounds -- holds for the two-sided level-α test built on any model of the
+  interface.
 * `Analysis Real`: `Real.rpow` with positivity, monotonicity in the base,
   and unboundedness of `n ↦ (n : ℝ)^s` for positive exponents -- the
   three laws behind the vanishing of the power-law floor.
@@ -137,26 +137,8 @@ noncomputable instance instFintypeExpectation {Ω : Type*} [Fintype Ω]
 /-! ## A symmetric distribution with explicit quantile -/
 
 /-- The uniform distribution function on `[-1, 1]`, extended by clamping:
-symmetric about the origin, monotone, `[0,1]`-valued.
-
-This is the model that closes the `SymCdf` interface as stated. Two
-facts explain the choice:
-
-* the Gaussian needs `Real.erf`, which Mathlib v4.15.0 does not provide;
-* more subtly, the interface's `zq_mono` requires the quantile to be
-  monotone on *all* of `α`, not only on `(0, 1)`. For a strictly
-  increasing cdf with full support -- Gaussian or logistic -- the
-  quantile maps `(0,1)` onto all of `α`, and no real-valued extension can
-  dominate its own range, so the Gaussian quantile can never satisfy the
-  law as stated. The uniform law on a bounded interval admits a clamped
-  quantile (`zq t = 2t - 1` inside `(0,1)`, clamped to `±1` outside),
-  which is globally monotone and inverts the cdf on the open unit
-  interval, and that is what is discharged here.
-
-Every theorem of `Quantile.lean` -- the MDD power algebra, the
-fifty-percent power of the two-standard-deviation rule, the severity
-bounds -- therefore holds for the two-sided level-α test built on this
-law. -/
+symmetric about the origin, monotone, `[0,1]`-valued; with the quantile
+`2t - 1` on `(0, 1)` it is a model of `SymCdf` with bounded support. -/
 noncomputable def uniCdf (x : Real) : Real :=
   if x ≤ -1 then 0 else if x < 1 then (x + 1) / 2 else 1
 
@@ -192,7 +174,7 @@ theorem uniZq_pos (t : Real) (ht : ¬(t < 1)) : uniZq t = 1 := by
   · exact absurd (lt_of_le_of_lt ht1 (by norm_num : (0:Real) < 1)) ht
   · rw [if_neg ht1, if_neg ht]
 
-noncomputable instance instSymCdfReal : Power.SymCdf Real where
+noncomputable def symCdfUniform : Power.SymCdf Real where
   __ := instLinOrdFieldDivReal
   cdf := uniCdf
   cdf_mono := by
@@ -258,35 +240,90 @@ noncomputable instance instSymCdfReal : Power.SymCdf Real where
       (by linarith : (2 * t - 1 : Real) < 1)]
     ring
   zq_mono := by
-    intro s t hst
-    rcases le_or_lt s (0 : Real) with hs | hs
-    · rw [uniZq_neg s hs]
-      rcases le_or_lt t (0 : Real) with ht | ht
-      · rw [uniZq_neg t ht]
-      · rcases lt_or_le t (1 : Real) with ht2 | ht2
-        · rw [uniZq_mid t (by linarith) ht2]
-          linarith
-        · rw [uniZq_pos t (by linarith)]
-          linarith
-    · rcases lt_or_le s (1 : Real) with hs2 | hs2
-      · rcases le_or_lt t (0 : Real) with ht | ht
-        · linarith
-        · rcases lt_or_le t (1 : Real) with ht2 | ht2
-          · rw [uniZq_mid s (by linarith) hs2, uniZq_mid t (by linarith) ht2]
-            linarith
-          · rw [uniZq_mid s (by linarith) hs2, uniZq_pos t (by linarith)]
-            linarith
-      · rw [uniZq_pos s (by linarith)]
-        rcases le_or_lt t (0 : Real) with ht | ht
-        · linarith
-        · rcases lt_or_le t (1 : Real) with ht2 | ht2
-          · rw [uniZq_mid t (by linarith) ht2]
-            linarith
-          · rw [uniZq_pos t (by linarith)]
+    intro s t hs0 hst ht1
+    rw [uniZq_mid s (by linarith) (by linarith), uniZq_mid t (by linarith) ht1]
+    linarith
   zq_half := by
     have h : (1 / (1 + 1) : Real) = 1 / 2 := by norm_num
     rw [h, uniZq_mid (1 / 2) (by norm_num) (by norm_num)]
     norm_num
+
+/-! ## The logistic law: a model with full support -/
+
+/-- The logistic distribution function. -/
+noncomputable def logiCdf (x : Real) : Real := 1 / (1 + Real.exp (-x))
+
+/-- The logistic quantile; only its values on `(0, 1)` are constrained. -/
+noncomputable def logiZq (t : Real) : Real := Real.log (t / (1 - t))
+
+theorem logiCdf_pos_den (x : Real) : (0 : Real) < 1 + Real.exp (-x) := by
+  have := Real.exp_pos (-x)
+  linarith
+
+/-- The logistic law with its quantile is a model of `SymCdf`: its cdf is
+strictly increasing with full support, which the interface admits because
+the quantile is constrained on the open unit interval only. -/
+noncomputable instance instSymCdfReal : Power.SymCdf Real where
+  __ := instLinOrdFieldDivReal
+  cdf := logiCdf
+  cdf_mono := by
+    intro x y hxy
+    unfold logiCdf
+    apply one_div_le_one_div_of_le (logiCdf_pos_den y)
+    have : Real.exp (-y) ≤ Real.exp (-x) := Real.exp_le_exp.mpr (by linarith)
+    linarith
+  cdf_symm := by
+    intro x
+    unfold logiCdf
+    have h1 := Real.exp_pos x
+    have h2 : Real.exp (-x) = 1 / Real.exp x := by rw [Real.exp_neg, one_div]
+    rw [neg_neg, h2]
+    field_simp
+    ring
+  cdf_nonneg := by
+    intro x
+    unfold logiCdf
+    exact le_of_lt (one_div_pos.mpr (logiCdf_pos_den x))
+  cdf_le_one := by
+    intro x
+    unfold logiCdf
+    rw [div_le_one (logiCdf_pos_den x)]
+    have := Real.exp_pos (-x)
+    linarith
+  zq := logiZq
+  zq_char := by
+    intro t ht0 ht1
+    unfold logiCdf logiZq
+    have h1 : (0 : Real) < 1 - t := by linarith
+    have h2 : (0 : Real) < t / (1 - t) := div_pos ht0 h1
+    rw [Real.exp_neg, Real.exp_log h2]
+    field_simp
+  zq_mono := by
+    intro s t hs0 hst ht1
+    unfold logiZq
+    have h1 : (0 : Real) < 1 - t := by linarith
+    have h2 : (0 : Real) < 1 - s := by linarith
+    apply Real.log_le_log (div_pos hs0 h2)
+    rw [div_le_div_iff₀ h2 h1]
+    nlinarith
+  zq_half := by
+    have h : (1 / (1 + 1) : Real) = 1 / 2 := by norm_num
+    show logiZq (1 / (1 + 1)) = 0
+    rw [h]
+    unfold logiZq
+    norm_num
+
+/-- The MDD power algebra over the logistic model: an effect beyond
+`z_{1-a/2} + z_b` is detected with probability at least `b`. -/
+example (a b g : Real) (hb0 : 0 < b) (hb1 : b < 1)
+    (hg : logiZq (1 - a / 2) + logiZq b ≤ g) :
+    b ≤ logiCdf (g - logiZq (1 - a / 2)) + logiCdf (-g - logiZq (1 - a / 2)) := by
+  have h : (1 - a / ((1 : Real) + 1)) = 1 - a / 2 := by norm_num
+  have := Power.mdd_power (α := Real) (a := a) (b := b) (g := g) hb0 hb1 (by
+    show logiZq (1 - a / ((1 : Real) + 1)) + logiZq b ≤ g
+    rw [h]; exact hg)
+  unfold Power.power2 at this
+  simpa [h] using this
 
 /-! ## Real powers -/
 

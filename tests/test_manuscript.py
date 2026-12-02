@@ -82,15 +82,29 @@ def test_figures_are_drawn_from_the_current_artifacts(tex):
                 assert hashlib.sha256(fh.read()).hexdigest() == digest, (fig, name)
 
 
+def test_figures_are_set_at_the_text_width(tex):
+    # drawn 6.0 in wide, the \textwidth of jmlr2e.sty, and included at that
+    # width: the type keeps the sizes tools/make_figures.py sets
+    included = re.findall(r"\\includegraphics\[([^\]]*)\]\{figures/([^}]+)\}", tex)
+    assert included
+    for options, fig in included:
+        assert options == r"width=\textwidth", fig
+        with open(os.path.join(PAPER, "figures", fig), "rb") as fh:
+            box = re.search(rb"/MediaBox \[ *0 +0 +([\d.]+) +([\d.]+) *\]", fh.read())
+        assert box is not None and abs(float(box.group(1)) - 432.0) < 0.01, fig
+
+
 def test_section_structure(tex):
     sections = re.findall(r"\\section\{([^}]*)\}", mn.body(tex))
-    assert sections == ["Introduction", "Related Work", "The Resolution Floor",
-                        "Designing an Evaluation", "Reporting an Evaluation",
-                        "Limits of Latent-Generative Certificates",
-                        "A Certificate Without a Lipschitz Constant",
-                        "Empirical Study on Tabular Benchmarks",
-                        "Implementation and Verification", "Discussion",
-                        "Conclusion", "Proofs", "Experimental Details"]
+    assert sections == ["Introduction", "Related Work",
+                        "The Plug-in Distance and Its Floor", "Tests",
+                        "Comparing Generators and Planning Sample Size",
+                        "Reporting an Evaluation", "The Benchmark Study",
+                        "Validation on Trained Generators",
+                        "What Finite Samples Allow One to Certify",
+                        "Implementation and Formal Verification", "Discussion",
+                        "Proofs", "Experimental Details",
+                        "Formal Statements and Their Lean Theorems"]
 
 
 def test_abstract_length(tex):
@@ -126,11 +140,17 @@ def test_pdf_embeds_every_font_and_has_no_type3():
 def test_pdf_numbering_of_formal_statements():
     text = subprocess.run(["pdftotext", "-enc", "UTF-8", os.path.join(PAPER, "main.pdf"), "-"],
                           capture_output=True, encoding="utf-8", errors="replace").stdout
-    assert all(f"Proposition {k} (" in text for k in (1, 2, 3, 4))
-    assert "Lemma 1 (" in text and "Proposition 5" not in text
+    text = re.sub(r"\s+", " ", text)   # pdftotext may put each word on a line
+
+    def stated(kind, k):
+        return re.search(rf"{kind} {k} \(", text) is not None
+    assert all(stated("Proposition", k) for k in range(1, 12))
+    assert all(stated("Corollary", k) for k in (1, 2)) and stated("Lemma", 1)
+    assert not (stated("Proposition", 12) or stated("Corollary", 3) or stated("Lemma", 2))
 
 
 def test_pdf_is_newer_than_its_sources():
     pdf = os.path.getmtime(os.path.join(PAPER, "main.pdf"))
-    for f in ("main.tex", "references.bib"):
+    figures = sorted(os.listdir(os.path.join(PAPER, "figures")))
+    for f in ["main.tex", "references.bib"] + [os.path.join("figures", g) for g in figures]:
         assert os.path.getmtime(os.path.join(PAPER, f)) <= pdf + 1, f

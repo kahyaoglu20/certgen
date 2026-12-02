@@ -14,4 +14,6 @@ import CertgenFormal.Gate
 import CertgenFormal.Analysis
 import CertgenFormal.Population
 import CertgenFormal.Kantorovich
+import CertgenFormal.Exchangeable
+import CertgenFormal.Moments
 import CertgenFormal.Boundary

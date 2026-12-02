@@ -1,10 +1,10 @@
 """Re-run every experiment in a copy of the project and compare the results.
 
 The project is copied to a temporary directory, so results/ is never
-modified. Every script in experiments/ is run there, and every regenerated
-artifact is compared with the stored one: numeric values to a relative
-tolerance of 1e-6 and every other value exactly, with timing and platform
-fields excluded.
+modified. Every script in experiments/ is run there (those that record wall
+times last and alone, see TIMED), and every regenerated artifact is compared
+with the stored one: numeric values to a relative tolerance of 1e-6 and every
+other value exactly, with timing and platform fields excluded.
 
     python tools/reproduce.py                 # offline experiments, 2 jobs
     python tools/reproduce.py --quick         # without the slow experiments
@@ -33,43 +33,94 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-# experiments that download data from OpenML
-NETWORK = {"benchmark_floor_laws.py", "resolution_atlas.py", "tail_index.py",
-           "benchmark_sources.py",
-           "benchmark_diagnostics.py"}
-# experiments that take five minutes or more on one core
-SLOW = {"copula_examples.py", "curvature_test_size.py", "curvature_test_power.py"}
+# experiments that download data from OpenML (or read the encoded pools that
+# experiments/_benchmarks.py caches from it)
+NETWORK = {"benchmark_diagnostics.py", "benchmark_floor_laws.py",
+           "benchmark_sources.py", "prescription_validation.py",
+           "resolution_atlas.py", "statistic_comparison.py", "tail_index.py",
+           "trained_generators.py", "variance_rule.py"}
+# experiments that take five minutes or more of processor time
+SLOW = {"affine_moments.py", "copula_examples.py", "curvature_test_power.py",
+        "curvature_test_size.py", "detectability.py", "equivalence_test.py",
+        "interval_coverage.py", "leakage_test.py", "matching_constants.py",
+        "plan_pullback_cost.py", "prescription_validation.py", "regime_laws.py",
+        "same_law_calibration.py", "severity.py", "skill_scale.py",
+        "statistic_comparison.py", "statistical_term.py", "trained_generators.py",
+        "variance_rule.py"}
 # experiments that keep their measured cells in their artifact; the copy
-# reuses them unless --fresh is given (from scratch, the reference tables
-# take about 1.5 CPU hours and the resolution atlas about 2)
+# reuses them unless --fresh is given (from scratch the reference tables take
+# about 1.5 processor hours, the benchmark floor laws about 15, the
+# resolution atlas about 6 and the trained generators about 12)
 RESUMABLE = {"reference_tables.py": "reference_tables.json",
-             "resolution_atlas.py": "resolution_atlas.json"}
+             "resolution_atlas.py": "resolution_atlas.json",
+             "benchmark_floor_laws.py": "benchmark_floor_laws.json",
+             "prescription_validation.py": "prescription_validation.json",
+             "trained_generators.py": "trained_generators_raw.json"}
+# scripts that read artifacts written by others run in later stages
+STAGE = {"half_fit_ranges.py": 1, "severity.py": 1, "interval_coverage.py": 1,
+         "direct_floor_ratios.py": 1, "resolution_atlas.py": 1,
+         "reference_tables_large_n.py": 1, "statistical_term.py": 1,
+         "variance_rule.py": 2, "trained_generators.py": 2,
+         "prescription_validation.py": 2}
+# experiments whose artifact records wall times: they run last and alone,
+# since their times describe an otherwise idle machine
+TIMED = {"plan_pullback_cost.py"}
 # leaves that depend on the last bit of floating-point sums because the
 # scenario places the statistic exactly on a decision boundary; excluded by
 # path, with the reason logged (no value quoted in the manuscript is listed)
-BOUNDARY_SENSITIVE = {
-    "equivalence_test.json": (
-        ("/rates/boundary +delta/", "/rates/boundary -delta/"),
-        "the boundary scenarios place D exactly at floor +/- delta, so which "
-        "replicates fall on either side of the threshold depends on rounding"),
-}
+BOUNDARY_SENSITIVE = {}
 
 
 def _vae_claims(a) -> bool:
-    return bool(a["summary"]["all_ppc_valid"]) and all(
+    s = a["summary"]
+    return bool(s["all_ppc_valid"]) and bool(s.get("all_direct_valid", True)) and all(
         c["ppc_over_exact"] <= 1.2 and c["lipschitz_over_exact"] >= 10
         for c in a["cells"])
 
 
-# artifacts of trained neural networks: seeded and single-threaded, but
-# training amplifies last-bit differences between floating-point platforms. A
-# difference is accepted only if the claims built on the artifact still hold.
+def _cost_claims(a) -> bool:
+    rows, k = a["rows"], a["latent_dim"]
+    asg = {d: [r["assignment_ratio"] for r in rows if r["decoder"] == d]
+           for d in ("tanh", "linear")}
+    return (all(r["bound"] >= r["exact"] * (1 - 1e-9) for r in rows)
+            and all(1 < r["speedup_cost_step"] < 0.2 * r["m"] / k for r in rows)
+            and min(asg["tanh"]) > 1.5
+            and 0.8 < min(asg["linear"]) and max(asg["linear"]) < 1.25)
+
+
+def _trained_claims(a) -> bool:
+    s = a["summary"]
+    return (s["size_identical_pairs"]["ci95"][0] <= 0.05 and
+            0.5 <= s["sd_obs_over_pred"]["median"] <= 2.0)
+
+
+# artifacts whose values depend on the platform: trained neural networks
+# (seeded and single-threaded, but training amplifies last-bit differences
+# between floating-point platforms) and timings. A difference is accepted
+# only if the claims built on the artifact still hold.
 PLATFORM_DEPENDENT = {
     "plan_pullback_vae.json": (
         "trained VAEs: training amplifies last-bit differences between "
         "floating-point platforms. Claims checked: every bound valid, "
         "PPC/exact <= 1.2 and Lipschitz/exact >= 10 in every cell",
         _vae_claims),
+    "plan_pullback_cost.json": (
+        "wall times and the ratios built from them depend on the processor and "
+        "its load. Claims checked: the bound is at least the exact distance in "
+        "every row; the cost-matrix step is faster in every row, by less than a "
+        "fifth of m/k; the assignment on the latent costs takes more than 1.5 "
+        "times as long as on the decoded costs of the saturating decoder, and "
+        "0.8 to 1.25 times as long for the linear one",
+        _cost_claims),
+    "trained_generators.json": (
+        "trained generators: training amplifies last-bit differences between "
+        "floating-point platforms. Claims checked: the identical-model pairs "
+        "are consistent with the nominal size, and the observed spread is "
+        "within a factor of two of the predicted one",
+        _trained_claims),
+    "trained_generators_raw.json": (
+        "raw measurements of the trained generators (see trained_generators.json)",
+        lambda a: True),
 }
 VOLATILE = ("elapsed", "wall", "seconds", "_when", "time", "date",
             "timestamp", "path", "host", "platform", "torch", "cpu",
@@ -179,21 +230,23 @@ def main(argv=None):
         if a.only and not any(f.startswith(x.strip()) for x in a.only.split(",")):
             continue
         scripts.append(f)
-    # second stage: scripts that read artifacts written in the first
-    order = {"certification_margins.py": 1, "half_fit_ranges.py": 1,
-             "severity.py": 1, "interval_coverage.py": 1,
-             "reference_tables_large_n.py": 1}
     print(f"reproduce: {len(scripts)} experiments in {wroot} with {a.jobs} jobs",
           flush=True)
     t0 = time.time()
     runs = []
-    for stage in (0, 1):
-        batch = [s for s in scripts if order.get(s, 0) == stage]
+
+    def record(r):
+        runs.append(r)
+        print(f"  {r['status']:<8} {r['seconds']:>8.1f}s  {r['script']}", flush=True)
+
+    for stage in (0, 1, 2):
+        batch = [s for s in scripts if STAGE.get(s, 0) == stage and s not in TIMED]
         with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
             for r in ex.map(lambda s: run_one(wroot, s, a.timeout), batch):
-                runs.append(r)
-                print(f"  {r['status']:<8} {r['seconds']:>8.1f}s  {r['script']}",
-                      flush=True)
+                record(r)
+    for s in scripts:
+        if s in TIMED:
+            record(run_one(wroot, s, a.timeout))
     arts = []
     for f in sorted(os.listdir(os.path.join(ROOT, "results"))):
         if not f.endswith(".json") or f == "reproduction_log.json":

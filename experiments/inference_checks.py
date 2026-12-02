@@ -1,22 +1,28 @@
-"""Three measurements behind inferential statements of the paper.
+"""Three measurements behind the inference of the library and the paper.
 
-1. Shared random numbers across the grid (Section 4.6). fit_floor_law uses
+1. Shared random numbers across the grid (behind fit_floor_law). It uses
    the same seed at every grid size, so the subsamples at different n are
    nested. On a five-dimensional Gaussian table (4000 rows, grid
    {125, 250, 500, 1000}, n_rep = 8, 30 seeds) this measures the correlation
    of the log-floor medians across grid sizes and the variance of the drift
-   statistic, under shared and under independent seeds.
-2. Power of the two-standard-deviation rule (Section 5.4). A difference is
-   declared when the observed gap exceeds 2 x the floor proxy of the paired
-   standard deviation; the rule is applied at a true gap of exactly that size
-   on a six-dimensional copula (n = 500 per side, 400 replicates).
-3. Coverage of the exponent interval (Section 9). 90% intervals for a mean
-   of eight replicates with the normal and with the Student-t quantile,
-   4000 trials.
+   statistic under shared and under independent seeds, with a 90% interval
+   for the ratio of the two variances from the F distribution.
+2. Coverage of the exponent interval (behind FloorLaw.d_eff_ci). 90%
+   intervals for a mean of eight replicates with the normal and with the
+   Student-t quantile, 4000 trials.
+3. Level of the pooled permutation test for every statistic of Section 4.5:
+   two independent samples of a correlated Gaussian law (d = 8, correlation
+   0.6^|i-j|, n = 200 per side), 19 permutations, 4000 trials, rejection rates
+   at 0.05 in both tails, with the settings of statistic_comparison.py (fixed
+   kernel bandwidth, fixed projections, fixed entropic regularisation).
 
-    python experiments/inference_checks.py
+The power of the two-standard-deviation rule at a gap of exactly two
+standard deviations is one half by symmetry, whatever the standard
+deviation; a simulation of it cannot fail and is not reported.
 
-Writes results/inference_checks.json (about 2 minutes).
+    python experiments/inference_checks.py [--workers K]
+
+Writes results/inference_checks.json (a few minutes on several workers).
 """
 from __future__ import annotations
 
@@ -28,7 +34,6 @@ from scipy import stats
 
 import _artifacts as art
 import certgen as cg
-from certgen.discrepancy import w2_exact
 
 warnings.filterwarnings("ignore")
 
@@ -90,34 +95,15 @@ def shared_random_numbers():
             "var_crn": var_crn, "mean_crn": mean_crn,
             "var_independent": var_ind, "mean_independent": mean_ind,
             "var_ratio_crn_over_independent": (
-                float(var_crn / var_ind) if var_ind > 0 else float("nan"))}}
+                float(var_crn / var_ind) if var_ind > 0 else float("nan")),
+            "var_ratio_ci90": _ratio_ci(var_crn / var_ind, len(SEEDS) - 1)}}
 
 
-def power_two_sd_rule():
-    N_ROWS2, D2, N_SIDE, R2 = 6000, 6, 500, 400
-    raw = cg.data.gaussian_copula(N_ROWS2, D2, seed=21)
-    st = cg.Standardizer().fit(raw)
-    Xs = st.transform(raw)
-    fl = cg.resolution_floor(Xs, N_SIDE, "w2", n_rep=30, seed=0)
-    level = 0.8038                          # mean distance of fresh draws
-    gap = 2.0 * fl.sd_difference_at(level)  # two floor-proxy standard deviations
-
-    def _fresh(gg, k):
-        return st.transform(cg.data.gaussian_copula(
-            k, D2, seed=int(gg.integers(1, 10 ** 6))))
-    declare = 0
-    for r in range(R2):
-        gg = np.random.default_rng(900 + r)
-        Xr = Xs[gg.permutation(len(Xs))[:N_SIDE]]
-        dA = w2_exact(Xr, _fresh(gg, N_SIDE), seed=r)
-        dB = w2_exact(Xr, _fresh(np.random.default_rng(4000 + r), N_SIDE),
-                      seed=r)
-        declare += int(abs(dA - dB + gap) > gap)
-    return {"setting": {"law": "gaussian_copula", "d": D2, "N": N_ROWS2,
-                        "n_per_side": N_SIDE, "R": R2, "level": level},
-            "measured_power": float(declare / R2),
-            "analytic": 0.5,
-            "mcse": float(np.sqrt(0.25 / R2))}
+def _ratio_ci(ratio, dof):
+    """90% interval for a ratio of two variances, each on `dof` degrees of
+    freedom, from the F distribution."""
+    lo, hi = stats.f.ppf([0.05, 0.95], dof, dof)
+    return [float(ratio / hi), float(ratio / lo)]
 
 
 def exponent_interval_coverage():
@@ -136,21 +122,65 @@ def exponent_interval_coverage():
             "simulated_cover_t": float(cov_t / TRIALS)}
 
 
-def main():
+PERM_STATS = ("w2sq", "energy_u", "mmd2_u", "sliced_w2", "sinkhorn")
+PERM_N, PERM_D, PERM_B, PERM_TRIALS, PERM_CHUNK = 200, 8, 19, 4000, 50
+
+
+def _perm_law():
+    C = 0.6 ** np.abs(np.subtract.outer(np.arange(PERM_D), np.arange(PERM_D)))
+    return np.linalg.cholesky(C)
+
+
+def _perm_block(c0):
+    from scipy.spatial.distance import cdist, pdist
+    L = _perm_law()
+    bw = float(np.median(pdist(np.random.default_rng(5).normal(size=(500, PERM_D)) @ L.T)))
+    up = {s: 0 for s in PERM_STATS}
+    lo = {s: 0 for s in PERM_STATS}
+    for t in range(c0, c0 + PERM_CHUNK):
+        rng = np.random.default_rng([2027, t])
+        X = rng.normal(size=(PERM_N, PERM_D)) @ L.T
+        Y = rng.normal(size=(PERM_N, PERM_D)) @ L.T
+        for s in PERM_STATS:
+            kw = {"mmd2_u": {"bandwidth": bw}, "sliced_w2": {"seed": t},
+                  "sinkhorn": {"eps": 0.05 * float(cdist(X, Y, "sqeuclidean").mean())}
+                  }.get(s, {})
+            r = cg.permutation_test(X, Y, n_perm=PERM_B, statistic=s, seed=t, stat_kwargs=kw)
+            up[s] += int(r.p_hi <= 0.05)
+            lo[s] += int(r.p_lo <= 0.05)
+    return {"upper": up, "lower": lo}
+
+
+def permutation_level(workers=None):
+    from _parallel import run_tasks
+    parts = run_tasks(_perm_block, list(range(0, PERM_TRIALS, PERM_CHUNK)), workers=workers)
+    return {"n_per_side": PERM_N, "d": PERM_D, "n_perm": PERM_B, "trials": PERM_TRIALS,
+            "mc_se_at_005": float(np.sqrt(0.05 * 0.95 / PERM_TRIALS)),
+            "upper": {s: sum(p["upper"][s] for p in parts) / PERM_TRIALS for s in PERM_STATS},
+            "lower": {s: sum(p["lower"][s] for p in parts) / PERM_TRIALS for s in PERM_STATS}}
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--workers", type=int, default=None)
+    a = ap.parse_args(argv)
     t0 = time.time()
     out = {"_definition": ("shared random numbers across the floor grid, the "
-                           "power of the two-standard-deviation rule, and "
-                           "the coverage of the exponent interval"),
+                           "coverage of the exponent interval, and the level of the "
+                           "pooled permutation test for every statistic"),
            "_regime": {"rows": N_ROWS, "d": D, "grid": list(GRID),
                        "n_rep": N_REP, "panel_seeds": N_PANEL}}
     out["crn_vs_independent"] = shared_random_numbers()
-    out["power_two_sd_rule"] = power_two_sd_rule()
     out["exponent_ci_quantile"] = exponent_interval_coverage()
+    out["permutation_level"] = permutation_level(a.workers)
+    print("permutation level, upper/lower:", {s: (out["permutation_level"]["upper"][s],
+                                                  out["permutation_level"]["lower"][s])
+                                              for s in PERM_STATS})
     out["elapsed_s"] = round(time.time() - t0, 1)
     v = out["crn_vs_independent"]["drift_statistic"]
     print(f"Var(drift) shared/independent = "
           f"{v['var_ratio_crn_over_independent']:.3f}")
-    print(f"power of the 2-sd rule = {out['power_two_sd_rule']['measured_power']:.3f}")
     q = out["exponent_ci_quantile"]
     print(f"exponent interval coverage: z {q['simulated_cover_z']:.4f}, "
           f"t {q['simulated_cover_t']:.4f}")

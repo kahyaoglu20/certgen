@@ -37,26 +37,37 @@ the recorded Lean builds certify the current proofs.
 
 ```bash
 python tools/reproduce.py                 # offline experiments, two jobs
-python tools/reproduce.py --quick         # without the three slow ones
-python tools/reproduce.py --network       # also the OpenML experiments
+python tools/reproduce.py --quick         # without the slow ones
+python tools/reproduce.py --network       # also the experiments on the OpenML tables
+python tools/reproduce.py --network --fresh   # recompute every stored cell
 ```
 
 `tools/reproduce.py` copies the project to a temporary directory, runs the
-experiments there, and compares every regenerated artifact with the stored
-one: numbers to a relative tolerance of 10⁻⁶, every other value exactly,
-timing and platform fields excepted; `results/` itself is never modified.
-The outcome is written to `results/reproduction_log.json`. The reference
-tables and the resolution atlas keep their measured cells in their
-artifacts, and the copy reuses them unless `--fresh` is given (from
-scratch, the reference tables take about 1.5 CPU hours). With two jobs, the
-offline run takes about 25 minutes on a current desktop processor.
+experiments there in three stages (scripts that read the artifacts of
+others run after them), and compares every regenerated artifact with the
+stored one: numbers to a relative tolerance of 10⁻⁶, every other value
+exactly, timing and platform fields excepted; `results/` itself is never
+modified. The outcome is written to `results/reproduction_log.json`. The
+committed log is a `--quick` run of the released code (its `mode` field
+says so): every offline experiment that takes less than five minutes was
+regenerated and matched its stored artifact.
 
-Two kinds of difference are expected and reported as such. Neural-network
-training is seeded but not bit-identical across floating-point platforms,
-so the trained-decoder study is compared on its conclusions. Two
-boundary scenarios of the equivalence test place the statistic exactly on
-the decision threshold, so their rates depend on the last bit of a sum; no
-value quoted in the manuscript depends on them.
+Five experiments keep their measured cells in their artifacts and the copy
+reuses them unless `--fresh` is given: the reference tables, the benchmark
+floor laws, the resolution atlas, the out-of-sample prescriptions and the
+trained generators. From scratch they take about 1.5, 15, 6, 7 and 12
+processor hours. Every script with a `--workers` option spreads its tasks
+over that many processes (by default half the logical processors, or the
+value of the environment variable `CERTGEN_WORKERS`) and writes the same
+artifact for every number of workers.
+
+Three artifacts are compared on their conclusions rather than value by
+value, and are reported as platform-dependent when their values differ.
+Neural-network training is seeded but not bit-identical across
+floating-point platforms, which concerns the trained-decoder study and the
+trained-generator study; and the cost study of the plan-pullback bound
+records wall times, so it runs last and alone, and its times describe the
+processor it ran on. The claims checked are listed in `tools/reproduce.py`.
 
 To regenerate a single artifact in place, run its script, for example
 

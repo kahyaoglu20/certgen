@@ -1,5 +1,5 @@
 """Reference tables at N = 16 384 and 32 768 under a memory budget
-(Section 6.3, Appendix B.4).
+(Section 9.2, Appendix B.9).
 
 The protocol is that of reference_tables.py, cell by cell:
 

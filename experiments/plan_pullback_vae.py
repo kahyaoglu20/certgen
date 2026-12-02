@@ -1,5 +1,4 @@
-"""Tightness of the plan-pullback bound on trained decoders (Section 7.2,
-Appendix B.8).
+"""Tightness of the plan-pullback bounds on trained decoders (Section 9.3, Appendix B.11).
 
 Variational autoencoders are trained on the scikit-learn digits table
 (1797 x 64, standardised on a 1300-row training split) in two architectures,
@@ -12,7 +11,11 @@ prior are decoded, and certgen.plan_pullback computes
   exact      the output-space W2 by assignment;
   PPC        the plan-pullback bound under the latent-optimal assignment;
   Lipschitz  the product of the decoder's layer spectral norms times the
-             latent W2.
+             latent W2;
+  direct     the bound of certgen.plan_pullback_direct on the distance between
+             the held-out observations themselves and the decoded prior draws
+             (latent assignment between their encodings and the draws), with
+             the exact distance between them.
 
 The largest ratio ||g(z) - g(z')|| / ||z - z'|| over sampled latent pairs, a
 lower bound on the decoder's Lipschitz constant, is recorded as well.
@@ -28,7 +31,13 @@ Needs torch (CPU). Writes results/plan_pullback_vae.json (about 3 minutes).
 from __future__ import annotations
 
 import json
+import os
 import time
+
+# Some Python distributions link two OpenMP runtimes (one through the linear
+# algebra library, one through torch); training runs single-threaded on the
+# CPU, where the duplicate runtime is harmless.
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 import numpy as np
 
@@ -135,6 +144,8 @@ def main(argv=None):
                 Zd = mu_te[pick].astype(float)
                 Zg = rng.normal(size=(N_EVAL, d_lat))
                 rep = cg.plan_pullback(Zd, Zg, dec_np, L_cert=L, compute_exact=True)
+                drep = cg.plan_pullback_direct(Xte[pick], Zd, Zg, dec_np,
+                                               compute_exact=True)
                 llb = local_lipschitz_lower(dec_np, d_lat, rng)
                 rec = {"arch": arch, "d_lat": d_lat, "hidden": list(hidden),
                        "train_seed": ts, "sample_seed": ss, "n": N_EVAL,
@@ -146,7 +157,10 @@ def main(argv=None):
                        "ppc_over_exact": rep.ppc_bound / rep.exact_w2_output,
                        "lipschitz_over_exact": rep.lipschitz_bound / rep.exact_w2_output,
                        "local_lipschitz_over_exact": llb * rep.w2_latent / rep.exact_w2_output,
-                       "warnings": rep.warnings}
+                       "direct_bound": drep.ppc_bound,
+                       "exact_direct": drep.exact_w2_output,
+                       "direct_over_exact": drep.ppc_bound / drep.exact_w2_output,
+                       "warnings": rep.warnings + drep.warnings}
                 cells.append(rec)
                 print(f"{arch:<16} ts={ts} ss={ss}  exact={rec['exact']:.3f}  "
                       f"PPC/exact={rec['ppc_over_exact']:.3f}  "
@@ -170,10 +184,13 @@ def main(argv=None):
                       "epochs": EPOCHS},
            "cells": cells,
            "summary": {"ppc_over_exact": agg("ppc_over_exact"),
+                       "direct_over_exact": agg("direct_over_exact"),
                        "lipschitz_over_exact": agg("lipschitz_over_exact"),
                        "local_lipschitz_over_exact": agg("local_lipschitz_over_exact"),
                        "all_ppc_valid": bool(all(c["ppc"] >= c["exact"] - 1e-9
                                                  for c in cells)),
+                       "all_direct_valid": bool(all(c["direct_bound"] >= c["exact_direct"] - 1e-9
+                                                    for c in cells)),
                        "cells": len(cells)},
            "torch": torch.__version__,
            "platform": f"{platform.system()} {platform.machine()}, "

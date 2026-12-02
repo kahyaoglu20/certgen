@@ -1,5 +1,5 @@
 {
-  "_definition": "shared random numbers across the floor grid, the power of the two-standard-deviation rule, and the coverage of the exponent interval",
+  "_definition": "shared random numbers across the floor grid, the coverage of the exponent interval, and the level of the pooled permutation test for every statistic",
   "_regime": {
     "rows": 4000,
     "d": 5,
@@ -40,35 +40,26 @@
           1.0
         ]
       ],
-      "offdiag_mean": 0.16565411667218685,
+      "offdiag_mean": 0.16565411667218688,
       "offdiag_min": -0.09923431814889659,
       "offdiag_max": 0.4236707804832987
     },
     "logfloor_median_correlation_independent": {
       "offdiag_mean": -0.006974694376371371,
-      "offdiag_min": -0.2026108356659683,
-      "offdiag_max": 0.1360812124144657
+      "offdiag_min": -0.20261083566596835,
+      "offdiag_max": 0.13608121241446572
     },
     "drift_statistic": {
-      "var_crn": 0.0044903264666081195,
+      "var_crn": 0.004490326466608078,
       "mean_crn": 1.0830083845641332,
       "var_independent": 0.005553557542013547,
-      "mean_independent": 1.086507004541286,
-      "var_ratio_crn_over_independent": 0.8085495527214916
+      "mean_independent": 1.0865070045412861,
+      "var_ratio_crn_over_independent": 0.8085495527214841,
+      "var_ratio_ci90": [
+        0.43451450120448254,
+        1.5045582538532034
+      ]
     }
-  },
-  "power_two_sd_rule": {
-    "setting": {
-      "law": "gaussian_copula",
-      "d": 6,
-      "N": 6000,
-      "n_per_side": 500,
-      "R": 400,
-      "level": 0.8038
-    },
-    "measured_power": 0.51,
-    "analytic": 0.5,
-    "mcse": 0.025
   },
   "exponent_ci_quantile": {
     "n_replicates": 8,
@@ -77,5 +68,26 @@
     "simulated_cover_z": 0.8615,
     "simulated_cover_t": 0.90225
   },
-  "elapsed_s": 67.4
+  "permutation_level": {
+    "n_per_side": 200,
+    "d": 8,
+    "n_perm": 19,
+    "trials": 4000,
+    "mc_se_at_005": 0.0034460121880225555,
+    "upper": {
+      "w2sq": 0.04575,
+      "energy_u": 0.056,
+      "mmd2_u": 0.052,
+      "sliced_w2": 0.0555,
+      "sinkhorn": 0.0465
+    },
+    "lower": {
+      "w2sq": 0.05475,
+      "energy_u": 0.04225,
+      "mmd2_u": 0.04475,
+      "sliced_w2": 0.0485,
+      "sinkhorn": 0.05475
+    }
+  },
+  "elapsed_s": 226.0
 }

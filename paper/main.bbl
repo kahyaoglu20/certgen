@@ -1,4 +1,4 @@
-\begin{thebibliography}{91}
+\begin{thebibliography}{116}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -11,6 +11,15 @@ M.~Ajtai, J.~Koml{\'o}s, and G.~Tusn{\'a}dy.
 \newblock \emph{Combinatorica}, 4\penalty0 (4):\penalty0 259--264, 1984.
 \newblock \doi{10.1007/BF02579135}.
 
+\bibitem[Alaa et~al.(2022)Alaa, van Breugel, Saveliev, and van~der
+  Schaar]{alaa2022}
+A.~M. Alaa, B.~van Breugel, E.~Saveliev, and M.~van~der Schaar.
+\newblock How faithful is your synthetic data? {S}ample-level metrics for
+  evaluating and auditing generative models.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine
+  Learning}, volume 162 of \emph{Proceedings of Machine Learning Research},
+  pages 290--306, 2022.
+
 \bibitem[Alimoglu and Alpaydin(1997)]{alimoglu1997}
 F.~Alimoglu and E.~Alpaydin.
 \newblock Combining multiple representations and classifiers for pen-based
@@ -18,6 +27,13 @@ F.~Alimoglu and E.~Alpaydin.
 \newblock In \emph{Proceedings of the Fourth International Conference on
   Document Analysis and Recognition}, volume~2, pages 637--640, 1997.
 \newblock \doi{10.1109/ICDAR.1997.620583}.
+
+\bibitem[Ambrosio et~al.(2019)Ambrosio, Stra, and Trevisan]{ambrosio2019}
+L.~Ambrosio, F.~Stra, and D.~Trevisan.
+\newblock A {PDE} approach to a 2-dimensional matching problem.
+\newblock \emph{Probability Theory and Related Fields}, 173\penalty0
+  (1--2):\penalty0 433--477, 2019.
+\newblock \doi{10.1007/s00440-018-0837-x}.
 
 \bibitem[Bac et~al.(2021)Bac, Mirkes, Gorban, Tyukin, and Zinovyev]{bac2021}
 J.~Bac, E.~M. Mirkes, A.~N. Gorban, I.~Tyukin, and A.~Zinovyev.
@@ -47,6 +63,12 @@ J.~Bigot, E.~Cazelles, and N.~Papadakis.
 \newblock \emph{Electronic Journal of Statistics}, 13\penalty0 (2):\penalty0
   5120--5150, 2019.
 \newblock \doi{10.1214/19-EJS1637}.
+
+\bibitem[Bi{\'n}kowski et~al.(2018)Bi{\'n}kowski, Sutherland, Arbel, and
+  Gretton]{binkowski2018}
+M.~Bi{\'n}kowski, D.~J. Sutherland, M.~Arbel, and A.~Gretton.
+\newblock Demystifying {MMD} {GAN}s.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
 
 \bibitem[Birkhoff(1946)]{birkhoff1946}
 G.~Birkhoff.
@@ -137,6 +159,14 @@ H.~Chen.
 \newblock What {FID} hides: detecting, ranking, and diagnosing deviations in
   generative evaluation.
 \newblock arXiv:2608.24881, 2026.
+
+\bibitem[Chizat et~al.(2020)Chizat, Roussillon, L{\'e}ger, Vialard, and
+  Peyr{\'e}]{chizat2020}
+L.~Chizat, P.~Roussillon, F.~L{\'e}ger, F.-X. Vialard, and G.~Peyr{\'e}.
+\newblock Faster {W}asserstein distance estimation with the {S}inkhorn
+  divergence.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 2257--2269, 2020.
 
 \bibitem[Chong and Forsyth(2020)]{chong2020}
 M.~J. Chong and D.~Forsyth.
@@ -281,6 +311,30 @@ Z.~Gao, Y.~Sun, and H.~Su.
 \newblock Statistical inference for generative model comparison.
 \newblock arXiv:2501.18897, 2025.
 
+\bibitem[Genevay et~al.(2019)Genevay, Chizat, Bach, Cuturi, and
+  Peyr{\'e}]{genevay2019}
+A.~Genevay, L.~Chizat, F.~Bach, M.~Cuturi, and G.~Peyr{\'e}.
+\newblock Sample complexity of {S}inkhorn divergences.
+\newblock In \emph{Proceedings of the 22nd International Conference on
+  Artificial Intelligence and Statistics}, volume~89 of \emph{Proceedings of
+  Machine Learning Research}, pages 1574--1583, 2019.
+
+\bibitem[Goldfeld and Greenewald(2020)]{goldfeld2020}
+Z.~Goldfeld and K.~Greenewald.
+\newblock {G}aussian-smoothed optimal transport: metric structure and
+  statistical efficiency.
+\newblock In \emph{Proceedings of the 23rd International Conference on
+  Artificial Intelligence and Statistics}, volume 108 of \emph{Proceedings of
+  Machine Learning Research}, pages 3327--3337, 2020.
+
+\bibitem[Goldman and Trevisan(2021)]{goldman2021}
+M.~Goldman and D.~Trevisan.
+\newblock Convergence of asymptotic costs for random {E}uclidean matching
+  problems.
+\newblock \emph{Probability and Mathematical Physics}, 2\penalty0 (2):\penalty0
+  341--362, 2021.
+\newblock \doi{10.2140/pmp.2021.2.341}.
+
 \bibitem[Gretton et~al.(2007)Gretton, Borgwardt, Rasch, Sch{\"o}lkopf, and
   Smola]{gretton2007}
 A.~Gretton, K.~M. Borgwardt, M.~Rasch, B.~Sch{\"o}lkopf, and A.~J. Smola.
@@ -294,6 +348,13 @@ A.~Gretton, K.~M. Borgwardt, M.~J. Rasch, B.~Sch{\"o}lkopf, and A.~Smola.
 \newblock A kernel two-sample test.
 \newblock \emph{Journal of Machine Learning Research}, 13\penalty0
   (25):\penalty0 723--773, 2012.
+
+\bibitem[Hallin et~al.(2021)Hallin, Mordant, and Segers]{hallin2021}
+M.~Hallin, G.~Mordant, and J.~Segers.
+\newblock Multivariate goodness-of-fit tests based on {W}asserstein distance.
+\newblock \emph{Electronic Journal of Statistics}, 15\penalty0 (1):\penalty0
+  1328--1371, 2021.
+\newblock \doi{10.1214/21-EJS1816}.
 
 \bibitem[Hanley and Lippman-Hand(1983)]{hanley1983}
 J.~A. Hanley and A.~Lippman-Hand.
@@ -309,6 +370,12 @@ C.~R. Harris, K.~J. Millman, S.~J. van~der Walt, R.~Gommers, P.~Virtanen,
 \newblock Array programming with {NumPy}.
 \newblock \emph{Nature}, 585\penalty0 (7825):\penalty0 357--362, 2020.
 \newblock \doi{10.1038/s41586-020-2649-2}.
+
+\bibitem[Hemerik and Goeman(2018)]{hemerik2018}
+J.~Hemerik and J.~J. Goeman.
+\newblock Exact testing with random permutations.
+\newblock \emph{TEST}, 27\penalty0 (4):\penalty0 811--825, 2018.
+\newblock \doi{10.1007/s11749-017-0571-1}.
 
 \bibitem[Heusel et~al.(2017)Heusel, Ramsauer, Unterthiner, Nessler, and
   Hochreiter]{heusel2017}
@@ -326,6 +393,12 @@ B.~M. Hill.
   1975.
 \newblock \doi{10.1214/aos/1176343247}.
 
+\bibitem[Ho et~al.(2020)Ho, Jain, and Abbeel]{ho2020}
+J.~Ho, A.~Jain, and P.~Abbeel.
+\newblock Denoising diffusion probabilistic models.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 6840--6851, 2020.
+
 \bibitem[Hope(1968)]{hope1968}
 A.~C.~A. Hope.
 \newblock A simplified {M}onte {C}arlo significance test procedure.
@@ -340,6 +413,14 @@ S.~Hundrieser, T.~Staudt, and A.~Munk.
 \newblock \emph{Annales de l'Institut Henri Poincar{\'e}, Probabilit{\'e}s et
   Statistiques}, 60\penalty0 (2):\penalty0 824--846, 2024.
 \newblock \doi{10.1214/23-AIHP1369}.
+
+\bibitem[Imaizumi et~al.(2022)Imaizumi, Ota, and Hamaguchi]{imaizumi2022}
+M.~Imaizumi, H.~Ota, and T.~Hamaguchi.
+\newblock Hypothesis test and confidence analysis with {W}asserstein distance
+  on general dimension.
+\newblock \emph{Neural Computation}, 34\penalty0 (6):\penalty0 1448--1487,
+  2022.
+\newblock \doi{10.1162/neco_a_01501}.
 
 \bibitem[Jayasumana et~al.(2024)Jayasumana, Ramalingam, Veit, Glasner,
   Chakrabarti, and Kumar]{jayasumana2024}
@@ -381,6 +462,14 @@ D.~P. Kingma and M.~Welling.
 \newblock Auto-encoding variational {B}ayes.
 \newblock In \emph{International Conference on Learning Representations}, 2014.
 
+\bibitem[Kotelnikov et~al.(2023)Kotelnikov, Baranchuk, Rubachev, and
+  Babenko]{kotelnikov2023}
+A.~Kotelnikov, D.~Baranchuk, I.~Rubachev, and A.~Babenko.
+\newblock {TabDDPM}: modelling tabular data with diffusion models.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}, volume 202 of \emph{Proceedings of Machine Learning Research},
+  pages 17564--17579, 2023.
+
 \bibitem[Kuhn(1955)]{kuhn1955}
 H.~W. Kuhn.
 \newblock The {H}ungarian method for the assignment problem.
@@ -400,6 +489,12 @@ W.~Lee, R.~C.~W. O'Neill, D.~Zou, J.~Calder, and G.~Lerman.
 \newblock Geometry-preserving encoder/decoder in latent generative models.
 \newblock arXiv:2501.09876, 2025.
 
+\bibitem[Lehmann and Romano(2005)]{lehmann2005}
+E.~L. Lehmann and J.~P. Romano.
+\newblock \emph{Testing Statistical Hypotheses}.
+\newblock Springer, New York, third edition, 2005.
+\newblock \doi{10.1007/0-387-27605-X}.
+
 \bibitem[Levina and Bickel(2004)]{levina2004}
 E.~Levina and P.~Bickel.
 \newblock Maximum likelihood estimation of intrinsic dimension.
@@ -410,6 +505,43 @@ E.~Levina and P.~Bickel.
 D.~Lopez-Paz and M.~Oquab.
 \newblock Revisiting classifier two-sample tests.
 \newblock In \emph{International Conference on Learning Representations}, 2017.
+
+\bibitem[Manole and Niles-Weed(2024)]{manole2024}
+T.~Manole and J.~Niles-Weed.
+\newblock Sharp convergence rates for empirical optimal transport with smooth
+  costs.
+\newblock \emph{The Annals of Applied Probability}, 34\penalty0 (1B):\penalty0
+  1108--1135, 2024.
+\newblock \doi{10.1214/23-AAP1986}.
+
+\bibitem[Mayo and Spanos(2006)]{mayo2006}
+D.~G. Mayo and A.~Spanos.
+\newblock Severe testing as a basic concept in a {N}eyman--{P}earson philosophy
+  of induction.
+\newblock \emph{The British Journal for the Philosophy of Science}, 57\penalty0
+  (2):\penalty0 323--357, 2006.
+\newblock \doi{10.1093/bjps/axl003}.
+
+\bibitem[Mbacke et~al.(2023)Mbacke, Clerc, and Germain]{mbacke2023}
+S.~D. Mbacke, F.~Clerc, and P.~Germain.
+\newblock Statistical guarantees for variational autoencoders using
+  {PAC}-{B}ayesian theory.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, 2023.
+
+\bibitem[Meehan et~al.(2020)Meehan, Chaudhuri, and Dasgupta]{meehan2020}
+C.~Meehan, K.~Chaudhuri, and S.~Dasgupta.
+\newblock A non-parametric test to detect data-copying in generative models.
+\newblock In \emph{Proceedings of the 23rd International Conference on
+  Artificial Intelligence and Statistics}, volume 108 of \emph{Proceedings of
+  Machine Learning Research}, pages 3546--3556, 2020.
+
+\bibitem[Mena and Niles-Weed(2019)]{mena2019}
+G.~Mena and J.~Niles-Weed.
+\newblock Statistical bounds for entropic optimal transport: sample complexity
+  and the central limit theorem.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~32, 2019.
 
 \bibitem[Miller(2024)]{miller2024}
 E.~Miller.
@@ -429,6 +561,29 @@ T.~P. Morris, I.~R. White, and M.~J. Crowther.
 \newblock \emph{Statistics in Medicine}, 38\penalty0 (11):\penalty0 2074--2102,
   2019.
 \newblock \doi{10.1002/sim.8086}.
+
+\bibitem[Nadjahi et~al.(2020)Nadjahi, Durmus, Chizat, Kolouri, Shahrampour, and
+  {\c{S}}im{\c{s}}ekli]{nadjahi2020}
+K.~Nadjahi, A.~Durmus, L.~Chizat, S.~Kolouri, S.~Shahrampour, and
+  U.~{\c{S}}im{\c{s}}ekli.
+\newblock Statistical and topological properties of sliced probability
+  divergences.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 20802--20812, 2020.
+
+\bibitem[Naeem et~al.(2020)Naeem, Oh, Uh, Choi, and Yoo]{naeem2020}
+M.~F. Naeem, S.~J. Oh, Y.~Uh, Y.~Choi, and J.~Yoo.
+\newblock Reliable fidelity and diversity metrics for generative models.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning}, volume 119 of \emph{Proceedings of Machine Learning Research},
+  pages 7176--7185, 2020.
+
+\bibitem[Nichol and Dhariwal(2021)]{nichol2021}
+A.~Q. Nichol and P.~Dhariwal.
+\newblock Improved denoising diffusion probabilistic models.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine
+  Learning}, volume 139 of \emph{Proceedings of Machine Learning Research},
+  pages 8162--8171, 2021.
 
 \bibitem[Niles-Weed and Rigollet(2022)]{nilesweed2022}
 J.~Niles-Weed and P.~Rigollet.
@@ -481,11 +636,23 @@ G.~Peyr{\'e} and M.~Cuturi.
   (5--6):\penalty0 355--607, 2019.
 \newblock \doi{10.1561/2200000073}.
 
+\bibitem[Politis et~al.(1999)Politis, Romano, and Wolf]{politis1999}
+D.~N. Politis, J.~P. Romano, and M.~Wolf.
+\newblock \emph{Subsampling}.
+\newblock Springer Series in Statistics. Springer, New York, 1999.
+\newblock \doi{10.1007/978-1-4612-1554-7}.
+
 \bibitem[Pope et~al.(2021)Pope, Zhu, Abdelkader, Goldblum, and
   Goldstein]{pope2021}
 P.~Pope, C.~Zhu, A.~Abdelkader, M.~Goldblum, and T.~Goldstein.
 \newblock The intrinsic dimension of images and its impact on learning.
 \newblock In \emph{International Conference on Learning Representations}, 2021.
+
+\bibitem[Qian et~al.(2023)Qian, Cebere, and van~der Schaar]{qian2023}
+Z.~Qian, B.-C. Cebere, and M.~van~der Schaar.
+\newblock Synthcity: facilitating innovative use cases of synthetic data in
+  different data modalities.
+\newblock arXiv:2301.07573, 2023.
 
 \bibitem[Rabin et~al.(2012)Rabin, Peyr{\'e}, Delon, and Bernot]{rabin2012}
 J.~Rabin, G.~Peyr{\'e}, J.~Delon, and M.~Bernot.
@@ -531,6 +698,13 @@ A.~Schrab, I.~Kim, M.~Albert, B.~Laurent, B.~Guedj, and A.~Gretton.
 \newblock {MMD} aggregated two-sample test.
 \newblock \emph{Journal of Machine Learning Research}, 24\penalty0
   (194):\penalty0 1--81, 2023.
+
+\bibitem[Schreuder et~al.(2021)Schreuder, Brunel, and Dalalyan]{schreuder2021}
+N.~Schreuder, V.-E. Brunel, and A.~Dalalyan.
+\newblock Statistical guarantees for generative models without domination.
+\newblock In \emph{Proceedings of the 32nd International Conference on
+  Algorithmic Learning Theory}, volume 132 of \emph{Proceedings of Machine
+  Learning Research}, pages 1051--1071, 2021.
 
 \bibitem[Schuirmann(1987)]{schuirmann1987}
 D.~J. Schuirmann.
@@ -649,5 +823,13 @@ L.~Xu, M.~Skoularidou, A.~Cuesta-Infante, and K.~Veeramachaneni.
 S.~C.-H. Yang, B.~Eaves, M.~Schmidt, K.~Swanson, and P.~Shafto.
 \newblock Structured evaluation of synthetic tabular data.
 \newblock arXiv:2403.10424, 2024.
+
+\bibitem[Zhang et~al.(2024)Zhang, Zhang, Srinivasan, Shen, Qin, Faloutsos,
+  Rangwala, and Karypis]{zhang2024}
+H.~Zhang, J.~Zhang, B.~Srinivasan, Z.~Shen, X.~Qin, C.~Faloutsos, H.~Rangwala,
+  and G.~Karypis.
+\newblock Mixed-type tabular data synthesis with score-based diffusion in
+  latent space.
+\newblock In \emph{International Conference on Learning Representations}, 2024.
 
 \end{thebibliography}

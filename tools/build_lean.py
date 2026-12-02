@@ -44,7 +44,8 @@ BRIDGE_OUT = os.path.join(ROOT, "results", "lean_bridge_build.json")
 MATHLIB = "v4.15.0"
 CORE_ENTRIES = ["CertgenFormal", "CertgenFormal.lean", "lakefile.toml",
                 "lake-manifest.json", "lean-toolchain"]
-BRIDGE_FILES = ["Bridge.lean", "BridgeKantorovich.lean", "lakefile.toml",
+BRIDGE_FILES = ["Bridge.lean", "BridgeKantorovich.lean", "BridgeAffine.lean",
+                "BridgeGaussian.lean", "lakefile.toml",
                 "lake-manifest.json", "lean-toolchain"]
 PROJECT_FILES = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 # a Lean diagnostic: "warning: <file>.lean:<line>:<column>: ..."

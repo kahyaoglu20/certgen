@@ -29,4 +29,4 @@ relaxedAutoImplicit = false
 
 [[lean_lib]]
 name = "Bridge"
-roots = ["Bridge", "BridgeKantorovich"]
+roots = ["Bridge", "BridgeKantorovich", "BridgeAffine", "BridgeGaussian"]

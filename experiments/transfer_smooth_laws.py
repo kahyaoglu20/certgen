@@ -1,5 +1,5 @@
 """Transfer of the reference tables to non-isotropic smooth laws
-(Section 6.5, Appendix B.5).
+(Appendix B.9).
 
 The floor ratio r = W2(X_N, X'_N) / sqrt(tr Cov) is measured on three
 families of laws in 64 ambient dimensions,

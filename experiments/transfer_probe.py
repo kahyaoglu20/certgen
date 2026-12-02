@@ -1,5 +1,5 @@
 """Transfer of the reference tables to heavy-tailed and lattice laws
-(Section 6.5, Appendix B.5).
+(Appendix B.9; source of certgen.dimension.HEAVY_TAIL_INDEX).
 
 The protocol of transfer_smooth_laws.py (fixed law geometry, a same-law
 guard, r over four sample pairs, d_hat on an independent sample, residual

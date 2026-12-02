@@ -1,199 +1,183 @@
-"""The resolution atlas (Section 8.4).
+"""The resolution atlas (Section 7.3), on the squared scale.
 
-For every benchmark cell (up to 20000 rows, standardised) and every per-side
-size n in {250, 500, 1000, 2000, 4000}:
+For every candidate cell (pool of up to 16000 rows, experiments/_benchmarks.py)
+and per-side size n in {250, 500, 1000, 2000, 4000} with 4n <= N:
 
-  floor      median of n_rep = 20 disjoint-split distances;
-  D_T1       mean distance of five independent samples of the
-             independent-columns generator T1 to a real reference sample,
-             with its standard deviation over the five samples;
-  sd_pair    standard deviation over 30 replicates of W2(Xr, A) - W2(Xr, B),
-             with A and B independent samples of T1 and Xr a fresh real
-             reference of n rows, and its 90% chi-square interval;
-  rho        (z_0.975 + z_0.80) sd_pair / (D_T1 - floor), the smallest
-             resolvable skill difference in units of the skill range;
-  proxy      the same quantity with sd_pair replaced by the floor proxy
-             sqrt(2) CV(floor) D_T1.
+  floor        phi2_P, the mean of D^2 over disjoint blocks of the pool
+               (certgen.null_moments, 40 draws), with its unconditional
+               spread;
+  pairs        R = 30 replicates; in each, a fresh reference X of n rows and
+               two independent samples A, B of the independent-variables
+               reference T1 drawn from the remaining rows; D^2(X, A),
+               D^2(X, B) and D^2(A, B), the last a same-law distance of T1;
+  range        delta^2(P, T1) = mean D^2(X, T1) - sqrt(phi2_P phi2_T1), the
+               geometrically debiased squared distance of T1 (exact in
+               expectation on the scalar-affine family);
+  sd_pair      sd over the replicates of D^2(X, A) - D^2(X, B);
+  rho2         (z_0.975 + z_0.80) sd_pair / delta^2(P, T1): the smallest
+               resolvable difference in squared-scale skill relative to T1,
+               with a 90% interval from a joint bootstrap over replicates and
+               floor draws (2000 resamples);
+  D scale      the release-3.3 quantity, recomputed with all 60 T1 distances
+               and one location functional (means), and whether the D-scale
+               range lies within one standard deviation of D_T1.
 
-Cells are checkpointed in the artifact, so an interrupted run resumes.
+    python experiments/resolution_atlas.py [--only=letter:E1,...] [--workers K]
 
-    python experiments/resolution_atlas.py                    # about 2 CPU hours
-    python experiments/resolution_atlas.py --only=adult:E1,letter:E1
-
-Downloads the tables from OpenML on first use. Writes
-results/resolution_atlas.json.
+Reads the tables from OpenML through scikit-learn (cached). Cells are
+checkpointed, so an interrupted run resumes. Writes
+results/resolution_atlas.json (about 3 CPU hours).
 """
 from __future__ import annotations
 
-import sys
+import argparse
 import time
 
 import numpy as np
-from scipy.stats import chi2, norm
+from scipy.stats import norm
 
 import _artifacts as art
-import certgen as cg
-from certgen.floor import resolution_floor
-from _benchmarks import CELLS, Tables, subsample
+import _benchmarks as B
+from _parallel import run_tasks
 
-ALPHA, POWER = 0.05, 0.80
-MAX_ROWS = 20000
 N_GRID = (250, 500, 1000, 2000, 4000)
-N_REP = 20
-N_BASE_REP = 5
 R_PAIR = 30
+FLOOR_DRAWS = 40
+N_BOOT = 2000
 SEED = 0
+Z = float(norm.ppf(0.975) + norm.ppf(0.80))
 NAME = "resolution_atlas.json"
 
 
-def not_admissible() -> set:
-    """Cells whose floor law is not admissible in benchmark_floor_laws.json
-    (encodings are named as there, with covertype's single cell as E1)."""
-    recs = art.load("benchmark_floor_laws.json")["records"]
-    return {r["dataset"].replace("E1=E2", "E1") for r in recs
-            if not r["single_exponent_ok"]}
+def _w2sq(A, Bm):
+    from scipy.optimize import linear_sum_assignment
+    from scipy.spatial.distance import cdist
+    C = cdist(A, Bm, "sqeuclidean")
+    r, c = linear_sum_assignment(C)
+    return float(C[r, c].mean())
 
 
-def load(only=None):
-    """(tag, standardised data or None, error) for every benchmark cell."""
-    tables, out = Tables(), []
-    for tag, source, enc in CELLS:
-        if only and tag not in only:
-            continue
-        try:
-            X = tables.encoded(source, enc)
-        except Exception as e:  # recorded in the artifact
-            print(f"  not loaded {tag}: {type(e).__name__}: {e}", flush=True)
-            out.append((tag, None, f"{type(e).__name__}: {e}"))
-            continue
-        out.append((tag, cg.Standardizer().fit_transform(
-            subsample(X, MAX_ROWS, SEED)), None))
-    return out
-
-
-def floor_and_t1(tag, X, n):
-    fr = resolution_floor(X, n, metric="w2", n_rep=N_REP, seed=SEED)
-    f, cv = fr.median, fr.cv
-    rng = np.random.default_rng(SEED)
-    Xr = X[rng.permutation(len(X))[:n]]
-    t1s = [cg.w2_exact(Xr, cg.baseline_marginals(X, n, seed=s), max_n=n, seed=s)
-           for s in range(N_BASE_REP)]
-    D_T1, D_T1_sd = float(np.mean(t1s)), float(np.std(t1s, ddof=1))
-    span = D_T1 - f
-    proxy_mdd = fr.mdd(D_T1, ALPHA, POWER)
-    return {"table": tag, "n_per_side": int(n), "floor": float(f),
-            "floor_cv": float(cv), "D_T1": D_T1,
-            "D_T1_sd_over_seeds": D_T1_sd,
-            "span_T1_exceeds_baseline_noise": bool(span > 2 * D_T1_sd),
-            "skill_span_T1": float(span),
-            "dskill_T1_over_T1_p80": float(proxy_mdd / span) if span > 0
-            else float("nan"),
-            "alpha": ALPHA, "power": POWER}
-
-
-def paired_sd(X, n):
-    """Standard deviation of W2(Xr, A) - W2(Xr, B) for independent T1 samples
-    A and B against a shared fresh reference Xr, over R_PAIR replicates."""
-    diffs, d_all = [], []
+def measure(task) -> dict:
+    tag, n = task
+    import certgen as cg
+    t0 = time.time()
+    X = B.pool(tag)
+    blocks = B.column_blocks(tag)
+    N = len(X)
+    mom = cg.null_moments(X, n, n_draws=FLOOR_DRAWS, seed=SEED + 7 * n)
+    da, db, dab = np.empty(R_PAIR), np.empty(R_PAIR), np.empty(R_PAIR)
     for k in range(R_PAIR):
         g = np.random.default_rng([SEED, 48, n, k])
-        Xr = X[g.permutation(len(X))[:n]]
-        A = cg.baseline_marginals(X, n, seed=100000 + 2 * k)
-        B = cg.baseline_marginals(X, n, seed=100001 + 2 * k)
-        dA = cg.w2_exact(Xr, A, max_n=n, seed=k)
-        dB = cg.w2_exact(Xr, B, max_n=n, seed=k)
-        diffs.append(dA - dB)
-        d_all.extend([dA, dB])
-    diffs = np.asarray(diffs, float)
-    sd = float(diffs.std(ddof=1))
-    lo = sd * np.sqrt((R_PAIR - 1) / chi2.ppf(0.95, R_PAIR - 1))
-    hi = sd * np.sqrt((R_PAIR - 1) / chi2.ppf(0.05, R_PAIR - 1))
-    return {"sd_pair_true": sd, "sd_pair_true_ci90": [float(lo), float(hi)],
-            "r_pair": R_PAIR, "mean_D_T1_pairs": float(np.mean(d_all)),
-            "diff_mean": float(diffs.mean())}
+        perm = g.permutation(N)
+        Xr, src = X[perm[:n]], X[perm[n:]]
+        A = B.t1_blocks(src, n, g, blocks)
+        Bm = B.t1_blocks(src, n, g, blocks)
+        da[k], db[k], dab[k] = _w2sq(Xr, A), _w2sq(Xr, Bm), _w2sq(A, Bm)
+    d2_t1 = np.concatenate([da, db])
+    f2p, f2t = mom.phi2, float(dab.mean())
+    rng_ = float(d2_t1.mean() - np.sqrt(f2p * f2t))
+    diffs = da - db
+    sd_pair = float(diffs.std(ddof=1))
+    rho2 = Z * sd_pair / rng_ if rng_ > 0 else float("nan")
+    # joint bootstrap over replicates and floor draws
+    g = np.random.default_rng([SEED, 99, n])
+    fv = mom.values
+    boot = np.empty(N_BOOT)
+    for b in range(N_BOOT):
+        i = g.integers(0, R_PAIR, R_PAIR)
+        j = g.integers(0, len(fv), len(fv))
+        r_b = (np.concatenate([da[i], db[i]]).mean()
+               - np.sqrt(fv[j].mean() * dab[i].mean()))
+        s_b = diffs[i].std(ddof=1)
+        boot[b] = Z * s_b / r_b if r_b > 0 else np.inf
+    # D scale, release-3.3 quantity with 60 draws and means throughout
+    D_t1 = np.sqrt(d2_t1)
+    floor_d = float(np.sqrt(fv).mean())
+    span_d = float(D_t1.mean() - floor_d)
+    sd_pair_d = float((np.sqrt(da) - np.sqrt(db)).std(ddof=1))
+    return {"table": tag, "n_per_side": int(n), "rows": int(N),
+            "floor2": f2p, "floor2_sd": mom.sd_d2, "floor2_t1": f2t,
+            "d2_t1_mean": float(d2_t1.mean()), "d2_t1_sd": float(d2_t1.std(ddof=1)),
+            "range2": rng_, "sd_pair2": sd_pair,
+            "sd_pair2_ci90": [float(sd_pair * np.sqrt((R_PAIR - 1) / _chi2(0.95))),
+                              float(sd_pair * np.sqrt((R_PAIR - 1) / _chi2(0.05)))],
+            "mdd2": Z * sd_pair, "rho2": rho2,
+            "rho2_ci90": [float(np.quantile(boot, 0.05)), float(np.quantile(boot, 0.95))],
+            "diff_mean": float(diffs.mean()),
+            "floor_d": floor_d, "D_t1_mean": float(D_t1.mean()),
+            "D_t1_sd": float(D_t1.std(ddof=1)), "span_d": span_d,
+            "sd_pair_d": sd_pair_d,
+            "rho_d": Z * sd_pair_d / span_d if span_d > 0 else float("nan"),
+            "span_d_within_one_sd": bool(span_d < float(D_t1.std(ddof=1))),
+            "lam_max": mom.lam_max, "tau2": mom.tau2,
+            "seconds": round(time.time() - t0, 1)}
 
 
-def summarise(state):
-    z = float(norm.ppf(1 - ALPHA / 2) + norm.ppf(POWER))
+def _chi2(q):
+    from scipy.stats import chi2
+    return float(chi2.ppf(q, R_PAIR - 1))
+
+
+def summarise(state: dict) -> dict:
+    fl = art.load("benchmark_floor_laws.json") if art.exists("benchmark_floor_laws.json") else None
+    qual = set(fl["summary"]["qualifying"]) if fl and "summary" in fl else set()
     cells = state["cells"]
-    for c in cells:
-        sd = c.get("sd_pair_true")
-        if sd is not None and c["skill_span_T1"] > 0:
-            c["mdd_at_T1_p80_true"] = z * sd
-            c["dskill_T1_over_T1_p80_true"] = z * sd / c["skill_span_T1"]
-            lo, hi = c["sd_pair_true_ci90"]
-            c["dskill_T1_over_T1_p80_true_ci90"] = [z * lo / c["skill_span_T1"],
-                                                    z * hi / c["skill_span_T1"]]
-            proxy_sd = np.sqrt(2.0) * c["floor_cv"] * c["D_T1"]
-            c["proxy_over_true_sd"] = float(proxy_sd / sd) if sd > 0 else float("nan")
-        else:
-            c["dskill_T1_over_T1_p80_true"] = float("nan")
+    sel = [c for c in cells if c["table"] in qual]
 
-    def agg(sel, key):
-        v = np.array([c[key] for c in sel if np.isfinite(c.get(key, np.nan))], float)
+    def agg(cs, key):
+        v = np.array([c[key] for c in cs if np.isfinite(c.get(key, np.nan))], float)
         if v.size == 0:
             return {}
         return {"cells": int(v.size), "min": float(v.min()),
                 "median": float(np.median(v)), "max": float(v.max()),
-                "frac_ge_1": float(np.mean(v >= 1.0)),
-                "argmin": [(c["table"], c["n_per_side"]) for c in sel
-                           if c.get(key) == float(v.min())][0]}
-    excluded = not_admissible()
-    admissible = [c for c in cells if c["table"] not in excluded]
+                "frac_ge_1": float(np.mean(v >= 1.0))}
     state["summary"] = {
-        "not_admissible": sorted(excluded),
-        "extended_proxy_p80": agg(admissible, "dskill_T1_over_T1_p80"),
-        "extended_true_p80": agg(admissible, "dskill_T1_over_T1_p80_true"),
-        "all_incl_shuttle_true_p80": agg(cells, "dskill_T1_over_T1_p80_true"),
-        "proxy_over_true_sd": agg(cells, "proxy_over_true_sd"),
-        "cells_where_T1_span_inside_baseline_noise": [
-            (c["table"], c["n_per_side"]) for c in cells
-            if not c["span_T1_exceeds_baseline_noise"]],
+        "qualifying_tables": sorted(qual),
+        "rho2_qualifying": agg(sel, "rho2"),
+        "rho2_all": agg(cells, "rho2"),
+        "rho_d_qualifying": agg(sel, "rho_d"),
+        "span_within_one_sd": [(c["table"], c["n_per_side"]) for c in cells
+                               if c["span_d_within_one_sd"]],
     }
     return state
 
 
-def main(argv):
-    only = None
-    for a in argv:
-        if a.startswith("--only="):
-            only = set(a.split("=", 1)[1].split(","))
-    state = (art.load(NAME) if art.exists(NAME)
-             else {"cells": [], "skipped": []})
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default=None)
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--summarise", action="store_true",
+                    help="only recompute the summary from the stored cells")
+    a = ap.parse_args(argv)
+    state = art.load(NAME) if art.exists(NAME) else {"cells": []}
+    if not a.summarise:
+        tags = [t for t, _, _ in B.cells()]
+        if a.only:
+            tags = [t for t in tags if t in set(a.only.split(","))]
+        for t in tags:                      # block structures, once per cell
+            B.column_blocks(t)
+        done = {(c["table"], c["n_per_side"]) for c in state["cells"]}
+        tasks = [(t, n) for t in tags for n in N_GRID
+                 if (t, n) not in done and 4 * n <= len(B.pool(t))]
+        tasks.sort(key=lambda tn: -tn[1])
+        print(f"{len(tasks)} atlas cells to measure", flush=True)
+        batch = 24
+        for i in range(0, len(tasks), batch):
+            for rec in run_tasks(measure, tasks[i:i + batch], workers=a.workers):
+                state["cells"].append(rec)
+            state["cells"].sort(key=lambda c: (c["table"], c["n_per_side"]))
+            art.save(NAME, state, quiet=True)
+            print(f"  {min(i + batch, len(tasks))}/{len(tasks)} done", flush=True)
     state.update({
-        "_definition": (
-            "per cell (table, n): floor, distance of the independent-columns "
-            "generator T1, measured paired standard deviation at the T1 "
-            "level, and the smallest resolvable skill difference rho = "
-            "(z_0.975 + z_0.80) sd_pair / (D_T1 - floor), measured and with "
-            "the floor proxy"),
-        "_scope": ("n <= 4000 per side; tables capped at 20000 rows; the "
-                   "generator is held fixed, so rho is a lower bound on the "
-                   "difference required when trained models are compared"),
-        "n_grid": list(N_GRID), "n_rep": N_REP, "n_base_rep": N_BASE_REP,
-        "r_pair": R_PAIR, "seed": SEED, "max_rows": MAX_ROWS})
-    done = {(c["table"], c["n_per_side"]) for c in state["cells"]}
-    for tag, X, err in load(only):
-        if X is None:
-            state["skipped"].append({"table": tag, "reason": err})
-            art.save(NAME, state, quiet=True)
-            continue
-        for n in N_GRID:
-            if (tag, n) in done or 2 * n > len(X):
-                continue
-            t = time.time()
-            rec = floor_and_t1(tag, X, n)
-            rec.update(paired_sd(X, n))
-            rec["rows_used"] = int(len(X))
-            rec["ambient_dim"] = int(X.shape[1])
-            rec["seconds"] = round(time.time() - t, 1)
-            state["cells"].append(rec)
-            art.save(NAME, state, quiet=True)
-            print(f"{tag:<18} n={n:>5} floor={rec['floor']:.4f} "
-                  f"D_T1={rec['D_T1']:.4f} sd_pair={rec['sd_pair_true']:.4f} "
-                  f"({rec['seconds']} s)", flush=True)
+        "_definition": ("per cell (table, n): squared floor, T1 distances against "
+                        "fresh references, the geometrically debiased squared "
+                        "range of T1, the paired spread and rho2 = (z_0.975 + "
+                        "z_0.80) sd_pair / range2 with a joint bootstrap interval; "
+                        "the release-3.3 D-scale quantity recomputed with 60 draws"),
+        "n_grid": list(N_GRID), "r_pair": R_PAIR, "floor_draws": FLOOR_DRAWS,
+        "n_boot": N_BOOT, "seed": SEED, "z": Z})
     art.save(NAME, summarise(state))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
