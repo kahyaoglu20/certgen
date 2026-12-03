@@ -37,16 +37,18 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # experiments/_benchmarks.py caches from it)
 NETWORK = {"benchmark_diagnostics.py", "benchmark_floor_laws.py",
            "benchmark_sources.py", "prescription_validation.py",
-           "resolution_atlas.py", "statistic_comparison.py", "tail_index.py",
-           "trained_generators.py", "variance_rule.py"}
+           "resolution_atlas.py", "statistic_baselines.py",
+           "statistic_comparison.py", "tail_index.py", "trained_generators.py",
+           "variance_rule.py"}
 # experiments that take five minutes or more of processor time
 SLOW = {"affine_moments.py", "copula_examples.py", "curvature_test_power.py",
-        "curvature_test_size.py", "detectability.py", "equivalence_test.py",
-        "interval_coverage.py", "leakage_test.py", "matching_constants.py",
+        "curvature_test_size.py", "debiasing_known_truth.py", "detectability.py",
+        "equivalence_test.py",
+        "interval_coverage.py", "leakage_test.py", "matching_constants.py", "ot_cost_laws.py",
         "plan_pullback_cost.py", "prescription_validation.py", "regime_laws.py",
         "same_law_calibration.py", "severity.py", "skill_scale.py",
-        "statistic_comparison.py", "statistical_term.py", "trained_generators.py",
-        "variance_rule.py"}
+        "statistic_baselines.py", "statistic_comparison.py", "statistical_term.py",
+        "trained_generators.py", "variance_rule.py", "variance_rule_high_dim.py"}
 # experiments that keep their measured cells in their artifact; the copy
 # reuses them unless --fresh is given (from scratch the reference tables take
 # about 1.5 processor hours, the benchmark floor laws about 15, the
@@ -60,11 +62,12 @@ RESUMABLE = {"reference_tables.py": "reference_tables.json",
 STAGE = {"half_fit_ranges.py": 1, "severity.py": 1, "interval_coverage.py": 1,
          "direct_floor_ratios.py": 1, "resolution_atlas.py": 1,
          "reference_tables_large_n.py": 1, "statistical_term.py": 1,
+         "statistic_baselines.py": 1,
          "variance_rule.py": 2, "trained_generators.py": 2,
          "prescription_validation.py": 2}
 # experiments whose artifact records wall times: they run last and alone,
 # since their times describe an otherwise idle machine
-TIMED = {"plan_pullback_cost.py"}
+TIMED = {"plan_pullback_cost.py", "ot_cost_laws.py"}
 # leaves that depend on the last bit of floating-point sums because the
 # scenario places the statistic exactly on a decision boundary; excluded by
 # path, with the reason logged (no value quoted in the manuscript is listed)

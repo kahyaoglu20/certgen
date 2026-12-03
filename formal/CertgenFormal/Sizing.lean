@@ -5,11 +5,13 @@ import CertgenFormal.Discrepancy
 
 Two things are formalised here.
 
-**Proposition 2 (sensitivity of the prescription).** The certgen sizing rule
-inverts a fitted power law `floor(n) = C * n^(-1/d_eff)` to obtain
-`n*(phi) = (C/phi)^d_eff`. The paper states the sensitivity of `n*` to the
-fitted pair in derivative form. In *logarithmic coordinates* the same
-content is exact rather than first-order, and needs no analysis at all:
+**Proposition 11 (sensitivity of the prescription).** The certgen sizing
+rule inverts a fitted power law `floor(n) = C * n^(-1/d_eff)` to obtain
+`n*(phi) = (C/phi)^d_eff` (the paper's `n†(f)`, §5.3). The paper states
+the sensitivity of `n*` to the fitted pair in derivative form (proved as
+such over the reals in `bridge/BridgeDesign.lean`). In *logarithmic
+coordinates* the same content is exact rather than first-order, and needs
+no analysis at all:
 writing `L = log n*`, `k = log C - log phi`, and `d = d_eff`,
 
     L = d * k,
@@ -119,7 +121,7 @@ theorem requiredLogN_eq_raw {f : FloorFit α} {v : α}
   · rw [FloorFit.requiredLogN, if_neg (by simp [h])] at hv
     exact absurd hv (by simp)
 
-/-! ## Proposition 2: sensitivity of the prescription
+/-! ## Proposition 11: sensitivity of the prescription
 
 Each statement below is an identity, exact for every perturbation size, not
 a first-order approximation. -/
@@ -144,7 +146,7 @@ This is the exact form of the elasticity statement: the elasticity of
 `log n*` itself, which is why a fixed relative error in the fitted exponent
 is more expensive the further the target lies from the fitted grid. It is
 the mechanism behind the growth of the interval widths with the distance
-of the target from the grid (§4.6). -/
+of the target from the grid (§5.3). -/
 theorem log_required_perturb_exponent (f : FloorFit α) (delta : α) :
     ({ f with dEff := f.dEff * (1 + delta) } : FloorFit α).logRequiredRaw
       = f.logRequiredRaw * (1 + delta) := by

@@ -3,7 +3,7 @@ import CertgenFormal.DivField
 /-
 # The power algebra of a two-sided z-test
 
-The certgen paper's §5.4 fixes the minimum detectable difference with a
+The certgen paper's §5.1 fixes the minimum detectable difference with a
 stated power: `MDD(α, power) = (z_{1−α/2} + z_{power}) · sd_paired`. This file
 proves the probability content of that statement at exactly the abstraction
 a proof assistant can honour: a **symmetric distribution function with an
@@ -25,7 +25,7 @@ Results:
   `z_{1−α/2}` term alone, sits at fifty percent power up to the `α/2`
   slack of the far tail: `1/2 ≤ power ≤ 1/2 + α/2`.
 * `severity_lower` / `severity_upper` -- the deterministic core of the
-  severity statement of §4.5: below the critical effect the power stays
+  severity statement of §5.3: below the critical effect the power stays
   essentially at one half; at it, it crosses one half. What the gate detects
   at a given drift is then a measurement, not a theorem.
 -/

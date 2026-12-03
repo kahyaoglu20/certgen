@@ -1,4 +1,4 @@
-"""Calibration of same-law tests as a function of n / N (Sections 3.5 and 4.1, Appendix B.2).
+"""Calibration of same-law tests as a function of n / N (Sections 3.6 and 4.1, Appendix B.3).
 
 A generator that draws fresh samples from the data law is evaluated against
 N real rows at n = 400 per side, for N in {800, 1600, 3200, 6400}

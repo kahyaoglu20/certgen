@@ -1,5 +1,5 @@
 """The exact solver against known asymptotics of random matching
-(Section 3.7).
+(Section 3.8).
 
   square  two samples of n uniform points on [0, 1]^2: Ambrosio, Stra and
           Trevisan (2019) prove n E W2^2(mu_n, nu_n) / log n -> 1 / (2 pi);

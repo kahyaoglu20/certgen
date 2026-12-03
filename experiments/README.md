@@ -17,12 +17,14 @@ tables from OpenML on first use (scikit-learn caches them, and
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
 | `affine_moments.py` | `affine_moments.json` | the scalar-affine identity, the exact bias on the family, the errors of the two debiasing corrections, the translation variance and the optimal dilation | 15 min |
+| `debiasing_known_truth.py` | `debiasing_known_truth.json` | on Gaussian laws with exact W₂, on and off the scalar-affine family: the bias of the plug-in distance, the geometric and the arithmetic corrections, the target of the corrected distance, the relative floor, the scale ratio and the slope of D² on the correction | 11 h |
 | `same_law_calibration.py` | `same_law_calibration.json` | the finite-pool factor κ, and the size of the replicate test of release 3.3 and of the permutation test, by ratio of pool size to n | 3 h |
 | `regime_laws.py` | `regime_laws.json` | floor laws, exponent intervals, specification tests and two-term fits on sixteen synthetic laws | 2 h |
 | `matching_constants.py` | `matching_constants.json` | the constant of the random matching problem on the unit square, a check of the exact solver | 30 min |
 | `copula_examples.py` | `copula_examples.json` | the running copula example; unbiased statistics and sliced W₂ | 5 min |
 | `slope_estimator_bias.py` | `slope_estimator_bias.json` | bias of the slope dimension estimate on isotropic Gaussians | 3 min |
 | `ot_cost.py` | `ot_cost.json` | wall time of one exact two-sample W₂ | 1 min |
+| `ot_cost_laws.py` | `ot_cost_laws.json` | wall time of one exact W₂ between samples of two different laws against samples of one law (run on an otherwise idle machine) | 3 min |
 
 ## Tests (Section 4)
 
@@ -32,6 +34,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | `equivalence_test.py` | `equivalence_test.json` | level of the assumption-free and the debiased equivalence tests on boundary laws; coverage of the upper confidence bound | 20 min |
 | `leakage_test.py` | `leakage_test.json` | level and power of the copying test, and its reading under concentration and over-density | 1.5 h |
 | `statistic_comparison.py` | `statistic_comparison.json` | power of the permutation test with W₂, energy, MMD, sliced W₂ and the Sinkhorn divergence | 3 h |
+| `statistic_baselines.py` | `statistic_baselines.json` | power of a classifier two-sample test and of MMDAgg on exactly the draws of `statistic_comparison.py` (network) | 12 h |
 | `inference_checks.py` | `inference_checks.json` | shared random numbers across the grid; coverage of the exponent interval; level of the permutation test for every statistic | 2 min |
 | `stress_tests.py` | `stress_tests.json` | memorisation, ties and curvature through `certgen.evaluate` | 2 min |
 
@@ -40,6 +43,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
 | `variance_rule.py` | `variance_rule.json` | scaling of the paired spread with n on the atlas and beyond it on the large tables; accuracy of the n^(-1/2) rule (network) | 2 h |
+| `variance_rule_high_dim.py` | `variance_rule_high_dim.json` | the paired spread against n for Gaussian laws in dimensions 8 to 512 and on the `digits` images | 6 h |
 | `curvature_test_power.py` | `curvature_test_power.json` | power of the drift and quadratic specification tests, and the pre-specified choice between them | 10 min |
 | `curvature_test_size.py` | `curvature_test_size.json` | rejection rates of both specification tests on smooth laws in the regime of the benchmark study (sizes only where the floor is a power law over the grid), and the spread of the curvature coefficient across pools against the bootstrap null | 10 h |
 | `interval_coverage.py` | `interval_coverage.json` | coverage and level calibration of the prescription interval, under misspecification with the envelope, and on the benchmark cells | 1.5 h |
@@ -90,11 +94,13 @@ tables from OpenML on first use (scikit-learn caches them, and
 `interval_coverage.py`, `prescription_validation.py` and `variance_rule.py`
 read `benchmark_floor_laws.json`; `variance_rule.py` and
 `trained_generators.py` read `resolution_atlas.json`;
-`prescription_validation.py` reads `severity.json`. The helper modules are
+`prescription_validation.py` reads `severity.json`; `statistic_baselines.py`
+reads `statistic_comparison.json`. The helper modules are
 `_benchmarks.py` (tables, encodings, pools and the pre-specified protocol),
 `_generators.py` (the four trained generators), `_gaussian.py` (exact W₂
-between Gaussian laws), `_parallel.py` (deterministic parallel execution)
-and `_artifacts.py` (reading and writing artifacts).
+between Gaussian laws), `_parallel.py` (deterministic parallel execution),
+`_artifacts.py` (reading and writing artifacts) and `_mmdagg_np.py` (the
+NumPy implementation of MMDAgg by its authors, vendored under its MIT licence).
 
 Neural-network training is seeded but not bit-identical across
 floating-point platforms; `python experiments/plan_pullback_vae.py --out

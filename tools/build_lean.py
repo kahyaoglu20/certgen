@@ -4,7 +4,9 @@ formal/ is a Lean 4 project without dependencies (CertgenFormal); its
 Boundary.lean pins the axioms of every exported result with #guard_msgs, so
 the build fails if a proof is incomplete or its axioms change. formal/bridge/
 is a separate project that instantiates the development over the real numbers
-of Mathlib.
+of Mathlib and proves the statements of the paper that need it;
+bridge/BridgePaper.lean names every formal statement of the paper and pins
+its axioms in the same way.
 
     python tools/build_lean.py                      # core build (needs lake)
     python tools/build_lean.py --bridge-dir DIR     # also the Mathlib bridge
@@ -17,7 +19,9 @@ temporary copy, so formal/ never receives build products. The toolchain is
 the one elan resolves for formal/lean-toolchain.
 
 Writes results/lean_build.json and, with --bridge-dir,
-results/lean_bridge_build.json. Each record carries the number of Lean
+results/lean_bridge_build.json. The bridge record lists the modules built,
+the number of statements of the paper indexed in BridgePaper.lean and the
+axioms they depend on. Each record carries the number of Lean
 warnings in the sources of the project and `code_sha256`, a digest of the
 sources it built: the Lean files without comments (the expected messages of
 #guard_msgs are kept, since the build checks them), the lake files and the
@@ -44,10 +48,9 @@ BRIDGE_OUT = os.path.join(ROOT, "results", "lean_bridge_build.json")
 MATHLIB = "v4.15.0"
 CORE_ENTRIES = ["CertgenFormal", "CertgenFormal.lean", "lakefile.toml",
                 "lake-manifest.json", "lean-toolchain"]
-BRIDGE_FILES = ["Bridge.lean", "BridgeKantorovich.lean", "BridgeAffine.lean",
-                "BridgeGaussian.lean", "lakefile.toml",
-                "lake-manifest.json", "lean-toolchain"]
 PROJECT_FILES = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
+BRIDGE = os.path.join(FORMAL, "bridge")
+PAPER_INDEX = os.path.join(BRIDGE, "BridgePaper.lean")
 # a Lean diagnostic: "warning: <file>.lean:<line>:<column>: ..."
 _LEAN_WARNING = re.compile(r"^warning: (\S+?\.lean):\d+:\d+:", re.M)
 
@@ -134,6 +137,37 @@ def pinned_results() -> int:
         return fh.read().count("#guard_msgs in")
 
 
+def bridge_files() -> list:
+    """The sources of the bridge: every Lean file and the lake files."""
+    return sorted(f for f in os.listdir(BRIDGE)
+                  if f.endswith(".lean") or f in PROJECT_FILES)
+
+
+def bridge_modules() -> list:
+    """The roots of the bridge library, as lakefile.toml declares them."""
+    with open(os.path.join(BRIDGE, "lakefile.toml"), encoding="utf-8") as fh:
+        m = re.search(r"^roots\s*=\s*\[(.*?)\]", fh.read(), re.M | re.S)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
+def paper_statements() -> dict:
+    """The statements of the paper indexed in BridgePaper.lean.
+
+    Returns the number of names (`alias`), the number of axiom pins and the
+    number of names per axiom list.
+    """
+    with open(PAPER_INDEX, encoding="utf-8") as fh:
+        text = fh.read()
+    names = re.findall(r"^alias (\w+) :=", text, re.M)
+    axioms = {}
+    for msg in re.findall(r"/-- info: '[^']+' (.*?) -/", text):
+        m = re.search(r"\[(.*)\]", msg)
+        key = m.group(1) if m else "none"
+        axioms[key] = axioms.get(key, 0) + 1
+    return {"names": len(names), "pinned": text.count("#guard_msgs in"),
+            "axioms": dict(sorted(axioms.items()))}
+
+
 def sorry_free() -> bool:
     for rel in source_files(True):
         if rel.endswith(".lean"):
@@ -208,8 +242,8 @@ def build_bridge(lake: str, version: str, bridge_dir: str) -> dict:
             shutil.copytree(src, dst)
         else:
             shutil.copy(src, dst)
-    for f in BRIDGE_FILES:
-        shutil.copy(os.path.join(FORMAL, "bridge", f), os.path.join(bd, "bridge", f))
+    for f in bridge_files():
+        shutil.copy(os.path.join(BRIDGE, f), os.path.join(bd, "bridge", f))
     p = subprocess.run([lake, "build"], cwd=os.path.join(bd, "bridge"),
                        capture_output=True, encoding="utf-8", errors="replace",
                        timeout=7200)
@@ -219,7 +253,8 @@ def build_bridge(lake: str, version: str, bridge_dir: str) -> dict:
         print(log[-3000:])
     return {"status": "clean" if ok else "failed",
             "warnings": lean_warnings(log), "lake": version,
-            "mathlib": MATHLIB, "modules": ["Bridge", "BridgeKantorovich"],
+            "mathlib": MATHLIB, "modules": bridge_modules(),
+            "paper_statements": paper_statements(),
             "code_sha256": code_sha256(True)}
 
 
@@ -248,7 +283,9 @@ def main(argv=None) -> int:
         with open(BRIDGE_OUT, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(br, fh, indent=2)
             fh.write("\n")
-        print(f"bridge: {br['status']}, {br['warnings']} warnings")
+        ps = br["paper_statements"]
+        print(f"bridge: {br['status']}, {br['warnings']} warnings, "
+              f"{len(br['modules'])} modules, {ps['pinned']} statements pinned")
         ok = ok and br["status"] == "clean" and br["warnings"] == 0
     return 0 if ok else 1
 

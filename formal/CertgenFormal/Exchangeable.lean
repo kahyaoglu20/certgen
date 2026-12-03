@@ -40,10 +40,13 @@ Two families satisfy the hypothesis.
   `j` and preserves the law of the vector when the law of `D` is
   `G`-invariant.
 
-The floor test of release 3.3 compared the observed distance with distances
-between re-splits of one real pool, whose law differs from the observed
-statistic's; its vector satisfies neither hypothesis, which is why it was
-miscalibrated and why the counting lemma alone could not certify it.
+A test that compares the observed distance with distances between
+re-splits of one real pool, as the floor test of the 3.x releases did, uses
+a vector whose coordinates have different laws; it satisfies neither
+hypothesis, which is why that test was miscalibrated and why the counting
+lemma alone could not certify it. The pooled permutation test of §4.1
+(Proposition 7) satisfies the second, and `bridge/BridgePermutation.lean`
+proves its exactness.
 -/
 
 namespace Certgen

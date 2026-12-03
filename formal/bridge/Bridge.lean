@@ -29,23 +29,24 @@ trusted base against Mathlib's `Real`, so that each theorem of
   interval only, so laws with full support are models. The instance is the
   **logistic law**, `cdf x = 1 / (1 + exp (-x))` with quantile
   `log (t / (1 - t))`; the uniform law on `[-1, 1]` with a clamped quantile
-  is a second model (`symCdfUniform`). The intended model of the paper's
-  z-test is the Gaussian, which satisfies every law of the interface;
-  Mathlib v4.15.0 has its distribution function (`ProbabilityTheory.cdf`
-  of `gaussianReal 0 1`) but no quantile function, so that instance is not
-  compiled here. Every theorem of `Quantile.lean` -- the MDD power algebra,
-  the fifty-percent power of the two-standard-deviation rule, the severity
-  bounds -- holds for the two-sided level-α test built on any model of the
-  interface.
+  is a second model (`symCdfUniform`). The model of the paper's z-test,
+  the standard Gaussian law, is the instance `symCdfGaussian` of
+  `BridgeGaussian.lean`, with the quantile built as the left-continuous
+  inverse of Mathlib's distribution function. Every theorem of
+  `Quantile.lean` -- the MDD power algebra of §5.1, the fifty-percent power
+  of the two-standard-deviation rule, the severity bounds -- holds for the
+  two-sided level-α test built on any model of the interface.
 * `Analysis Real`: `Real.rpow` with positivity, monotonicity in the base,
   and unboundedness of `n ↦ (n : ℝ)^s` for positive exponents -- the
   three laws behind the vanishing of the power-law floor.
 
 With these instances the analysis layer's theorems hold over ℝ: the
-power-law floor `C · (n+1)^(-s)` tends to zero, the floor-corrected
-vacuity tends to `D / D_B`, and the skill asymptotics of §5.1 are
-theorems about real numbers. The file closes with such instantiations
-as examples.
+power-law floor `C · (n+1)^(-s)` tends to zero and the distance-scale
+ratio `(D - f) / (D_B - f)` tends to `D / D_B`. That ratio is the score that
+§6.1 of the paper compares with, and rejects in favour of, the debiased
+squared-scale skill of Definition 3, whose properties are proved in
+`BridgeSkill.lean`. The file closes with such instantiations as
+examples.
 -/
 
 namespace Certgen

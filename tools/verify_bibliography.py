@@ -39,7 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIB = os.path.join(ROOT, "paper", "references.bib")
 OUT = os.path.join(ROOT, "results", "bibliography_registry.json")
 LOG = os.path.join(ROOT, "docs", "bibliography.md")
-UA = {"User-Agent": "certgen-bibliography-verifier/4.0"}
+UA = {"User-Agent": "certgen-bibliography-verifier/5.0"}
 try:
     import ssl as _ssl
     import certifi as _certifi
@@ -59,6 +59,7 @@ ARXIV_HINTS = {"dziugaite2017": "1703.11008", "block2022": "2106.04018",
                "paszke2019": "1912.01703", "salimans2016": "1606.03498",
                "alaa2022": "2102.08921", "binkowski2018": "1801.01401",
                "chizat2020": "2006.08172", "genevay2019": "1810.02733",
+               "genevay2018": "1706.00292", "feydy2019": "1810.08278",
                "goldfeld2020": "2001.09206", "mbacke2023": "2310.04935",
                "meehan2020": "2004.05675", "mena2019": "1905.11882",
                "nadjahi2020": "2003.05783", "naeem2020": "2002.09797",

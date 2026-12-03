@@ -23,15 +23,19 @@ reading of such a measurement:
 - **Which differences between two generators can an evaluation resolve, and
   how many samples does it need?** A paired design whose minimum detectable
   difference falls as n^(-1/2) whatever the dimension, sized from a pilot at
-  one size.
+  one size. The precision does not depend on the dimension; the quantity the
+  comparison resolves can, and it is stated with the size.
 - **What does a distance mean?** The floor is the bias, and for generators
   that rescale or shift the data law it is exactly λ times the squared floor:
   the plug-in distance rewards under-dispersed generators. `certgen` reports a
   debiased squared distance, skill against reference generators, an
   assumption-free upper confidence bound and a two-sided interval for W₂.
+  Off that family the debiased distance estimates a target that can move with
+  n; the report gives the relative floor and the scale ratio, which agree on
+  the family, and `corrected_distance_profile` measures the drift.
 - **Is the sample copied from the data?** An exact rank test of distances to
-  the closest training rows, with the near-duplicate and dispersion ratios
-  that say what a flag can and cannot mean.
+  the closest training rows, with the near-duplicate ratio and the scale
+  ratio that say what a flag can and cannot mean.
 - **What can a certificate prove at N observations?** A bracket of the
   statistical term of latent-generative certificates by the floor at size N.
 
@@ -74,6 +78,10 @@ print(law.summary())
 # After training: the report of one generated sample.
 report = cg.evaluate(X_real, X_generated, n_per_side=500)
 print(report.summary())    # permutation p-values, debiased distance, skill, interval, copying
+
+# Off the scalar-affine family the debiased distance can move with n: check it.
+prof = cg.corrected_distance_profile(X_real, X_generated)
+print(prof.summary())      # debiased distance at n/4 and n, drift and its standard error
 ```
 
 The same functions are available on the command line:
@@ -100,7 +108,7 @@ rule, which does not need the floor law.
 | `experiments/` | one script per measurement reported in the manuscript; see [`experiments/README.md`](experiments/README.md) |
 | `results/` | the measured artifacts, one JSON file per experiment |
 | `paper/` | the manuscript (`main.tex`, `references.bib`, `figures/`, `main.pdf`) |
-| `formal/` | Lean 4 proofs of the formal statements; see [`formal/README.md`](formal/README.md) |
+| `formal/` | Lean 4 proofs of every proposition, corollary and lemma of the manuscript, indexed by statement number in `formal/bridge/BridgePaper.lean`; see [`formal/README.md`](formal/README.md) |
 | `tools/` | builds of the manuscript's numbers, figures and PDF, the Lean build, the bibliography verification and the reproduction run |
 | `tests/` | the test suite |
 | `docs/` | [reproducing the results](docs/reproducing.md), [maintaining the project](docs/maintaining.md) and the [bibliographic verification](docs/bibliography.md) |
@@ -123,12 +131,15 @@ with the stored one. See [`docs/reproducing.md`](docs/reproducing.md).
 
 ## Scope
 
-The framework uses W₂ because, among the statistics the manuscript compares
-(energy distance, MMD, sliced W₂ and the Sinkhorn divergence), its
-permutation test is as powerful as any against changes of location or scale
-and, with the Sinkhorn divergence, far more powerful against changes of
-dependence; the upward bias of its plug-in estimator is what the floor
-measures. It ranks no generators. The copying test
+The framework uses W₂ for its design theory: the minimum detectable shift,
+the sample size of a comparison and the exact bias on the scalar-affine
+family follow in closed form from the floors, and the upward bias of its
+plug-in estimator is what the floor measures. In power, among the
+statistics the manuscript compares, its permutation test is far more
+powerful against changes of dependence than the energy distance, the MMD
+with a single bandwidth and sliced W₂, but the aggregated kernel test MMDAgg
+was at least as powerful on every alternative tested. It ranks no
+generators. The copying test
 protects the validity of a fidelity statement and is not a privacy
 guarantee. Training variance, which a design from real data cannot see, is
 measured in the manuscript's study of trained generators but not predicted.

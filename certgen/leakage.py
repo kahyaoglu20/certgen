@@ -19,7 +19,7 @@ partition, so no distance-based test separates the two by significance. They
 separate by effect size: copying creates near-duplicates. The report gives
 the near-duplicate ratio (the share of generated rows closer to A than the 1%
 quantile of the held-out DCRs, over 1%) and the verbatim overlap, which
-certgen.evaluate reads together with the generator's dispersion ratio.
+certgen.evaluate reads together with the generator's scale ratio.
 
 Two limits apply to any test of this kind: a copier that perturbs every
 copied record by a large enough amount escapes it, and when the sample

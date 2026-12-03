@@ -3,7 +3,7 @@ Tests of a generated sample against real data.
 
 permutation_test       the pooled permutation test of "same law": exact for
                        every n, N and law when the pooled rows are
-                       exchangeable (manuscript Proposition 5; the counting
+                       exchangeable (manuscript Proposition 7; the counting
                        argument is machine-checked in
                        formal/CertgenFormal/Exchangeable.lean).
 same_law_test          the same, with the standardiser fitted on real rows
@@ -12,7 +12,7 @@ same_law_test          the same, with the standardiser fitted on real rows
 minimum_detectable_shift
                        the smallest translation that the test detects at
                        (alpha, power), from the exact moments of
-                       certgen.moments (Proposition 6).
+                       certgen.moments (Proposition 8).
 equivalence_test       H0: W2(P, Q) >= delta0 against H1: W2(P, Q) < delta0
                        on the scale of the laws. With correction = 0 it uses
                        only W2^2 <= E D^2 (convexity) and is valid for every

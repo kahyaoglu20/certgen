@@ -1,14 +1,14 @@
-"""Worked examples on synthetic Gaussian copulas (Section 3).
+"""Worked examples on synthetic Gaussian copulas (Sections 2 and 4.5, Appendix B.9).
 
 floor_law            floor law of a six-dimensional copula (N = 4000, seed 6,
                      n_rep = 20): C, d_eff and its interval, R^2 and both
-                     specification p-values (Section 3.5);
+                     specification p-values (Section 2, Appendix B.9);
 sliced_exponent      the effective exponent of sliced W2 on the same data
-                     (Section 3.4);
+                     (Section 2);
 unbiased_statistics  fraction of the null replicates of the energy distance
                      and of the MMD that are zero after clipping, on a
                      standardised eight-dimensional copula (N = 4000,
-                     n in {125, 500, 2000}, 100 replicates; Section 3.4);
+                     n in {125, 500, 2000}, 100 replicates; Section 4.5);
 sliced_same_law      ratio of sliced W2 to exact W2 between two independent
                      samples of 1000 standard normal points in dimension 64:
                      both estimate zero, and the comparison that decides
@@ -81,7 +81,7 @@ def sliced_same_law():
 def main():
     t0 = time.time()
     out = {"_definition": ("worked examples on synthetic Gaussian copulas "
-                           "quoted in Section 3")}
+                           "quoted in Sections 2 and 4.5 and Appendix B.9")}
     print("floor law and sliced exponent")
     out["floor_law"], out["sliced_exponent"] = floor_law_example()
     print("unbiased statistics")

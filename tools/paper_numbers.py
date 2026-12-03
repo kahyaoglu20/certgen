@@ -135,6 +135,77 @@ def floor_section():
     }
 
 
+KT_NAMES = {"independent": "independent columns", "reverse": "reversed",
+            "dilation": "dilation (family)", "low rank": "low rank"}
+
+
+def knowntruth_section():
+    """The corrected distance off the family, where W2^2 is exact (Section 3.5, B.2)."""
+    r = load("debiasing_known_truth.json")
+    C = {c["case"]: c for c in r["cases"]}
+    lo_n, hi_n = min(r["n_grid"]), max(r["n_grid"])
+    pair = [x for k in ("independent", "reverse") for x in C[k]["rows"]]
+    low, dil = C["low rank"]["rows"], C["dilation"]["rows"]
+
+    def at(rows, n):
+        return next(x for x in rows if x["n"] == n)
+
+    def drift(rows):
+        a, b = at(rows, hi_n // 4), at(rows, hi_n)
+        d = b["theta_minus_w2"] - a["theta_minus_w2"]
+        return d, d / np.hypot(a["theta_minus_w2_se"], b["theta_minus_w2_se"])
+
+    body = []
+    for k in ("dilation", "independent", "reverse", "low rank"):
+        c = C[k]
+        a, b = at(c["rows"], lo_n), at(c["rows"], hi_n)
+        w2 = c["w2sq"]
+        body.append([KT_NAMES[k], f2(c["scale_ratio"]),
+                     f2(a["relative_floor"]), f2(b["relative_floor"]),
+                     f2(a["bias_over_correction"]), f2(b["bias_over_correction"]),
+                     spct1(a["theta_minus_w2"] / w2), spct1(b["theta_minus_w2"] / w2),
+                     spct1(a["arith_minus_w2"] / w2), spct1(b["arith_minus_w2"] / w2),
+                     f2(c["slope_d2_on_correction"])])
+    head = (" & & \\multicolumn{2}{c}{relative floor} & \\multicolumn{2}{c}{$b_n/g_n$}"
+            " & \\multicolumn{2}{c}{geometric} & \\multicolumn{2}{c}{arithmetic} & \\\\\n"
+            "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}\n"
+            f"case & scale ratio & {lo_n} & {thousands(hi_n)} & {lo_n} & {thousands(hi_n)}"
+            f" & {lo_n} & {thousands(hi_n)} & {lo_n} & {thousands(hi_n)} & slope")
+    table = "\n".join(["\\begin{tabular}{lrrrrrrrrrr}", "\\toprule", head + " \\\\",
+                       "\\midrule"] + [" & ".join(row) + " \\\\" for row in body]
+                      + ["\\bottomrule", "\\end{tabular}"])
+    d_low, z_low = drift(low)
+    d_ind, z_ind = drift(C["independent"]["rows"])
+    d_dil, z_dil = drift(dil)
+    return {
+        "kt_reps": str(r["replicates"]),
+        "kt_n_hi": thousands(hi_n),
+        "kt_n_quarter": thousands(hi_n // 4),
+        "kt_lam": f2(r["lam_dilation"]),
+        "kt_w2": f2(C["independent"]["w2sq"]),
+        "kt_dil_maxz": f1(max(abs(x["theta_minus_w2"]) / x["theta_minus_w2_se"] for x in dil)),
+        "kt_ind_err": pct1_span([abs(x["theta_minus_w2"]) / C["independent"]["w2sq"]
+                                 for x in pair]),
+        "kt_ind_arith": pct1_span([abs(x["arith_minus_w2"]) / C["independent"]["w2sq"]
+                                   for x in pair]),
+        "kt_ind_bg": span([x["bias_over_correction"] for x in pair], f2),
+        "kt_ind_bmin": span([x["bias_over_min_floor"] for x in pair], f1),
+        "kt_ind_r": span([x["min_over_max_floor"] for x in pair], f2),
+        "kt_low_err_hi": pct1(abs(at(low, lo_n)["theta_minus_w2"]) / C["low rank"]["w2sq"]),
+        "kt_low_err_lo": pct1(abs(at(low, hi_n)["theta_minus_w2"]) / C["low rank"]["w2sq"]),
+        "kt_low_share": pct_span([1 - x["bias_over_correction"] for x in low]),
+        "kt_low_bmin": span([x["bias_over_min_floor"] for x in low], f2),
+        "kt_low_raw": pct1_span([x["bias"] / C["low rank"]["w2sq"] for x in low]),
+        "kt_low_relf_lo": f1(at(low, lo_n)["relative_floor"]),
+        "kt_low_relf_hi": f1(at(low, hi_n)["relative_floor"]),
+        "kt_low_slope": f2(C["low rank"]["slope_d2_on_correction"]),
+        "kt_low_drift": f2(d_low), "kt_low_drift_z": f1(z_low),
+        "kt_ind_drift": f2(d_ind), "kt_ind_drift_z": f1(z_ind),
+        "kt_dil_drift_z": f1(abs(z_dil)),
+        "table_knowntruth": table,
+    }
+
+
 # --------------------------------------------------------------------------
 # Section 4: tests
 
@@ -147,7 +218,7 @@ CALIB_LAWS = {"gaussian_d8": "Gaussian, $d = 8$",
 
 
 def calibration_section():
-    """Same-law tests against the ratio N/n (Sections 3.5 and 4.1, B.2)."""
+    """Same-law tests against the ratio N/n (Sections 3.6 and 4.1, B.3)."""
     c = load("same_law_calibration.json")
     cells = c["cells"]
     n = c["n_per_side"]
@@ -196,7 +267,7 @@ def _atoms(law):
 
 
 def leakage_section():
-    """Operating characteristics of the copying test (Section 4.4, B.4)."""
+    """Operating characteristics of the copying test (Section 4.4, B.5)."""
     t = load("leakage_test.json")
     rows = t["rows"]
 
@@ -241,7 +312,7 @@ def leakage_section():
 
 
 def regime_section():
-    """Exponents of discrete, mixed, clustered and regular laws (3.6, B.6)."""
+    """Exponents of discrete, mixed, clustered and regular laws (3.7, B.8)."""
     r = load("regime_laws.json")
     rows_in = r["rows"]
     rows = []
@@ -275,7 +346,7 @@ def regime_section():
 
 
 def statterm_section():
-    """The statistical term against its bracket (Section 9.2, B.10)."""
+    """The statistical term against its bracket (Section 9.2, B.12)."""
     s = load("statistical_term.json")
     rows = s["rows"]
     frac = [1.0 / r["ratio_r_over_S"] for r in rows]       # dual lower bound / upper end
@@ -297,7 +368,7 @@ def statterm_section():
 
 
 def tables_section():
-    """Transfer of the isotropic reference tables to other laws (App. B.9)."""
+    """Transfer of the isotropic reference tables to other laws (App. B.11)."""
     sm = load("transfer_smooth_laws.json")["band_residual_summary"]
     fam = load("transfer_probe.json")["families"]
     lat = fam["lattice"]["band_range"] + fam["mixed_type"]["band_range"]
@@ -313,7 +384,7 @@ def tables_section():
 
 
 def ot_section():
-    """Cost of one exact two-sample distance (Section 3.7)."""
+    """Cost of one exact two-sample distance (Sections 3.8 and 11)."""
     o = load("ot_cost.json")
     top = max(c["n"] for c in o["cells"])
     big = [c for c in o["cells"] if c["n"] == top]
@@ -322,25 +393,65 @@ def ot_section():
         "ot_sec": span([c["seconds_median"] for c in big], lambda x: rnd(x, 0)),
         "ot_gb": f2(big[0]["cost_matrix_GB"]),
         "ot_exp": span(list(o["time_exponent_in_n_(n>=1024)"].values()), f1),
+        **ot_laws_section(),
+    }
+
+
+def ot_laws_section():
+    """Cost of one exact distance between samples of two different laws,
+    against samples of one law (Sections 3.8 and 11)."""
+    o = load("ot_cost_laws.json")
+    cells = sorted(o["cells"], key=lambda c: c["n"])
+    top, first = cells[-1], cells[0]
+    ratio = top["time_ratio_to_same_law"]
+    sec = top["seconds_median"]
+    # different laws are slower at every size, and more so at larger sizes
+    for k in ("independent", "low rank"):
+        r = [c["time_ratio_to_same_law"][k] for c in cells]
+        assert min(r) > 1 and all(a < b for a, b in zip(r, r[1:]))
+    return {
+        "otl_n": thousands(top["n"]),
+        "otl_n_lo": thousands(first["n"]),
+        "otl_d": str(o["d"]),
+        "otl_ratio_ind": rnd(ratio["independent"], 0),
+        "otl_ratio_low": rnd(ratio["low rank"], 0),
+        "otl_ratio_low_lo": rnd(first["time_ratio_to_same_law"]["low rank"], 0),
+        "otl_sec_same": rnd(sec["same law"], 1),
+        "otl_sec_low": rnd(sec["low rank"], 0),
     }
 
 
 def matching_section():
-    """The bipartite matching constant on the unit square (Section 3.7)."""
+    """The bipartite matching constant on the unit square (Section 3.8)."""
     m = load("matching_constants.json")
     return {"matching_slope": f3(m["square_slope_in_log_n"]),
             "matching_slope_se": f3(m["square_slope_se"])}
 
 
 STAT_NAMES = (("w2sq", "$\\Dsq$"), ("energy_u", "energy"), ("mmd2_u", "MMD$^2$"),
-              ("sliced_w2", "sliced $\\Wtwo$"), ("sinkhorn", "Sinkhorn"))
+              ("sliced_w2", "sliced $\\Wtwo$"), ("sinkhorn", "Sinkhorn"),
+              ("c2st", "classifier"), ("mmdagg", "MMDAgg"))
 OT_STATS, OTHER_STATS = ("w2sq", "sinkhorn"), ("energy_u", "mmd2_u", "sliced_w2")
+BASELINES = ("c2st", "mmdagg")
+
+
+def _statistic_rows():
+    """The rows of statistic_comparison.json with the power of the classifier
+    test and of MMDAgg on the same draws (statistic_baselines.json) merged in."""
+    c = load("statistic_comparison.json")
+    b = {(r["kind"], r["name"], r["value"]): r for r in load("statistic_baselines.json")["rows"]}
+    rows = []
+    for r in c["rows"]:
+        x = b[(r["kind"], r["name"], r["value"])]
+        assert x["trials"] == c["trials"] and x["w2sq_power_stored"] == r["power"]["w2sq"]
+        rows.append({**r, "power": {**r["power"], **x["power"]},
+                     "c2st_accuracy": x["c2st_mean_accuracy"]})
+    return c, rows
 
 
 def statistics_section():
     """Power of the permutation test by statistic (Section 4.5)."""
-    c = load("statistic_comparison.json")
-    rows_in = c["rows"]
+    c, rows_in = _statistic_rows()
     family = {"null": "null", "translation": "translation", "contraction": "contraction",
               "shrinkage": "dependence"}
     rows = []
@@ -362,6 +473,7 @@ def statistics_section():
         assert len(hit) == 1, (kind, name, value)
         return hit[0]["power"]
     null = get("synthetic", "null", 0.0)
+    five = [s for s, _ in STAT_NAMES if s not in BASELINES]
     tr, shr = get("synthetic", "translation", 1.0), get("synthetic", "shrinkage", 1.0)
     t2n = min(int(r["value"]) for r in rows_in if r["kind"] == "table")
     t2 = [r["power"] for r in rows_in if r["kind"] == "table"
@@ -371,8 +483,8 @@ def statistics_section():
         "stat_d": str(c["d"]),
         "stat_n": str(c["n_synthetic"]),
         "stat_trials": str(c["trials"]),
-        "stat_null_lo": pct1(min(null.values())),
-        "stat_null_hi": pct1(max(null.values())),
+        "stat_null_lo": pct1(min(null[s] for s in five)),
+        "stat_null_hi": pct1(max(null[s] for s in five)),
         "stat_mc_se": pct1(np.sqrt(0.05 * 0.95 / c["trials"])),
         "stat_tr_w2": f2(tr["w2sq"]),
         "stat_tr_other": span([tr[s] for s in ("energy_u", "mmd2_u", "sliced_w2", "sinkhorn")], f2),
@@ -382,11 +494,100 @@ def statistics_section():
         "stat_t2_ot": span([p[s] for p in t2 for s in OT_STATS], f2),
         "stat_t2_other": span([p[s] for p in t2 for s in OTHER_STATS], f2),
         "table_statistics": table,
+        **baseline_results(rows_in, get, c["trials"]),
+    }
+
+
+def baseline_results(rows_in, get, trials):
+    """The numbers the text quotes for the classifier test and MMDAgg (Section
+    4.5); the assertions are the claims of the text."""
+    null = get("synthetic", "null", 0.0)
+    tr, shr = get("synthetic", "translation", 1.0), get("synthetic", "shrinkage", 1.0)
+    con = get("synthetic", "contraction", 0.5)
+    tables = [r["power"] for r in rows_in if r["kind"] == "table"]
+    t2 = [r["power"] for r in rows_in if r["kind"] == "table" and r["name"].endswith("|T2")]
+    alt = [r["power"] for r in rows_in if not (r["kind"] == "synthetic" and r["name"] == "null")]
+    # MMDAgg was at least as powerful as D^2 on every alternative, within two
+    # Monte Carlo standard errors of a difference of two rates
+    assert all(p["mmdagg"] >= p["w2sq"] - 2 * np.sqrt(2 * 0.25 / trials) for p in alt)
+    assert shr["mmdagg"] >= shr["w2sq"] and con["mmdagg"] > 2 * con["w2sq"]
+    # the classifier test was the weakest of the seven against translation,
+    # below D^2 against dependence, and detected every table alternative
+    assert all(p["c2st"] == min(p.values()) for p in
+               [r["power"] for r in rows_in if r["kind"] == "synthetic" and r["name"] == "translation"])
+    assert shr["c2st"] < shr["w2sq"] and min(p["c2st"] for p in tables) >= 0.95
+    return {
+        "base_null_c2st": pct1(null["c2st"]),
+        "base_null_mmdagg": pct1(null["mmdagg"]),
+        "base_shr_w2": f2(shr["w2sq"]),
+        "base_shr_mmdagg": f2(shr["mmdagg"]),
+        "base_shr_c2st": f2(shr["c2st"]),
+        "base_tr_mmdagg": f2(tr["mmdagg"]),
+        "base_tr_c2st": f2(tr["c2st"]),
+        "base_con_w2": f2(con["w2sq"]),
+        "base_con_mmdagg": f2(con["mmdagg"]),
+        "base_t2_mmdagg": span([p["mmdagg"] for p in t2], f2),
+        "base_tables_c2st": span([p["c2st"] for p in tables], f2),
+    }
+
+
+def highdim_section():
+    """The variance rule in high dimension (Section 5.2, App. B.7)."""
+    r = load("variance_rule_high_dim.json")
+    gauss = [x for x in r["rows"] if x["setting"] == "gaussian"]
+    dig = [x for x in r["rows"] if x["setting"] == "digits"][0]
+    k = max(len(x["n"]) for x in r["rows"])
+    body = []
+    for x in gauss + [dig]:
+        name = "Gaussian" if x["setting"] == "gaussian" else "\\texttt{digits}"
+        ratios = [f2(v) for v in x["observed_over_extrapolated"]]
+        ratios += ["---"] * (k - len(ratios))
+        body.append([name, str(x["d"]), f"{thousands(x['n'][0])}--{thousands(x['n'][-1])}",
+                     signed(x["slope_log_sd"], 2)] + ratios)
+    head = (" & & & & \\multicolumn{" + str(k) + "}{c}{observed / extrapolated spread} \\\\\n"
+            "\\cmidrule(lr){5-" + str(4 + k) + "}\n"
+            "law & $d$ & $n$ & slope & "
+            + " & ".join(["$n_0$"] + [f"${2 ** i}n_0$" for i in range(1, k)]))
+    table = "\n".join(["\\begin{tabular}{lrrr" + "c" * k + "}", "\\toprule", head + " \\\\",
+                       "\\midrule"] + [" & ".join(b) + " \\\\" for b in body]
+                      + ["\\bottomrule", "\\end{tabular}"])
+    fpc = 1 - np.sqrt(1 - max(dig["n"]) / dig["rows_total"])
+    return {
+        "hd_reps": str(r["replicates"]),
+        "hd_digits_rows": thousands(dig["rows_total"]),
+        "hd_digits_d": str(dig["d"]),
+        "hd_digits_fpc": pct0(fpc),
+        "table_highdim": table,
+        **highdim_results(r, gauss, dig),
+    }
+
+
+def highdim_results(r, gauss, dig):
+    """The numbers the text quotes from the high-dimensional check."""
+    slopes = [x["slope_log_sd"] for x in gauss]
+    later = [v for x in gauss for v in x["observed_over_extrapolated"][1:]]
+    top = max(gauss, key=lambda x: x["d"])
+    low_last = [x["observed_over_extrapolated"][-1] for x in gauss if x["d"] < top["d"]]
+    assert max(later) < 1.2 and min(later) > 0.75        # the claim of the text
+    return {
+        "hd_dims": _list_words([str(x["d"]) for x in gauss]),
+        "hd_d_top": str(top["d"]),
+        "hd_n_lo": thousands(gauss[0]["n"][0]),
+        "hd_n_hi": thousands(gauss[0]["n"][-1]),
+        "hd_slope_lo": signed(min(slopes), 2),
+        "hd_slope_hi": signed(max(slopes), 2),
+        "hd_ratio": span(later, f2),
+        "hd_ratio_top": span(top["observed_over_extrapolated"][1:], f2),
+        "hd_ratio_low_last": span(low_last, f2),
+        "hd_ratio_se": pct0(1 / np.sqrt(r["replicates"] - 1)),
+        "hd_digits_slope": signed(dig["slope_log_sd"], 2),
+        "hd_digits_ratio": span(dig["observed_over_extrapolated"][1:], f2),
+        "hd_digits_n": f"{thousands(dig['n'][0])} to {thousands(dig['n'][-1])}",
     }
 
 
 def ppc_vae_section():
-    """Tightness of the plan-pullback bounds on trained VAEs (Section 9.3, B.11)."""
+    """Tightness of the plan-pullback bounds on trained VAEs (Section 9.3)."""
     s = load("plan_pullback_vae.json")["summary"]
     assert s["all_ppc_valid"] and s["all_direct_valid"]      # bounds, as the text says
     return {
@@ -401,8 +602,8 @@ def ppc_vae_section():
 
 def ppc_cost_section():
     """Cost of the plan-pullback bound against the exact output-space distance
-    (Section 9.3, App. B.11, Table tab:ppccost); the assertions are the claims
-    of the text. Span keys are for the paper, _lo/_hi keys for the letter."""
+    (Section 9.3, App. B.13, Table tab:ppccost); the assertions are the claims
+    of the text."""
     import re as _re
     a = load("plan_pullback_cost.json")
     rows, k = a["rows"], a["latent_dim"]
@@ -494,7 +695,6 @@ def ppc_cost_section():
                             ("ppc_slow_low", [1.0 / r["speedup_total"] for r in low], f1),
                             ("ppc_tot_lin", [r["speedup_total"] for r in lin], f2)):
         out[name] = span(vals, fmt)
-        out[name + "_lo"], out[name + "_hi"] = fmt(min(vals)), fmt(max(vals))
     return out
 
 
@@ -602,7 +802,7 @@ def reporting_section():
 
 
 def copula_section():
-    """Worked examples on Gaussian copulas (Sections 2, 4.5, 5.3)."""
+    """Worked examples on Gaussian copulas (Sections 2 and 4.5, App. B.9)."""
     c = load("copula_examples.json")
     law, sl, ss = c["floor_law"]["law"], c["sliced_exponent"], c["sliced_same_law"]
     assert not law["admissible"]                                   # the text says so
@@ -619,7 +819,7 @@ def copula_section():
 
 
 def stress_section():
-    """Implementation checks through certgen.evaluate (Sections 4.4, 5.2, 5.3)."""
+    """Implementation checks through certgen.evaluate (Sections 4.4 and 5.2, App. B.9)."""
     s = load("stress_tests.json")
     mem, fresh = s["memorisation"]["memoriser_subset"], s["memorisation"]["fresh_draw"]
     assert not mem["valid"] and fresh["valid"]                 # the text says so
@@ -680,7 +880,7 @@ def variance_section():
 
 
 def detectability_section():
-    """The minimum detectable shift against measured power (Section 4.2, B.3)."""
+    """The minimum detectable shift against measured power (Section 4.2, B.4)."""
     d = load("detectability.json")
     cells, tests = d["cells"], d["tests"]
     oracle = [c["predictions"]["top eigenvector"]["oracle_power"] for c in cells]
@@ -888,7 +1088,7 @@ def _law_name(law):
 
 
 def spec_smooth_section():
-    """The specification tests end to end on smooth laws (Section 5.3, B.7)."""
+    """The specification tests end to end on smooth laws (App. B.9)."""
     s = load("curvature_test_size.json")
     cells = {c["law"]: c for c in s["cells"]}
     iso = [cells[k] for k in ("gaussian_d3", "gaussian_d4", "gaussian_d6")]
@@ -991,21 +1191,33 @@ def trained_section():
     n_models = len(gens) * len(P["seeds"])
     n_pairs = n_models * (n_models - 1) // 2
 
-    # the classes at the largest size: debiased squared distance and dispersion
+    # the classes at the largest size: debiased squared distance, relative
+    # floor and scale ratio
+    # the range over the seeds goes on a line of its own below the mean
     rows = []
     for g in gens:
-        row = [GEN_NAMES[g]]
+        row, below = [GEN_NAMES[g]], [""]
         for tag in cells:
-            ms = [m["by_n"][top] for m in C[tag]["models"] if m["gen"] == g]
+            mods = [m for m in C[tag]["models"] if m["gen"] == g]
+            ms = [m["by_n"][top] for m in mods]
             deb = [m["debiased_mean"] for m in ms]
-            disp = np.mean([m["dispersion_ratio"] for m in ms])
-            rng = "" if g == "copula" else f" [{f3(min(deb))}, {f3(max(deb))}]"
-            row.append(f"{f3(np.mean(deb))}{rng}")
-            row.append(f2(disp))
+            relf = np.mean([m["relative_floor"] for m in ms])
+            scale = np.mean([m["scale_ratio"] for m in mods])
+            row += [f3(np.mean(deb)), f2(relf), f2(scale)]
+            below += [f"[{f3(min(deb))}, {f3(max(deb))}]", "", ""]
         rows.append(row)
-    header = ["generator"] + [h for tag in cells
-                              for h in (f"\\texttt{{{tag}}}", "disp.")]
-    table = tabular("l" + "rc" * len(cells), header, rows)
+        if g != "copula":
+            rows.append(below)
+    header = (" & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{\\texttt{{{tag}}}}}"
+                                  for tag in cells) + " \\\\\n"
+              + "".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}"
+                        for i in range(len(cells))) + "\n"
+              + "generator & " + " & ".join("debiased & rel.\\ floor & scale"
+                                             for _ in cells))
+    table = "\n".join(["\\begin{tabular}{l" + "rcc" * len(cells) + "}", "\\toprule",
+                       header + " \\\\", "\\midrule"]
+                      + [" & ".join(r) + " \\\\" for r in rows]
+                      + ["\\bottomrule", "\\end{tabular}"])
 
     # permutation test of each model against the data
     dist = {tag: sum(e["report"]["p_hi"] <= P["alpha"] for e in C[tag]["evaluate"])
@@ -1050,6 +1262,43 @@ def trained_section():
     train = t["training"]
     secs = {g: float(np.median([r["train_seconds"] for r in train if r["gen"] == g]))
             for g in gens}
+
+    # the corrected distance across sizes (release 5.0.0)
+    cor = {tag: C[tag]["corrected"] for tag in cells}
+    first, last = cells[0], cells[1:]
+    assert first == "letter:E1"
+    scale = {g: [cor[tag]["classes"][g]["scale_ratio"] for tag in cells] for g in gens}
+    lcls = cor[first]["classes"]
+    drift_l = [lcls[g]["drift_over_mdd"] for g in gens]
+    drift_o = [cor[tag]["classes"][g]["drift_over_mdd"] for tag in last for g in gens]
+    slope_l = [m["slope"] for m in cor[first]["models"]]
+    slope_o = [m["slope"] for tag in last for m in cor[tag]["models"]]
+    lo_n, hi_n = str(min(P["n_grid"])), top
+    ss = S["sign_stability"]
+    assert ss["flips_between_ends"] == 0 and ss["flips_between_two_sizes"] == 0
+    assert all(d > 1 for d in drift_l) and max(abs(d) for d in drift_o) < 1
+    below = [g for g in gens if max(scale[g]) < 0.81]          # the warning threshold
+    assert below == ["vae"]
+    new = {
+        "trained_scale_vae": span(scale["vae"], f2),
+        "trained_scale_ddpm": span(scale["ddpm"], f2),
+        "trained_scale_gmm": span(scale["gmm"], f2),
+        "trained_scale_copula": span(scale["copula"], f2),
+        "trained_letter_scale": span([lcls[g]["scale_ratio"] for g in gens], f2),
+        "trained_letter_relf": span([lcls[g]["relative_floor"][hi_n] for g in gens], f2),
+        "trained_cop_relf_lo": f2(lcls["copula"]["relative_floor"][lo_n]),
+        "trained_cop_relf_hi": f2(lcls["copula"]["relative_floor"][hi_n]),
+        "trained_drift_letter": span(drift_l, f1),
+        "trained_drift_rel_letter": pct_span([lcls[g]["drift_relative"] for g in gens]),
+        "trained_drift_z_letter": span([lcls[g]["max_abs_drift_z"] for g in gens],
+                                       lambda x: rnd(x, 0)),
+        "trained_slope_letter": span(slope_l, f2),
+        "trained_drift_other": f2(max(abs(d) for d in drift_o)),
+        "trained_slope_other": span(slope_o, f2),
+        "trained_mdd_letter": f2(cor[first]["mdd_top"]),
+        "trained_ends_pairs": str(ss["pairs_resolvable_at_ends"]),
+        "trained_two_pairs": thousands(ss["pairs_resolvable_at_two_sizes"]),
+    }
     V, D = P["generators"]["vae"], P["generators"]["ddpm"]
     return {
         "n_trained_cells": word(len(cells)),
@@ -1121,6 +1370,7 @@ def trained_section():
         "trained_secs_ddpm": thousands(round(secs["ddpm"])),
         "trained_secs_gmm": f1(secs["gmm"]),
         "trained_eval_perm": str(P["eval_perm"]),
+        **new,
     }
 
 
@@ -1145,13 +1395,27 @@ def certify_section():
     }
 
 
-SECTIONS = (floor_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
+def formal_section():
+    """The Lean developments (Section 10 and Appendix C)."""
+    br = load("lean_bridge_build.json")
+    ps = br["paper_statements"]
+    assert ps["names"] == ps["pinned"]
+    classical = ps["axioms"]["propext, Classical.choice, Quot.sound"]
+    return {
+        "lean_bridge_modules": str(len(br["modules"])),
+        "lean_statements": str(ps["pinned"]),
+        "lean_statements_classical": str(classical),
+        "lean_statements_fewer": word(ps["pinned"] - classical),
+    }
+
+
+SECTIONS = (floor_section, knowntruth_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
             tables_section, ot_section, statterm_section, level_section, calibration_section, detectability_section, variance_section,
-            statistics_section,
+            statistics_section, highdim_section,
             equivalence_section, spec_section, skill_section,
             spec_smooth_section, benchmark_section, halffit_section, atlas_section,
             interval_section,
-            trained_section, certify_section)
+            trained_section, certify_section, formal_section)
 
 
 def all_numbers() -> dict:
@@ -1167,21 +1431,27 @@ def all_numbers() -> dict:
 
 # Design parameters and conventions stated in the manuscript itself.
 DESIGN_PARAMETERS = {
-    "0.05": "significance level; latent mean shift (App. B.11)", "0.80": "power", "0.90": "interval level",
+    "38": "exact assignment cost after y -> y^3 in the proof of Proposition 3 (App. A)",
+    "50": "exact assignment cost after y -> y^3 in the proof of Proposition 3 (App. A)",
+    "0.05": "significance level; latent mean shift (App. B.13); share of variance (App. B.7)", "0.80": "power", "0.90": "interval level",
     "0.975": "normal quantile index", "0.5": "margin in floors; distance ratio",
     "1.5": "margin in floors", "0.25": "squared ratio", "0.6": "correlation",
     "0.159": "1/(2 pi), cited constant", "0.2": "exponent",
-    "4.0": "software version 4.0.1 (and release 4.0.0, which added the Lean proofs)", "64": "first grid point N/64",
+    "4.0": "release 4.0.0, which added the Lean proofs", "5.0": "software version 5.0.0",
+    "64": "first grid point N/64",
     "512": "projections of sliced W2",
     "0.95": "threshold on R^2 of the floor-law fit",
     "95": "level of the Clopper-Pearson interval",
-    "0.1": "standard deviation of the decoder biases (App. B.11)",
-    "1.1": "scale of the second latent sample (App. B.11)",
+    "0.1": "standard deviation of the decoder biases (App. B.13)",
+    "1.1": "scale of the second latent sample (App. B.13)",
+    "0.81": "scale ratio below which the report warns (lambda = 0.9)",
+    "0.9": "correlation of the laws of Table 1 (Section 3.5, App. B.2)",
 }
 
 # Figures quoted from cited works, with the citation key.
 CITED_FIGURES = {
     "3.2": "dufour2026", "75": "card2020", "2000": "card2020",
+    "3.3": "delbarioloubes2019 (Theorem 3.3)",
 }
 
 

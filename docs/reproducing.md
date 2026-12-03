@@ -68,6 +68,9 @@ floating-point platforms, which concerns the trained-decoder study and the
 trained-generator study; and the cost study of the plan-pullback bound
 records wall times, so it runs last and alone, and its times describe the
 processor it ran on. The claims checked are listed in `tools/reproduce.py`.
+The timing of assignments between samples of different laws
+(`ot_cost_laws.py`) also runs last and alone; its times and their ratios
+are not compared.
 
 To regenerate a single artifact in place, run its script, for example
 

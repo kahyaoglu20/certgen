@@ -9,12 +9,21 @@ and compared through
 
 For generators whose laws differ from the data law, the central limit theorem
 of del Barrio and Loubes (2019) linearises each D^2 through optimal
-potentials, so sd(Delta) = sigma_AB n^{-1/2} (1 + o(1)) under moment
-conditions, whatever the dimension: dimension enters the bias of D^2, not
-its leading fluctuation. From a pilot at size n0 the minimum detectable
+potentials, so sd(Delta) = sigma_AB n^{-1/2} (1 + o(1)) whatever the
+dimension: dimension enters the bias of D^2, not its leading fluctuation.
+Their L2 linearisation (Theorem 3.3) holds when the data law and both
+generators have moments of order 4 + delta and positive densities on the
+interiors of their convex supports; on discrete and mixed tables the scaling
+is an empirical finding. From a pilot at size n0 the minimum detectable
 difference therefore scales as
 
     MDD(n) = MDD(n0) sqrt(n0 / n),     n*(Delta) = n0 (MDD(n0) / Delta)^2.
+
+Delta is a difference in the target theta_n(A, B) = E of the paired
+difference of corrected distances, which equals the difference of the
+squared distances W2^2 only on the scalar-affine family; off it the target
+carries residual biases that decay no faster than the floors. The precision
+of the rule does not depend on the dimension; the target can.
 
 The rule needs fourth moments; `tail_diagnostic` reports the evidence
 against them (a small Hill index of the distances from the median, or a few

@@ -1,41 +1,105 @@
 # CertgenFormal
 
 Lean 4 proofs of the formal statements of *How Many Samples Does a
-Generative Evaluation Need?*. The main development has no dependencies and
-builds on Lean 4.15.0 without warnings; `bridge/` is a separate project that
-instantiates it over the real numbers of Mathlib v4.15.0 and proves the
-results that need real analysis or Mathlib's measure theory.
+Generative Evaluation Need?* (release 5.0.0). There are two Lean projects:
 
-The manuscript contains two kinds of claim: theorems, which follow from
-stated hypotheses, and measurements (rejection rates, coverages, powers,
-fitted exponents, tightness ratios), which no proof assistant can establish.
-`CertgenFormal/Boundary.lean` states the boundary between the two and lists
-every measured quantity that is deliberately not formalised.
+* the **core**, `CertgenFormal/`, which has no dependencies and builds on
+  Lean 4.15.0 from a trusted base of a few class declarations;
+* the **bridge**, `bridge/`, which depends on Mathlib v4.15.0. It discharges
+  the trusted base over the real numbers and proves the statements that
+  need real analysis, inner product spaces, measure theory or Birkhoff's
+  theorem.
 
-## What is proved
+`bridge/BridgePaper.lean` names every formal statement of the paper after
+its number, for example `CertgenBridge.Paper.proposition_3` and
+`CertgenBridge.Paper.corollary_1_distance`. Each name is an alias of the
+theorem that proves the statement, and the hypotheses are those of that
+theorem.
 
-| manuscript | result | file | assumed; not formalised |
+| project | pinned with `#guard_msgs` | warnings | `sorry` |
 | --- | --- | --- | --- |
-| Proposition 1 | a discrepancy between distinct objects is positive; an unbiased estimator of a discrepancy that vanishes on the diagonal takes negative values | `Discrepancy.lean` | metric laws; that two samples of an atomless law coincide with probability zero |
-| Proposition 2 | the scalar-affine identity for every assignment; the optimal assignment is invariant; the minimum transforms affinely; the translation identity | `bridge/BridgeAffine.lean` | R^d with squared Euclidean cost |
-| Proposition 3 | under a law-preserving exchange of the two samples, the antisymmetric cross term has mean zero and is uncorrelated with the symmetric distance; mean and variance of the translated distance | `Moments.lean` | expectation interface; the value Var L = 2 v'Σv/n |
-| Proposition 5 | the pooled permutation p-values are exact for an exchangeable vector of statistics, in the code's form (1 + #{b : T_b ≥ T_0})/(B + 1); a general version for invariance under a family of index permutations | `Exchangeable.lean` | expectation interface; that random permutations of an exchangeable pool give an exchangeable vector (Hemerik and Goeman, 2018) |
-| Section 4.1 | the counting lemma of Monte Carlo p-values; the floor 1/(B + 1); B ≥ 19 before p ≤ 0.05 is attainable | `MonteCarlo.lean` | ordered field with division |
-| Section 5.1 | the power algebra of the minimum detectable difference; fifty-percent power of the two-standard-deviation rule; the severity bounds; models of the quantile interface by the standard Gaussian, logistic and uniform laws | `Quantile.lean`, `Severity.lean`, `bridge/Bridge.lean`, `bridge/BridgeGaussian.lean` | a symmetric distribution function whose quantile inverts it and is monotone on (0, 1) |
-| Proposition 9 | sensitivity of the prescription, as identities in log coordinates; the sizing interface returns a value only for an admissible profile | `Sizing.lean`, `Gate.lean` | ordered field |
-| Proposition 10 | a certificate whose statistical term exceeds the data scale is no better than the constant baseline; the two-sample surrogate bounds the statistical term only up to a factor of two | `Vacuity.lean`, `Probability.lean` | ordered field, metric laws; the bound E S² ≤ φ₂(N) |
-| Lemma 1, Proposition 11 | the pushforward of a coupling is a coupling; the plan-pullback bound for any bijection; its comparison with the Lipschitz bound | `Population.lean`, `Pullback.lean` | none |
-| Section 6.1 | the mean is the optimal constant generator; no detector separates equal laws | `Probability.lean` | expectation interface |
-| Section 3.7 | between two uniform empirical measures of equal size the transport problem is solved by an assignment (Birkhoff's theorem from Mathlib) | `Kantorovich.lean`, `bridge/BridgeKantorovich.lean` | none beyond Mathlib |
-| Section 5.3 | endpoint propagation and width growth of the prescription interval | `Interval.lean` | ordered field |
+| core | 61 results | 0 | none |
+| bridge | 70 named statements of the paper, in 14 modules | 0 | none |
 
-`Skill.lean` and `Analysis.lean` prove properties of the distance-scale
-skill score of release 3.3 (scale invariance, monotonicity, its limits as
-the floor vanishes); the score of version 4.0.0 is on the squared scale, and
-these results are kept but not used. In the Mathlib-free core the
-Kantorovich result is proved conditionally on the integral-optimum property
-`HasIntegralOptimum`, which the bridge proves over `Real` for every ground
-cost.
+The paper makes two kinds of claim:
+
+* **theorems**, which follow from stated hypotheses;
+* **measurements** (rejection rates, coverages, powers, fitted exponents,
+  tightness ratios), which no proof assistant can establish.
+
+`CertgenFormal/Boundary.lean` sets out the boundary between the two. It
+lists what is proved, what is assumed, which theorems of the literature are
+cited rather than proved, and which measured quantities are deliberately
+not formalised.
+
+## The statements of the paper
+
+Names are in `CertgenBridge.Paper`; files are under `bridge/` unless they
+start with `CertgenFormal/`.
+
+| statement | Lean names | proved in | hypotheses; cited |
+| --- | --- | --- | --- |
+| §3.1, `D²(X, Y) = W₂²(μ_n, ν_n)` | `notation_D2_eq_w2sq` | `BridgeEmpirical.lean` | none: the infimum over all couplings of the two empirical laws equals the assignment value, repeated points allowed |
+| Proposition 1 | `proposition_1_floor`, `proposition_1_sq_floor`, `proposition_1_self`, `proposition_1_unbiased`, `proposition_1_unbiased_finite` | `BridgeFloor.lean`, `BridgeBracket.lean`, `CertgenFormal/Discrepancy.lean` | an atomless probability measure on a normed space with a countable base (every `ℝ^p`), with the floors as Lebesgue integrals; for the second part, an integrable statistic with mean zero that is not almost surely constant |
+| Proposition 2 | `proposition_2_identity`, `proposition_2_assignments`, `proposition_2_minimum` | `BridgeAssignment.lean` (and `BridgeAffine.lean` for `ℝ^d`) | any real inner product space; `λ ≥ 0`, and `λ > 0` for the optimal assignments |
+| Proposition 3 | `proposition_3`, `proposition_3_general`, `proposition_3_size_two`, `proposition_3_dim_one`, `proposition_3_dim_one_cube`, `proposition_3_dim_one_cost` | `BridgeAssignment.lean` | `ℝ^p` with `p ≥ 2`, or any real inner product space of dimension at least two; samples of size two decide. In dimension one every non-decreasing map preserves every optimal assignment, and `y ↦ y³` is such a map that is not scalar-affine and does not transform the costs affinely |
+| Corollary 1 | `corollary_1_distance`, `corollary_1_plugin`, `corollary_1_floor`, `corollary_1_geometric`, `corollary_1_arithmetic` | `BridgeFamily.lean` | `λ ≥ 0`; only the means and spreads of the sample points enter. `W₂²(P, T#P)` is proved with a mean–spread bound (Cauchy–Schwarz), without Brenier's theorem |
+| Corollary 2 | `corollary_2`, `corollary_2_reversal`, `corollary_2_mew` | `BridgeFamily.lean` | `τ² > 0` |
+| Proposition 4 | `proposition_4`, `proposition_4_antisymmetry` | `BridgeFamily.lean`, `CertgenFormal/Moments.lean` | the exchange of the two samples preserves the law; the projections `⟨v, x_i − m⟩` are uncorrelated across points with second moment `v'Σv` |
+| Proposition 5 | `proposition_5_upper`, `proposition_5_one_sample`, `proposition_5_lower` | `BridgeBracket.lean` | each point of a sample has the stated law (no independence needed for the upper bound); the lower bound takes the triangle inequality of `W₂` between general laws as a hypothesis (gluing lemma, cited) |
+| Proposition 6 | `proposition_6_i`, `proposition_6_i_limit`, `proposition_6_ii`, `proposition_6_iii` | `BridgeBracket.lean` | the bracket of Proposition 5 |
+| §3.8, the assignment problem | `section_3_8_assignment`, `section_3_8_couplings` | `BridgeKantorovich.lean`, `BridgeEmpirical.lean`, `CertgenFormal/Kantorovich.lean` | Birkhoff's theorem (Mathlib) |
+| Proposition 7 | `proposition_7`, `proposition_7_lower` | `BridgePermutation.lean`, `CertgenFormal/Exchangeable.lean` | a finite group acts on the data and preserves its law; the `B` group elements are independent and uniform. The step of Hemerik and Goeman (2018) is proved |
+| §4.1, the Monte Carlo budget | `MC.pUpCode_min`, `MC.n_rep_floor_19` (core) | `CertgenFormal/MonteCarlo.lean` | an ordered field with division |
+| Proposition 8 | `proposition_8_level`, `proposition_8_power` | `BridgeDesign.lean` | Cantelli's inequality (proved); the variance bound of Proposition 4 |
+| Proposition 9 | `proposition_9`, `proposition_9_coverage`, `proposition_9_finite_step` | `BridgeBracket.lean` | the asymptotic normality of the statistic and the consistency of `σ̂`, as the statement assumes; the asymptotic level and coverage follow |
+| §5.1, the power algebra | `section_5_1_gaussian_power` | `BridgeGaussian.lean`, `CertgenFormal/Quantile.lean` | a symmetric distribution function whose quantile inverts it on `(0, 1)`; the Gaussian law is a model |
+| Lemma 1 | `lemma_1_i`, `lemma_1_ii`, `lemma_1_ii_mean_square` | `BridgeDesign.lean` | the orders of the remainders are cited (rates of the floor; del Barrio and Loubes, 2019) |
+| Proposition 10 | `proposition_10_variance`, `proposition_10_limit`, `proposition_10_size` | `BridgeDesign.lean` | the variance of the linear part for every `n`, and Slutsky's step; the central limit theorem for the linear part of Assumption A2 is cited |
+| Proposition 11 | `proposition_11`, `proposition_11_exponent`, `proposition_11_elasticity`, `proposition_11_log_identities` | `BridgeDesign.lean`, `CertgenFormal/Sizing.lean` | `0 < f < C`; derivatives of real functions, and exact identities in log coordinates |
+| §5.3, admissibility and the interval | `Gate.*`, `Interval.*`, `Severity.*` (core) | `CertgenFormal/Gate.lean`, `Interval.lean`, `Severity.lean` | the rule is fail-closed: a missing p-value or a profile that does not decrease is never admissible, and an inadmissible profile gets no prescription |
+| Definition 3, the debiased skill | `definition_3_reference`, `definition_3_exact`, `definition_3_zero_floor`, `definition_3_family`, `definition_3_skill_family`, `definition_3_skill_limit`, `section_6_1_one_sided`, `section_6_1_beyond` | `BridgeSkill.lean` | on the family the debiased score is exactly `W₂²` at every size; off the family, the bracket of Proposition 5 and vanishing floors |
+| Proposition 12 | `proposition_12_baseline`, `proposition_12_second_moment`, `proposition_12_half`, `constant_generator` | `CertgenFormal/Vacuity.lean`, `BridgeBracket.lean`, `CertgenFormal/Probability.lean` | `E S ≥ φ(N)/2` uses the triangle inequality of the discrepancy |
+| Lemma 2 | `lemma_2`, `lemma_2_coupling`, `lemma_2_finite` | `BridgeEmpirical.lean`, `CertgenFormal/Population.lean` | none |
+| Proposition 13 | `proposition_13`, `proposition_13_direct`, `proposition_13_general_cost` | `BridgeEmpirical.lean`, `CertgenFormal/Pullback.lean` | none: every bijection of the latent points gives the bound, and optimality only makes it tight |
+
+The distance-scale ratio `(D − f)/(D_B − f)`, which §6.1 compares with the
+debiased skill, is treated in `CertgenFormal/Skill.lean` (scale invariance
+and monotonicity) and `CertgenFormal/Analysis.lean` (its limit as the floor
+vanishes).
+
+## Cited, not proved
+
+Where a statement uses one of the following theorems of the literature, the
+Lean theorem takes it as a hypothesis, named in its statement:
+
+* the triangle inequality of `W₂` between general laws (the gluing lemma).
+  Between empirical laws of equal size it follows from
+  `notation_D2_eq_w2sq`;
+* the rates of the floor (Fournier and Guillin; Weed and Bach) and the
+  orders of the remainders in Lemma 1;
+* the central limit theorems: the expansion of del Barrio and Loubes
+  (2019) behind Assumption A2, the central limit theorem for its linear part
+  in Proposition 10, and the asymptotic normality that Proposition 9
+  assumes. The steps from these to the stated limits are proved.
+
+## Probability in the bridge
+
+A law on a space `S` is an expectation functional `Expectation ℝ S`: a
+functional with four laws, namely monotonicity, additivity, constants and
+scalar homogeneity. A coupling of `P` and `Q` is such a law on `S × S` with
+marginals `P` and `Q`, and `Bracket.w2sq P Q` is the infimum of
+`E ‖u − w‖²` over couplings.
+
+* Finite probability spaces are models.
+* So is integration against a probability measure, wherever the integrals
+  that a proof uses exist. The interface does not itself carry
+  integrability or countable additivity, and no proof uses them.
+* Independence is written as an iterated expectation.
+
+Proposition 1 is the exception: it needs the absence of atoms, so it is
+proved for Mathlib's measures, with `Measure.pi`, `Measure.prod` and the
+Lebesgue and Bochner integrals.
 
 ## The trusted base
 
@@ -49,27 +113,41 @@ cost.
 | `HasSqrt` | `Severity.lean` | 3: non-negativity and squaring |
 | `Analysis` | `Analysis.lean` | 3: positivity, monotonicity and unboundedness of powers |
 
-The bridge discharges every interface over `Real`: `Real` models the
-arithmetic base, every metric space gives a `Discrepancy`, `Real.sqrt`
-models `HasSqrt`, finite weighted sums model `Expectation`, and `Real.rpow`
-models `Analysis`. Three laws model `SymCdf`: the logistic law (the
-instance), the uniform law on [−1, 1] with a clamped quantile, and the
-standard Gaussian law of Mathlib (`gaussianReal 0 1`), whose quantile is the
-left-continuous inverse of its distribution function. The quantile is
-required to be monotone on the open unit interval only; laws with full
-support, the Gaussian among them, have no finite quantile at 0 or 1.
+The bridge discharges every interface over `Real`:
+
+| interface | model in the bridge |
+| --- | --- |
+| the arithmetic base | `Real` |
+| `Discrepancy` | every metric space |
+| `HasSqrt` | `Real.sqrt` |
+| `Expectation` | finite weighted sums |
+| `Analysis` | `Real.rpow` |
+| `SymCdf` | the logistic law (the instance), the uniform law on [−1, 1] with a clamped quantile, and the standard Gaussian law of Mathlib (`gaussianReal 0 1`) |
+
+The Gaussian quantile is the left-continuous inverse of the distribution
+function. The quantile is required to be monotone on the open unit interval
+only, since laws with full support, the Gaussian among them, have no finite
+quantile at 0 or 1.
 
 ## Axiom audit
 
-`Boundary.lean` runs `#print axioms` on fifty-nine exported results of the
-core and pins each output with `#guard_msgs`, and the bridge files pin their
-own exported results in the same way, so a proof that used `sorry` or
-acquired a new axiom fails the build. The pinned axiom sets are either
-empty (Propositions 9 and 10, the plan-pullback results) or a subset of the
-three standard axioms of classical reasoning in Lean, `propext`,
-`Classical.choice` and `Quot.sound`; the classical ones enter through
-decidability of order relations on an abstract field and through function
-extensionality. No other axiom appears.
+Every pinned result runs `#print axioms`, and its output is checked with
+`#guard_msgs`. A proof that used `sorry` or acquired a new axiom therefore
+fails the build.
+
+* **Core:** `Boundary.lean` pins 61 results.
+* **Bridge:** `BridgePaper.lean` pins the 70 named statements of the paper,
+  and `BridgeKantorovich.lean`, `BridgeAffine.lean` and
+  `BridgeGaussian.lean` pin their own results.
+
+| axioms | named statements of the paper |
+| --- | --- |
+| none | 5 |
+| `propext`, `Quot.sound` | 1 |
+| `propext`, `Classical.choice`, `Quot.sound` | 64 |
+
+No axiom outside the three standard ones of classical reasoning in Lean
+(`propext`, `Classical.choice`, `Quot.sound`) appears.
 
 ## Building
 
@@ -80,37 +158,54 @@ cd bridge && lake build         # the bridge: Mathlib v4.15.0 and its dependenci
 ```
 
 `bridge/lake-manifest.json` pins Mathlib and every dependency to a commit.
-`lake exe cache get` in `bridge/` downloads the compiled Mathlib instead of
-building from source the modules the bridge imports.
+Running `lake exe cache get` in `bridge/` downloads the compiled Mathlib
+instead of building the modules the bridge imports from source.
 
 `python tools/build_lean.py [--bridge-dir DIR]` builds the core in a
-temporary copy and the bridge in DIR, a working copy of `formal/` prepared
-once as above, and records the outcome in `results/lean_build.json` and
-`results/lean_bridge_build.json`: the number of Lean warnings and a digest of
-the sources without comments. `tests/test_formal.py` checks that the records
-certify the current code.
+temporary copy, and the bridge in DIR, a working copy of `formal/` prepared
+once as above. It records the outcome in `results/lean_build.json` and
+`results/lean_bridge_build.json`:
+
+* the number of Lean warnings;
+* for the bridge, the modules built, the number of named statements and the
+  axioms they use;
+* a digest of the sources without comments.
+
+`tests/test_formal.py` checks that the records certify the current code,
+that every named statement is pinned, and that no statement uses an axiom
+beyond the three standard ones.
 
 ## Layout
 
 ```text
 CertgenFormal/
   Order.lean, DivField.lean       the arithmetic base
-  Discrepancy.lean                metric base, Proposition 1, list sums
-  Probability.lean                expectations, the factor-two bridge, the mean
-  Moments.lean                    the vanishing covariance (Proposition 3)
+  Discrepancy.lean                metric base, Proposition 1 for finitely many values
+  Probability.lean                expectations, the factor-two bridge, the best constant generator
+  Moments.lean                    the vanishing covariance (Proposition 4)
   MonteCarlo.lean                 the counting lemma of Monte Carlo p-values
-  Exchangeable.lean               exactness of the permutation test (Proposition 5)
-  Quantile.lean, Severity.lean    power algebra and severity
-  Sizing.lean, Gate.lean          the prescription and the admissibility rule
+  Exchangeable.lean               exactness of an invariant randomisation test (Proposition 7)
+  Quantile.lean, Severity.lean    power algebra and severity (§5.1, §5.3)
+  Sizing.lean, Gate.lean          the prescription and the admissibility rule (§5.3, Proposition 11)
   Interval.lean                   the prescription interval
-  Vacuity.lean                    the constant baseline (Proposition 10)
-  Pullback.lean, Population.lean  Lemma 1, Proposition 11
+  Vacuity.lean                    the constant baseline (Proposition 12)
+  Pullback.lean, Population.lean  Lemma 2, Proposition 13 for a general cost
   Kantorovich.lean                plans, matchings, the integral-optimum reduction
-  Skill.lean, Analysis.lean       the release-3.3 skill score and its limits
+  Skill.lean, Analysis.lean       the distance-scale ratio and its limit
   Boundary.lean                   the formalisation boundary and the axiom audit
 bridge/
   Bridge.lean                     every interface over Real; logistic and uniform laws
-  BridgeKantorovich.lean          the integral optimum over Real
-  BridgeAffine.lean               the scalar-affine identity (Proposition 2)
   BridgeGaussian.lean             the standard Gaussian law as a model of SymCdf
+  BridgeKantorovich.lean          the integral optimum over Real (Birkhoff)
+  BridgeAffine.lean               the scalar-affine identity in R^d
+  BridgeAssignment.lean           Propositions 2 and 3 in inner product spaces
+  BridgeExpectation.lean          linearity, Cauchy–Schwarz, Minkowski, Cantelli
+  BridgeBracket.lean              laws, couplings, W₂; Propositions 5, 6, 9 and 12
+  BridgeFamily.lean               Corollaries 1 and 2, Proposition 4
+  BridgeDesign.lean               Propositions 8, 10 and 11, Lemma 1
+  BridgeFloor.lean                Proposition 1 (Mathlib measures)
+  BridgePermutation.lean          Proposition 7 (the Hemerik–Goeman step)
+  BridgeSkill.lean                the debiased score and skill (Definition 3)
+  BridgeEmpirical.lean            D² = W₂²(μ_n, ν_n), Lemma 2, Proposition 13
+  BridgePaper.lean                one name per statement of the paper; the axiom audit
 ```

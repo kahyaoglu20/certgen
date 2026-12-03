@@ -1,4 +1,4 @@
-"""Operating characteristics of the leakage test (Section 4.4, Appendix B.4).
+"""Operating characteristics of the leakage test (Section 4.4, Appendix B.5).
 
 The real sample has 3000 rows (reference half 1500, held-out half 1500) and
 the generated sample 800 rows; every rate is over 300 independent data sets

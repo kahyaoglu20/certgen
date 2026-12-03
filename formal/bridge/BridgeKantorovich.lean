@@ -4,7 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Convex.Birkhoff
 
 /-!
-# Boundary theorem 3 over the reals: the Kantorovich integral optimum
+# The Kantorovich integral optimum over the reals (§3.8)
 
 `CertgenFormal/Kantorovich.lean` (zero dependencies) states the
 integral-optimum property `HasIntegralOptimum` -- every fractional
@@ -25,10 +25,12 @@ matrix (row and column sums from `Plan.row`/`Plan.col`, the list sum
 identified with `List.sum`) and a permutation back as a `Matching`.
 
 `empirical_w2_attained_by_assignment` is the instance the paper uses
-(§3.5): squared-Euclidean cost between two point clouds -- the exact
+(§3.8): squared-Euclidean cost between two point clouds -- the exact
 two-sample `W₂` of uniform empirical measures of equal size is attained by
 an assignment, which is what the Hungarian algorithm computes and why no
-entropic regularisation is needed.
+entropic regularisation is needed. `BridgeEmpirical.lean` lifts this from
+doubly stochastic matrices to arbitrary couplings of the two empirical
+laws and proves `D²(X, Y) = W₂²(μ_n, ν_n)`.
 
 The zero-dependency core still carries the property as an assumption of
 its reduction: a Mathlib-free proof (the cycle-shifting recursion) is not
@@ -85,7 +87,7 @@ theorem exists_min_assign (c : Matrix n n ℝ) :
     (assignCost c) Finset.univ_nonempty
   exact ⟨σ₀, fun σ => h σ (Finset.mem_univ σ)⟩
 
-/-- **Integral-optimum theorem (boundary theorem 3, over `ℝ`).** Every
+/-- **Integral-optimum theorem (over `ℝ`).** Every
 fractional transport plan between two uniform empirical measures of equal
 size -- a doubly stochastic matrix -- is dominated in cost by a
 permutation. Proof: Birkhoff's theorem writes the plan as a convex
@@ -128,7 +130,7 @@ theorem kantorovich_value_eq_assignment_value (c : Matrix n n ℝ) :
   obtain ⟨σ, hσ⟩ := integral_optimum c M hM
   exact le_trans (hmin σ) hσ
 
-/-- The instance the paper uses (§3.5): squared-Euclidean ground cost
+/-- The instance the paper uses (§3.8): squared-Euclidean ground cost
 between two point clouds of equal size. The exact two-sample `W₂²` of the
 uniform empirical measures (the LP over couplings, i.e. doubly stochastic
 plans scaled by `1/n`) is attained by a permutation. -/

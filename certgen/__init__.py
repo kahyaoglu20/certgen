@@ -16,7 +16,10 @@ Comparing generators
 Reporting
   evaluate                          permutation test, debiased squared-scale
                                     score against T0/T1/T2, assumption-free
-                                    interval for W2(P, Q), dispersion, leakage
+                                    interval for W2(P, Q), relative floor and
+                                    scale ratio, leakage
+  corrected_distance_profile        the debiasing check: the corrected
+                                    distance at several sizes, its drift
 The same-law distance
   null_moments                      phi2(n), its unconditional spread, tau,
                                     lambda_max; the scalar-affine predictions
@@ -63,10 +66,12 @@ from .latent import (D_HAT_CALIBRATION, FLOOR_RATIO, TABULATED_N,
                      direct_floor_ratio, floor_ratio, floor_ratio_measured,
                      measured_to_nominal, nominal_to_measured, plan_pullback,
                      plan_pullback_direct, vacuity_margin)
-from .report import EvaluationReport, debias, evaluate, leakage_reading
+from .report import (COMPLEXITY_FLAG, SCALE_FLAG, CorrectedProfile,
+                     EvaluationReport, corrected_distance_profile, debias,
+                     evaluate, leakage_reading, total_variance)
 from . import data
 
-__version__ = "4.0.1"
+__version__ = "5.0.0"
 __all__ = [
     "DISCREPANCIES", "FLOOR_IS_POSITIVE", "DIMENSION_GOVERNED_RATE",
     "w2_exact", "w2_distance", "w2_squared", "w2_duals", "clt_variance", "energy_distance",
@@ -100,6 +105,8 @@ __all__ = [
     "measured_to_nominal", "vacuity_margin", "certification_limit",
     "direct_floor_ratio",
     "EvaluationReport", "evaluate", "debias", "leakage_reading",
+    "total_variance", "CorrectedProfile", "corrected_distance_profile",
+    "SCALE_FLAG", "COMPLEXITY_FLAG",
     "data", "__version__",
 ]
 

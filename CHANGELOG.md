@@ -1,5 +1,174 @@
 # Changelog
 
+## 5.0.0 — 2026-12-03
+
+The corrected distance gets a named target, with bounds and measurements of
+how far it moves with n off the scalar-affine family. The report replaces the
+dispersion ratio by two ratios, which is a breaking change of its interface.
+The release also adds two further baselines for the comparison of
+statistics, sufficient conditions for the linearisation behind the variance
+rule, and a characterisation of the scalar-affine family. Every proposition,
+corollary and lemma of the manuscript now has a Lean proof.
+
+### Library
+
+- **Breaking: the relative floor and the scale ratio.** `EvaluationReport`
+  has `relative_floor` (φ̂₂,Q/φ̂₂,P) and `scale_ratio` (τ̂²_Q/τ̂²_P, the ratio
+  of the total variances, from all generated rows), both λ² on the
+  scalar-affine family, in place of `dispersion_ratio`. The 4.x
+  `dispersion_ratio` was (φ̂₂,Q/φ̂₂,P)^{1/2}, while the 4.x manuscript quoted
+  the ratio itself. It stays for one major version as a deprecated property
+  that warns and returns its 4.x value. `evaluate` warns when the scale ratio
+  is below 0.81 (a contraction by more than 10%), and when the two ratios
+  differ by more than a factor of 1.5, in which case the correction is not
+  exact and the debiased distance can move with n. `leakage_reading` reads a
+  copying flag against the scale ratio. `total_variance`, `SCALE_FLAG` and
+  `COMPLEXITY_FLAG` are exported.
+- **`corrected_distance_profile`** (new): the corrected distance at two or
+  more sizes (by default N/16 and N/4), with standard errors, the drift
+  between the smallest and the largest size, and the slope of D² on the
+  geometric correction, which is one on the family. It is the debiasing
+  check of step 5 of the procedure.
+- `certgen/py.typed`, declared in `pyproject.toml`, is now shipped.
+- Docstrings: the comparison module states the conditions of the
+  linearisation and that the precision of the rule, not its target, is free
+  of the dimension.
+
+### Manuscript
+
+- **The target of the corrected distance** (new Section 3.5): θ_n(P, Q) =
+  E D² − (φ₂,P φ₂,Q)^{1/2}, equal to W₂² on the scalar-affine family.
+  Proposition 6 bounds θ_n − W₂² by the floors: from below by −g_n always,
+  and from above by −g_n (1 − C r_n^{1/2}) under the adaptation to the lower
+  complexity of Hundrieser, Staudt and Munk (2024), with equality on the
+  family. The comparison's target θ_n(A, B) is defined in Section 5.1.
+- **Proposition 3** (new): for p ≥ 2 the maps that preserve every optimal
+  assignment are exactly y ↦ t + λy with λ ≥ 0.
+- **Lemma 1** (new): moments of order 4 + δ and a positive density on the
+  interior of the convex support (del Barrio and Loubes, 2019, Theorem 3.3)
+  imply the joint linearisation of Assumption A2, and for p ≥ 5 estimated
+  floors change the corrected difference by o(n^{-1/2}). A scope sentence
+  says that the benchmark tables and the trained generators lie outside
+  these conditions.
+- "Dimension-free" becomes "whose precision does not depend on the
+  dimension"; the procedure reports the relative floor, the scale ratio and
+  the drift, and asks that n be stated with every debiased distance.
+- The plan-pullback bound leaves the abstract and the contributions; its
+  cost study moves to Appendix B.13. The operating characteristics of the
+  specification test move to Appendix B.9.
+- The arithmetic correction is related to the debiasing of the Sinkhorn
+  divergence (Genevay et al., 2018; Feydy et al., 2019; Chizat et al.,
+  2020), and the reward for under-dispersion to the minimum expected
+  Wasserstein estimator (Bernton et al., 2019). Under-dispersion is cited
+  (Salimans et al., 2016) and backed by the trained generators' scale
+  ratios. The re-split figure states its condition (a pool of 2n rows) and
+  is tied to the practice of reporting a real-data split as a reference
+  level (Yang et al., 2024).
+- **Which statistic** (Section 4.5): with the two further tests the
+  conclusion changes. MMDAgg was at least as powerful as D² on every
+  alternative, within Monte Carlo error; the classifier test was weaker
+  against translations and changes of dependence. The advantage of D²
+  against changes of dependence is over the energy distance, the
+  single-bandwidth MMD and sliced W₂, not over an aggregated kernel test, and
+  the section now argues for W₂ by its design theory in closed form.
+- **Scale** (Sections 3.8 and 11): the time of an exact assignment between
+  samples of two different laws, and a hedged sentence on evaluations with
+  tens of thousands of rows per side, with the Sinkhorn divergence as the
+  natural replacement and its variance rule left untested.
+- **High dimension** (Section 5.2, Appendix B.7, Table 8): the precision of
+  the variance rule did not depend on the dimension from 8 to 512.
+- The acknowledgement is removed.
+
+### Evidence
+
+- `debiasing_known_truth.py` (new): Gaussian laws in d = 8 with exact W₂²,
+  on and off the family (Table 1).
+- `trained_generators.py`: new stage `scale` (total variance of 20 000 rows
+  of every model), the `evaluate` stage re-run with the 5.0 library, and an
+  analysis of the corrected distance across the four sizes (drift, slope,
+  sign stability, scale ratios; Figure 7(c), Table 6). Every number of the
+  4.0.1 manuscript computed from this artifact is unchanged.
+- `variance_rule_high_dim.py` (new): the variance rule in dimensions 8 to
+  512 and on the `digits` images (Section 5.2).
+- `statistic_baselines.py` (new): a classifier two-sample test and MMDAgg on
+  exactly the draws of `statistic_comparison.py` (Section 4.5, Figure 3).
+  MMDAgg is the authors' NumPy implementation, vendored with its MIT licence
+  as `experiments/_mmdagg_np.py`.
+- `ot_cost_laws.py` (new): the time of an exact assignment between samples
+  of different laws against samples of one law, run alone on an idle
+  machine; at n = 4000 in d = 8 it was 5 to 12 times longer, and the ratio
+  grew with n.
+- `stress_tests.py` re-run for the renamed report fields.
+- Section and appendix numbers in the docstrings of the experiments and
+  tools follow the 5.0.0 manuscript.
+
+### Formal verification
+
+Every proposition, corollary and lemma of the manuscript has a Lean proof.
+`formal/bridge/BridgePaper.lean` names the 70 formal statements after their
+numbers (`proposition_3`, `corollary_1_distance`, `lemma_2`, ...) and pins
+the axioms of each; none uses an axiom beyond `propext`, `Classical.choice`
+and `Quot.sound`. The core pins 61 results. Both projects build without
+warnings. New bridge modules:
+
+- `BridgeAssignment.lean`: Proposition 2 in every real inner product space;
+  Proposition 3 in dimension at least two, decided by samples of size two;
+  and the case of dimension one (every non-decreasing map preserves every
+  optimal assignment, and `y ↦ y³` does not transform the costs affinely).
+- `BridgeExpectation.lean`: linearity, Cauchy–Schwarz, Minkowski,
+  orthogonal sums, subadditivity and Cantelli's inequality for the
+  four-law expectation interface.
+- `BridgeBracket.lean`: laws, couplings and `W₂²` as an infimum over
+  couplings, and the following results:
+  - Proposition 5;
+  - Proposition 6;
+  - Proposition 9, with its asymptotic level and coverage under the
+    hypotheses of the statement;
+  - `E S² ≤ φ₂(N)` of Proposition 12.
+- `BridgeFamily.lean`: Corollaries 1 and 2, with `W₂²(P, T#P)` from a
+  mean–spread bound instead of Brenier's theorem, and Proposition 4 with
+  `Var D²_v = Var D²_0 + 8 v'Σv/n`.
+- `BridgeDesign.lean`:
+  - Proposition 8 (level and power by Cantelli);
+  - Proposition 10 (the variance of the linear part, Slutsky's step, the
+    size);
+  - Proposition 11 as derivatives;
+  - Lemma 1.
+- `BridgeFloor.lean`: Proposition 1 for atomless laws, with Mathlib's
+  product measures and Bochner integral.
+- `BridgePermutation.lean`: the exchangeability step of Hemerik and Goeman
+  behind Proposition 7, which 4.x cited.
+- `BridgeSkill.lean`: the debiased skill of Definition 3, which is exact on
+  the scalar-affine family at every size, and its limit off the family.
+- `BridgeEmpirical.lean`: `D²(X, Y) = W₂²(μ_n, ν_n)` over all couplings of
+  the two empirical laws, through Birkhoff's theorem; Lemma 2 and
+  Proposition 13 for laws.
+
+Changes to the existing sources:
+
+- The admissibility rule of the core (`Gate.lean`) stated the 4.x rule with
+  a threshold on R². It now states the 5.0.0 rule: a decreasing profile
+  and a finite p-value of the specification test of at least 0.05.
+- The comments of every Lean source use the numbering of the 5.0.0
+  manuscript, and `Boundary.lean` states what is proved, what is assumed,
+  what is cited and what is measured. The triangle inequality of `W₂`
+  between general laws, the rates of the floor and the central limit
+  theorems enter the Lean statements as hypotheses.
+- `tools/build_lean.py` records the bridge's modules, statements and their
+  axioms, and `tests/test_formal.py` checks the following:
+  - every name is pinned;
+  - only the standard axioms are used;
+  - Appendix C of the manuscript lists exactly the names of the index.
+- In the manuscript, Section 10 and Appendix C are rewritten. The proof of
+  Proposition 3 is shorter and covers dimension one, and the proof of
+  Corollary 1 no longer needs Brenier's theorem.
+
+### Bibliography
+
+- `bernton2019`, `feydy2019` and `genevay2018` added and verified (Crossref
+  or arXiv, confirmed by OpenAlex). The bibliography now has 124 entries:
+  113 verified against a primary index and 11 checked by hand.
+
 ## 4.0.1 — 2026-11-21
 
 A correction to the manuscript's references. The library, the experiments

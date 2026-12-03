@@ -4,11 +4,16 @@ defaultTargets = ["Bridge"]
 
 # The bridge adds exactly one dependency -- Mathlib -- and discharges the
 # entire trusted base of the main development against Mathlib's `Real`,
-# metric spaces, `Real.sqrt`, finite probability masses, a symmetric
-# distribution function with explicit quantile, and `Real.rpow`; it also
-# proves the integral-optimum property of `Kantorovich.lean` over `Real`.
-# Everything proved in `CertgenFormal` therefore holds, verbatim, over the
-# real numbers.
+# metric spaces, `Real.sqrt`, finite probability masses, symmetric
+# distribution functions with a quantile (logistic, uniform, Gaussian), and
+# `Real.rpow`; it also proves the integral-optimum property of
+# `Kantorovich.lean` over `Real`. Everything proved in `CertgenFormal`
+# therefore holds, verbatim, over the real numbers.
+#
+# The remaining modules prove the statements of the paper that need real
+# analysis, inner product spaces, measure theory or Birkhoff's theorem;
+# `BridgePaper.lean` names each statement after its number in the paper
+# and pins its axioms with `#guard_msgs`.
 #
 # The main project (in the parent directory) remains Mathlib-free and
 # builds offline in under a minute; this directory is NOT part of that
@@ -29,4 +34,4 @@ relaxedAutoImplicit = false
 
 [[lean_lib]]
 name = "Bridge"
-roots = ["Bridge", "BridgeKantorovich", "BridgeAffine", "BridgeGaussian"]
+roots = ["Bridge", "BridgeKantorovich", "BridgeAffine", "BridgeGaussian", "BridgeAssignment", "BridgeExpectation", "BridgeBracket", "BridgeFamily", "BridgeDesign", "BridgeFloor", "BridgePermutation", "BridgeSkill", "BridgeEmpirical", "BridgePaper"]

@@ -13,7 +13,7 @@ tighter.
 This file formalises that claim in the finite setting, which is the setting
 in which the quantity is actually computed.
 
-The population statement (Lemma 1 of the paper) is the assertion that
+The population statement (Lemma 2 of the paper, §9.3) is the assertion that
 `(g x g)` pushes a coupling forward to a coupling. In the empirical case a
 coupling between two uniform measures on `N` points is exactly a bijection
 of the index set, and the pushforward of that bijection is the same
@@ -25,14 +25,14 @@ minimum over bijections.
 
 Three results:
 
-* `ppc_le_cost` -- **Proposition 4.** The empirical transport cost is at
+* `ppc_le_cost` -- **Proposition 13.** The empirical transport cost is at
   most the cost of the particular coupling obtained by pushing the latent
   optimal assignment forward. This is the plan-pullback bound, and it is
   valid for *any* bijection, optimal or not.
 * `ppc_le_lipschitz` -- **the Lipschitz step is optional.** Under exactly
   the hypothesis a Lipschitz argument assumes, the plan-pullback bound is
   no larger than the Lipschitz bound. It is therefore never worse; the
-  paper measures how much better it is (§7.2).
+  paper measures how much better it is (§9.3, Appendix B.13).
 * `ppc_valid_for_any_bijection` -- optimality of the latent assignment is
   needed for *tightness*, never for *validity*. This matters: a solver
   returning a suboptimal assignment degrades the bound but cannot
@@ -148,7 +148,7 @@ structure IsEmpiricalW (c : X → X → α) (z z' : ι → X) (idx : List ι)
   /-- `W` is attained. -/
   attained : ∃ sigma : Assignment ι, W = cost c z z' sigma idx
 
-/-- **Proposition 4 (the plan-pullback bound).**
+/-- **Proposition 13 (the plan-pullback bound), for a general cost.**
 
 The empirical transport cost in the output space is at most the cost of the
 coupling obtained by pushing the latent assignment forward through the
@@ -185,7 +185,7 @@ the directly evaluated output cost of the pushed-forward assignment -- is
 no larger than the Lipschitz bound `L * (latent cost)`.
 
 So a practitioner who computes the pullback cost directly can only do
-better; the paper measures the gap on trained decoders (§7.2). Computing
+better; the paper measures the gap on trained decoders (§9.3). Computing
 the exact Lipschitz constant is NP-hard; this theorem says that for the empirical
 two-sample statement one never needs to. -/
 theorem ppc_le_lipschitz {c : X → X → α} {Z : Type w} {cLat : Z → Z → α}

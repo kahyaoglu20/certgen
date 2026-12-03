@@ -144,9 +144,10 @@ def test_pdf_numbering_of_formal_statements():
 
     def stated(kind, k):
         return re.search(rf"{kind} {k} \(", text) is not None
-    assert all(stated("Proposition", k) for k in range(1, 12))
-    assert all(stated("Corollary", k) for k in (1, 2)) and stated("Lemma", 1)
-    assert not (stated("Proposition", 12) or stated("Corollary", 3) or stated("Lemma", 2))
+    assert all(stated("Proposition", k) for k in range(1, 14))
+    assert all(stated("Corollary", k) for k in (1, 2))
+    assert all(stated("Lemma", k) for k in (1, 2))
+    assert not (stated("Proposition", 14) or stated("Corollary", 3) or stated("Lemma", 3))
 
 
 def test_pdf_is_newer_than_its_sources():

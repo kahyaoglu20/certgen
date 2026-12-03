@@ -4,11 +4,14 @@ import CertgenFormal.Pullback
 /-
 # The Kantorovich assignment equivalence
 
-This file discharges the third of the three boundary theorems: the claim of
-the paper's §3.5 that, with equal sample sizes and uniform weights, the
-Kantorovich linear program has an integral optimal solution and reduces to a
-linear assignment problem -- the statement that licenses computing exact W₂
-by the Hungarian algorithm and rejecting Sinkhorn entropic regularisation.
+This file concerns the claim of the paper's §3.8 that, with equal sample
+sizes and uniform weights, the Kantorovich linear program has an integral
+optimal solution and reduces to a linear assignment problem -- the statement
+that licenses computing exact W₂ by the Hungarian algorithm and rejecting
+Sinkhorn entropic regularisation. The integral-optimum property is proved
+over the reals in the Mathlib bridge (`bridge/BridgeKantorovich.lean`, by
+Birkhoff's theorem), and `bridge/BridgeEmpirical.lean` extends it from
+doubly stochastic matrices to all couplings of the two empirical laws.
 
 The two sides, at the abstraction level of this development:
 

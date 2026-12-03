@@ -47,6 +47,7 @@ RES = os.path.join(ROOT, "results")
 FIG = os.path.join(ROOT, "paper", "figures")
 TEXTWIDTH = 6.0          # \textwidth of jmlr2e.sty, in inches
 BLUE, ORANGE, AQUA, VIOLET, GRAY = "#2a78d6", "#eb6834", "#1baf7a", "#7d5ba6", "#8a8984"
+GOLD = "#c48f1a"
 INK, MUTED, SPINE, GRID, SHADE = "#1c1c1a", "#6b6a65", "#4d4c48", "#e6e5e1", "#efeee9"
 SEQ = ["#b5d0f0", "#7fb0e6", "#4a8fdc", "#2a78d6", "#1b5aa8", "#123f78"]
 TT = "cmtt10"            # Computer Modern typewriter, the \texttt of the text
@@ -512,7 +513,7 @@ def fig_overview():
             ("Closeness and skill", _g_close,
              [r"equivalence at $\delta_0$,", r"upper bound for $W_2$;", "skill against T0–T2"]),
             ("Certification", _g_cert,
-             ["bracket for the", "statistical term;", "plan-pullback bound"]),
+             ["bracket for the", "statistical term,", "computed directly"]),
         ]),
     ]
     inside = []          # (text, card left, card right, card bottom, card top)
@@ -631,20 +632,27 @@ def fig_affine():
 
 
 def fig_statistics():
-    """Power of the permutation test with five statistics (Section 4.5)."""
+    """Power of the permutation test with five statistics, and of a classifier
+    test and MMDAgg on the same draws (Section 4.5)."""
     a, h = _load("statistic_comparison.json")
-    if a is None:
+    b, hb = _load("statistic_baselines.json")
+    if a is None or b is None:
         return None
+    extra = {(r["kind"], r["name"], r["value"]): r["power"] for r in b["rows"]}
+    for r in a["rows"]:
+        r["power"] = {**r["power"], **extra[(r["kind"], r["name"], r["value"])]}
     stats = [("w2sq", r"$D^2$", BLUE, "o", "-"),
              ("sinkhorn", "Sinkhorn divergence", AQUA, "s", "-"),
              ("sliced_w2", r"sliced $W_2$", ORANGE, "^", (0, (4, 1.5))),
              ("energy_u", "energy distance", VIOLET, "D", (0, (3, 1, 1, 1))),
-             ("mmd2_u", "squared MMD", GRAY, "v", (0, (1, 1.2)))]
+             ("mmd2_u", "squared MMD", GRAY, "v", (0, (1, 1.2))),
+             ("c2st", "classifier test", INK, "P", (0, (5, 1.5, 1, 1.5))),
+             ("mmdagg", "MMDAgg", GOLD, "X", (0, (2, 1)))]
     syn = [r for r in a["rows"] if r["kind"] == "synthetic"]
     null = [r for r in syn if r["name"] == "null"][0]
     fams = [("translation", "(a) translation"), ("contraction", "(b) contraction"),
             ("shrinkage", "(c) dependence")]
-    fig, axes = plt.subplots(1, 4, figsize=(TEXTWIDTH, 2.3), layout="constrained",
+    fig, axes = plt.subplots(1, 4, figsize=(TEXTWIDTH, 2.55), layout="constrained",
                              gridspec_kw={"width_ratios": [1, 1, 1, 1.24]})
     for ax, (fam, title) in zip(axes[:3], fams):
         rows = [null] + sorted([r for r in syn if r["name"] == fam], key=lambda r: r["value"])
@@ -671,14 +679,14 @@ def fig_statistics():
     t2 = [r for r in a["rows"] if r["kind"] == "table" and r["name"].endswith("|T2")]
     tables = sorted({r["name"].split(":")[0] for r in t2}, key=lambda s: (-len(s), s))
     ns = sorted({int(r["value"]) for r in t2})
-    step = 0.19
+    step = 0.13
     pos, ticks, labels = 0.0, [], []
     bx.axhline(0.05, color=GRAY, lw=0.6, ls=(0, (2, 2)), zorder=1)
     for tab in tables:
         for n in ns:
             r = [r for r in t2 if r["name"].split(":")[0] == tab and int(r["value"]) == n][0]
             for j, (key, lab, c, m, ls) in enumerate(stats):
-                bx.plot([pos + (j - 2) * step], [r["power"][key]], color=c, marker=m, ms=3.5,
+                bx.plot([pos + (j - 3) * step], [r["power"][key]], color=c, marker=m, ms=3.5,
                         mec="white", mew=0.4, ls="none", zorder=3)
             ticks.append(pos)
             labels.append(f"{n}")
@@ -690,7 +698,7 @@ def fig_statistics():
     bx.set_title("(d) reference T2")
     bx.grid(True, axis="y")
     handles, labs = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labs, ncol=5, loc="outside upper center", handlelength=2.6,
+    fig.legend(handles, labs, ncol=4, loc="outside upper center", handlelength=2.6,
                columnspacing=1.7)
     r = _freeze(fig)
     # the table names stand where the other panels have their axis label
@@ -701,7 +709,7 @@ def fig_statistics():
         bx.text(cx, y_lab, tab, transform=bx.get_xaxis_transform(), ha="center",
                 va="center", fontsize=7.5, family=TT, gid="outside-ok")
     _save(fig, "fig_statistics.pdf")
-    return {"statistic_comparison.json": h}
+    return {"statistic_comparison.json": h, "statistic_baselines.json": hb}
 
 
 def fig_resolution_atlas():
@@ -899,8 +907,8 @@ def fig_trained_generators():
     a, h = _load("trained_generators.json")
     if a is None:
         return None
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.4), layout="constrained",
-                                 gridspec_kw={"width_ratios": [1.0, 1.55]})
+    fig, (ax, bx, cx) = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.4), layout="constrained",
+                                     gridspec_kw={"width_ratios": [1.0, 1.25, 1.25]})
     cal = a["summary"]["power_calibration"]
 
     def area(pairs):
@@ -949,6 +957,32 @@ def fig_trained_generators():
     bx.set_title("(b) training variance")
     bx.legend(loc="upper left", handlelength=2.4)
     bx.grid(True)
+    # (c) the debiased distance across sizes: change from the smallest size in
+    # units of the minimum detectable difference at the largest, one line per
+    # class and cell
+    # colours and line styles of their own, so that they are not read as the
+    # classes of panel (b)
+    styles = dict(zip(a["cells"], [(VIOLET, "-"), (GRAY, (0, (4, 1.5))), (GRAY, (0, (1, 1.2)))]))
+    cx.axhspan(-1, 1, color=PALE, lw=0, gid="background", zorder=0)
+    for cell, c in a["cells"].items():
+        cor = c["corrected"]
+        color, ls = styles[cell]
+        for gi, (g, v) in enumerate(cor["classes"].items()):
+            ns = sorted(int(n) for n in v["debiased_mean"])
+            y = [(v["debiased_mean"][str(n)] - v["debiased_mean"][str(ns[0])]) / cor["mdd_top"]
+                 for n in ns]
+            cx.plot(ns, y, color=color, ls=ls, lw=0.9,
+                    label=cell.split(":")[0] if gi == 0 else None, zorder=3)
+    cx.set_xscale("log")
+    cx.xaxis.set_major_locator(FixedLocator(grid_n))
+    cx.xaxis.set_minor_locator(NullLocator())
+    cx.set_xticklabels([_n(n) for n in grid_n])
+    cx.set_xlim(grid_n[0] / 1.15, grid_n[-1] * 1.15)
+    cx.set_xlabel("$n$ per side")
+    cx.set_ylabel(r"change in $\hat\delta^2$ / MDD")
+    cx.set_title("(c) debiased distance")
+    cx.legend(loc="upper left", handlelength=2.0)
+    cx.grid(True)
     _save(fig, "fig_trained_generators.pdf")
     return {"trained_generators.json": h}
 
@@ -1007,7 +1041,7 @@ def fig_statistical_term():
 
 def fig_ppc_cost():
     """Where the time goes: each step of the exact output-space distance and
-    of the plan-pullback bound at the largest N (Section 9.3)."""
+    of the plan-pullback bound at the largest N (Appendix B.13)."""
     a, h = _load("plan_pullback_cost.json")
     if a is None:
         return None

@@ -1,4 +1,4 @@
-"""Tightness of the plan-pullback bounds on trained decoders (Section 9.3, Appendix B.11).
+"""Tightness of the plan-pullback bounds on trained decoders (Section 9.3).
 
 Variational autoencoders are trained on the scikit-learn digits table
 (1797 x 64, standardised on a 1300-row training split) in two architectures,

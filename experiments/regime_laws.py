@@ -1,4 +1,4 @@
-"""What the fitted exponent identifies (Section 3.6, Appendix B.6).
+"""What the fitted exponent identifies (Section 3.7, Appendix B.8).
 
 Laws with N = 16000 rows (the size of the benchmark pools), standardised, and
 the default grid N/64, ..., N/2 with n_rep = 20, as in the benchmark study:

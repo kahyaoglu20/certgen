@@ -1,0 +1,329 @@
+{
+  "_definition": "power at alpha = 0.05 of a classifier two-sample test and of MMDAgg on the draws of statistic_comparison.json",
+  "n_perm_c2st": 19,
+  "alpha": 0.05,
+  "trials": 150,
+  "mmdagg": {
+    "source": "github.com/antoninschrab/mmdagg mmdagg/np.py",
+    "commit": "baca0a989273b0961b81135b4488fb5695a9e7ab",
+    "kernel": "laplace_gaussian",
+    "number_bandwidths": 10,
+    "weights_type": "uniform",
+    "B1": 2000,
+    "B2": 2000,
+    "B3": 50,
+    "approximation": "wild bootstrap (equal sample sizes)"
+  },
+  "c2st": {
+    "classifier": "sklearn HistGradientBoostingClassifier",
+    "settings": "defaults, early_stopping=False, random_state=0",
+    "split": "half of each sample for training, fixed per trial",
+    "statistic": "held-out accuracy",
+    "calibration": "pooled permutation"
+  },
+  "check_rows": [
+    [
+      "synthetic",
+      "null",
+      0.0
+    ],
+    [
+      "synthetic",
+      "shrinkage",
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "kind": "synthetic",
+      "name": "null",
+      "value": 0.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 6,
+        "mmdagg": 7
+      },
+      "power": {
+        "c2st": 0.04,
+        "mmdagg": 0.04666666666666667
+      },
+      "c2st_mean_accuracy": 0.5002666666666666,
+      "w2sq_power_stored": 0.06666666666666667,
+      "w2sq_power_recomputed": 0.06666666666666667
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 0.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 9,
+        "mmdagg": 47
+      },
+      "power": {
+        "c2st": 0.06,
+        "mmdagg": 0.31333333333333335
+      },
+      "c2st_mean_accuracy": 0.5033733333333333,
+      "w2sq_power_stored": 0.36666666666666664
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 1.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 14,
+        "mmdagg": 127
+      },
+      "power": {
+        "c2st": 0.09333333333333334,
+        "mmdagg": 0.8466666666666667
+      },
+      "c2st_mean_accuracy": 0.5099066666666666,
+      "w2sq_power_stored": 0.7933333333333333
+    },
+    {
+      "kind": "synthetic",
+      "name": "translation",
+      "value": 1.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 39,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 0.26,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.5283333333333333,
+      "w2sq_power_stored": 0.9933333333333333
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 0.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 23,
+        "mmdagg": 99
+      },
+      "power": {
+        "c2st": 0.15333333333333332,
+        "mmdagg": 0.66
+      },
+      "c2st_mean_accuracy": 0.5163466666666666,
+      "w2sq_power_stored": 0.28
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 1.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 104,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 0.6933333333333334,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.55232,
+      "w2sq_power_stored": 0.9333333333333333
+    },
+    {
+      "kind": "synthetic",
+      "name": "contraction",
+      "value": 1.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.6059066666666667,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 0.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 17,
+        "mmdagg": 24
+      },
+      "power": {
+        "c2st": 0.11333333333333333,
+        "mmdagg": 0.16
+      },
+      "c2st_mean_accuracy": 0.5124,
+      "w2sq_power_stored": 0.10666666666666667
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 1.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 102,
+        "mmdagg": 134
+      },
+      "power": {
+        "c2st": 0.68,
+        "mmdagg": 0.8933333333333333
+      },
+      "c2st_mean_accuracy": 0.5502133333333333,
+      "w2sq_power_stored": 0.8666666666666667,
+      "w2sq_power_recomputed": 0.8666666666666667
+    },
+    {
+      "kind": "synthetic",
+      "name": "shrinkage",
+      "value": 1.5,
+      "trials": 150,
+      "rejections": {
+        "c2st": 146,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 0.9733333333333334,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.5897733333333334,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T1",
+      "value": 250.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.87112,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T1",
+      "value": 500.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.9194400000000001,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T2",
+      "value": 250.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 148,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 0.9866666666666667,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.6708000000000001,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "MagicTelescope:E1r|T2",
+      "value": 500.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.7488133333333333,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T1",
+      "value": 250.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.80688,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T1",
+      "value": 500.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.8871466666666666,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T2",
+      "value": 250.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.9849333333333332,
+      "w2sq_power_stored": 1.0
+    },
+    {
+      "kind": "table",
+      "name": "letter:E1r|T2",
+      "value": 500.0,
+      "trials": 150,
+      "rejections": {
+        "c2st": 150,
+        "mmdagg": 150
+      },
+      "power": {
+        "c2st": 1.0,
+        "mmdagg": 1.0
+      },
+      "c2st_mean_accuracy": 0.9993600000000001,
+      "w2sq_power_stored": 1.0
+    }
+  ],
+  "elapsed_s": 3000.7
+}

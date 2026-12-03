@@ -780,8 +780,9 @@ theorem pUpCode_min (nulls : List α) (obs : α) :
   exact le_add_of_nonneg_right h1
 
 /-- **The budget line.** With at most 18 replicates the attainable
-significance is strictly worse than 1/20: `p ≤ 0.05` is unreachable, exactly
-as the paper's §3.2 states. Nineteen replicates are needed before the
+significance is strictly worse than 1/20: `p ≤ 0.05` is unreachable for a
+p-value of the form `(1 + #{b : T_b ≥ T_0}) / (B + 1)`, the form of the
+permutation test of §4.1. Nineteen replicates are needed before the
 threshold is even attainable. -/
 theorem n_rep_floor_19 : ∀ (nulls : List α), nulls.length + 1 ≤ 19 → ∀ obs : α,
     (1 : α) / toα 20 < pUpCode nulls obs := by

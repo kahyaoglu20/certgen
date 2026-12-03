@@ -1,4 +1,4 @@
-\begin{thebibliography}{121}
+\begin{thebibliography}{124}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -55,6 +55,13 @@ L.~Baringhaus and C.~Franz.
 \newblock \emph{Journal of Multivariate Analysis}, 88\penalty0 (1):\penalty0
   190--206, 2004.
 \newblock \doi{10.1016/S0047-259X(03)00079-4}.
+
+\bibitem[Bernton et~al.(2019)Bernton, Jacob, Gerber, and Robert]{bernton2019}
+E.~Bernton, P.~E. Jacob, M.~Gerber, and C.~P. Robert.
+\newblock On parameter estimation with the {W}asserstein distance.
+\newblock \emph{Information and Inference: A Journal of the IMA}, 8\penalty0
+  (4):\penalty0 657--676, 2019.
+\newblock \doi{10.1093/imaiai/iaz003}.
 
 \bibitem[Bigot et~al.(2019)Bigot, Cazelles, and Papadakis]{bigot2019}
 J.~Bigot, E.~Cazelles, and N.~Papadakis.
@@ -292,6 +299,16 @@ M.~Fazlyab, A.~Robey, H.~Hassani, M.~Morari, and G.~Pappas.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~32, 2019.
 
+\bibitem[Feydy et~al.(2019)Feydy, S{\'e}journ{\'e}, Vialard, Amari, Trouv{\'e},
+  and Peyr{\'e}]{feydy2019}
+J.~Feydy, T.~S{\'e}journ{\'e}, F.-X. Vialard, S.~Amari, A.~Trouv{\'e}, and
+  G.~Peyr{\'e}.
+\newblock Interpolating between optimal transport and {MMD} using {S}inkhorn
+  divergences.
+\newblock In \emph{Proceedings of the 22nd International Conference on
+  Artificial Intelligence and Statistics}, volume~89 of \emph{Proceedings of
+  Machine Learning Research}, pages 2681--2690, 2019.
+
 \bibitem[Fournier and Guillin(2015)]{fournier2015}
 N.~Fournier and A.~Guillin.
 \newblock On the rate of convergence in {W}asserstein distance of the empirical
@@ -324,6 +341,13 @@ J.~Gama, P.~Medas, G.~Castillo, and P.~Rodrigues.
 Z.~Gao, Y.~Sun, and H.~Su.
 \newblock Statistical inference for generative model comparison.
 \newblock arXiv:2501.18897, 2025.
+
+\bibitem[Genevay et~al.(2018)Genevay, Peyr{\'e}, and Cuturi]{genevay2018}
+A.~Genevay, G.~Peyr{\'e}, and M.~Cuturi.
+\newblock Learning generative models with {S}inkhorn divergences.
+\newblock In \emph{Proceedings of the 21st International Conference on
+  Artificial Intelligence and Statistics}, volume~84 of \emph{Proceedings of
+  Machine Learning Research}, pages 1608--1617, 2018.
 
 \bibitem[Genevay et~al.(2019)Genevay, Chizat, Bach, Cuturi, and
   Peyr{\'e}]{genevay2019}

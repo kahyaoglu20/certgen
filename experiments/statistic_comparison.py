@@ -1,4 +1,4 @@
-"""Resolution of W2 against other two-sample statistics (Section 4.5, Appendix B.5).
+"""Resolution of W2 against other two-sample statistics (Section 4.5, Appendix B.6).
 
 Every statistic is calibrated by the same pooled permutation test (19
 permutations, alpha = 0.05), so the comparison is one of power at equal size.

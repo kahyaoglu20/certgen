@@ -1,4 +1,4 @@
-"""Coverage of the sample-size interval (Section 5.3, Appendix B.8).
+"""Coverage of the sample-size interval (Section 5.3, Appendix B.10).
 
 Floor profiles are drawn on the six-point grid {125, ..., 4000} with
 n_rep = 20 lognormal replicates and passed through certgen.fit_floor_law

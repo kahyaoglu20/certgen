@@ -1,4 +1,5 @@
 """The evaluation report: permutation test, debiased scores and leakage."""
+import numpy as np
 import pytest
 
 import certgen as cg
@@ -42,10 +43,78 @@ def test_reference_generators_are_ordered(reports):
     assert b["T0_mean"]["floor2"] == 0.0
 
 
-def test_a_contracted_generator_is_flagged_by_its_dispersion(reports):
+def test_a_contracted_generator_is_flagged_by_its_scale_ratio(reports):
+    """On the scalar-affine family the relative floor and the scale ratio are
+    both lam^2; the scale ratio flags the concentration, and the two agree, so
+    no difference of complexity is flagged."""
     r = reports["contracted"]
-    assert r.dispersion_ratio == pytest.approx(0.75, abs=0.08)
-    assert any("dispersion" in w or "under-dispersed" in w for w in r.warnings)
+    assert r.scale_ratio == pytest.approx(0.75 ** 2, abs=0.04)
+    assert r.relative_floor == pytest.approx(0.75 ** 2, abs=0.1)
+    assert any("more concentrated" in w for w in r.warnings)
+    assert not any("over-corrects" in w for w in r.warnings)
+
+
+def test_a_fresh_sample_has_unit_ratios(reports):
+    r = reports["fresh"]
+    assert r.scale_ratio == pytest.approx(1.0, abs=0.08)
+    assert r.relative_floor == pytest.approx(1.0, abs=0.15)
+    assert not any("more concentrated" in w or "over-corrects" in w for w in r.warnings)
+
+
+def test_the_dispersion_ratio_of_release_4_is_deprecated(reports):
+    r = reports["contracted"]
+    with pytest.warns(DeprecationWarning, match="relative_floor"):
+        old = r.dispersion_ratio
+    assert old == pytest.approx(r.relative_floor ** 0.5)
+    assert "dispersion_ratio" not in r.to_dict()
+    assert {"relative_floor", "scale_ratio"} <= set(r.to_dict())
+
+
+def test_floors_that_differ_beyond_scale_are_flagged():
+    """Independent columns of a strongly correlated Gaussian law have the data's
+    scale but a larger floor: the report flags the over-correction."""
+    X = cg.data.correlated_gaussian(3000, 8, rho=0.9, seed=4)
+    Y = cg.data.correlated_gaussian(1200, 8, rho=0.0, seed=5)
+    r = cg.evaluate(X, Y, n_per_side=300, n_perm=9, n_self=4, seed=1, leakage=False)
+    assert r.scale_ratio == pytest.approx(1.0, abs=0.1)
+    assert r.relative_floor > cg.COMPLEXITY_FLAG * r.scale_ratio
+    assert any("over-corrects" in w for w in r.warnings)
+
+
+def test_total_variance_is_the_trace_of_the_covariance():
+    A = cg.data.correlated_gaussian(500, 5, seed=3)
+    assert cg.total_variance(A) == pytest.approx(float(np.trace(np.cov(A, rowvar=False))))
+
+
+def test_the_profile_of_a_dilation_does_not_drift():
+    """On the scalar-affine family the geometric correction is exact at every
+    n: the corrected distance does not drift and the slope of D^2 on the
+    correction is one."""
+    X = cg.data.correlated_gaussian(4000, 6, rho=0.6, seed=6)
+
+    def dilation(n, rng):
+        return 0.7 * cg.data.correlated_gaussian(n, 6, rho=0.6,
+                                                 seed=int(rng.integers(2 ** 31)))
+    prof = cg.corrected_distance_profile(X, dilation, sizes=(100, 300, 900),
+                                         replicates=12, seed=2)
+    assert not prof.drifting
+    assert prof.slope == pytest.approx(1.0, abs=0.2)
+    assert prof.phi2_q[0] / prof.phi2_p[0] == pytest.approx(0.49, abs=0.08)
+    assert "drift" in prof.summary() and prof.to_dict()["sizes"] == [100, 300, 900]
+
+
+def test_the_profile_checks_its_sizes():
+    X = cg.data.correlated_gaussian(400, 3, seed=7)
+    with pytest.raises(ValueError, match="sizes"):
+        cg.corrected_distance_profile(X, X[:300], sizes=(50, 250))
+    with pytest.raises(ValueError, match="two distinct"):
+        cg.corrected_distance_profile(X, X, sizes=(50, 50))
+
+
+def test_the_default_profile_stays_within_a_quarter_of_the_pool():
+    X = cg.data.correlated_gaussian(400, 3, seed=8)
+    prof = cg.corrected_distance_profile(X, 0.9 * X[:300], replicates=2)
+    assert prof.sizes == [25, 100]
 
 
 def test_an_exact_copy_is_invalid(reports):
@@ -64,7 +133,7 @@ def test_a_leakage_flag_is_not_read_as_copying_by_itself():
     assert "concentration" not in none
     excess = cg.leakage_reading(3.5, 0.6)
     assert "3.5 times as frequent" in excess
-    assert "concentration (dispersion ratio 0.60)" in excess
+    assert "concentration (scale ratio 0.60)" in excess
     assert "inspect the closest generated rows" in excess
     assert "concentration" not in cg.leakage_reading(3.5, 1.0)
 

@@ -1,5 +1,5 @@
 """Rejection rates of the specification tests on smooth laws, in the regime
-of the benchmark study (Section 5.3, Appendix B.7).
+of the benchmark study (Section 5.3, Appendix B.9).
 
 The rejection rates at nominal 0.05 of the drift and quadratic tests of
 certgen.fit_floor_law are measured end to end, from samples of the law
@@ -19,7 +19,7 @@ curvature_test_power.py.
 
 Two diagnostics separate the sources of a rejection. The re-split replicates
 at n close to N/2 vary much less than independent samples would (the
-finite-pool factor of Section 3.5), and the bootstrap null takes its standard
+finite-pool factor of Section 3.6), and the bootstrap null takes its standard
 errors from them. With 100 independent pools per law the spread of the
 quadratic coefficient across pools is its true sampling spread, which is
 compared with the spread the bootstrap null assumes (`q_sd_across_pools`

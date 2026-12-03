@@ -1,4 +1,4 @@
-"""The statistical term of a certificate, computed directly (Section 9.2, Appendix B.10).
+"""The statistical term of a certificate, computed directly (Section 9.2, Appendix B.12).
 
 For P = N(0, I_d) and one sample of N points with empirical measure mu_N,
 S = W2(P, mu_N) is a semi-discrete transport cost. By duality, for every

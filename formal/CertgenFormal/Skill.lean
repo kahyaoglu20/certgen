@@ -1,22 +1,26 @@
 import CertgenFormal.DivField
 
 /-
-# The skill score: scale invariance
+# The distance-scale ratio: scale invariance
 
-The certgen reporting layer (§5.1) scores a generator by the floor-corrected
-vacuity
+Before release 5.0.0 the reporting layer scored a generator by the
+floor-corrected ratio on the distance scale
 
     V = (D_obs − f) / (D_B − f),     skill = 1 − V,
 
-where `f` is the floor median and `D_B` a trivial baseline's discrepancy.
-Because the floor is subtracted from numerator and denominator alike, `V` is
-*dimensionless*: it survives a rescaling of the data, which a raw discrepancy
-does not (Chong–Forsyth: fixed-n comparisons of a biased metric are
-model-dependently unreliable). This file proves the invariance and the
-elementary monotonicity fact.
+where `f` is the floor and `D_B` a reference generator's distance. The
+paper now scores on the squared scale (Definition 3, §6.1), with the
+geometric correction `D² − (φ₂,P φ₂,Q)^{1/2}`, and keeps `V` as the
+comparison that shows why: subtracting the floor on the distance scale
+mixes the two scales and inherits the reward for under-dispersion of
+Corollary 2. The properties of the squared-scale skill are proved in the
+Mathlib bridge (`bridge/BridgeSkill.lean`).
 
-The asymptotic statement of the paper -- for fixed Q ≠ P, V converges to
-D(P,Q)/D(P,Q_B) as the floor vanishes, and to 0 when Q = P -- is proved
+What this file proves about `V` remains true and is what the comparison
+uses: because the floor is subtracted from numerator and denominator alike,
+`V` is *dimensionless* and survives a rescaling of the data, and it is
+monotone in the observed distance. Its limit -- for fixed Q ≠ P, V converges
+to D(P,Q)/D(P,Q_B) as the floor vanishes, and to 0 when Q = P -- is proved
 in `Analysis.lean`, from a three-law power interface and the classical
 ε–N definition of convergence; see `Analysis.vacuity_tendsto` and
 `Analysis.skill_asymptotic`.

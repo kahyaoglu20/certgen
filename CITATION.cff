@@ -3,7 +3,7 @@ message: "If you use this software, please cite the accompanying manuscript."
 title: "certgen: exact tests, detectable differences and sample-size design for evaluations of generative models"
 type: software
 repository-code: "https://github.com/kahyaoglu20/certgen"
-version: 4.0.1
+version: 5.0.0
 license: MIT
 authors:
   - family-names: "Kahyaoğlu"

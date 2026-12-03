@@ -19,14 +19,16 @@ same affine map: for every bijection `σ` of the indices,
 where `K` does not depend on `σ` (`cost_aff`). Hence the optimal assignments
 of `(X, T Y)` and `(X, Y)` coincide (`optimal_aff_iff`), and the exact
 squared plug-in distance transforms as `n D²(X, T Y) = λ n D²(X, Y) + K`
-(`mincost_aff`). The translation identity of release 3.3 is the case
-`λ = 1`, `c = 0` (`cost_translate`). The expectation and variance formulas
-of `certgen.moments` for affine generators start from this identity; the
-vanishing covariance behind the translation variance is proved in
-`CertgenFormal/Moments.lean`.
+(`mincost_aff`). The translation identity is the case `λ = 1`, `c = 0`
+(`cost_translate`). The expectation and variance formulas of
+`certgen.moments` for affine generators start from this identity.
 
-Points of `ℝ^d` are coordinate functions `Fin d → ℝ` and the cost is the
-squared Euclidean distance. Every theorem is pinned below by `#guard_msgs`.
+This is Proposition 2 of the paper for points of `ℝ^d` written as coordinate
+functions `Fin d → ℝ`, with the squared Euclidean distance as the cost.
+`BridgeAssignment.lean` proves the same identity in every real inner product
+space, and it is that version which `BridgePaper.lean` indexes and which the
+family results (Corollaries 1 and 2, Proposition 4) build on. Every theorem
+of this file is pinned below by `#guard_msgs`.
 -/
 
 open Finset

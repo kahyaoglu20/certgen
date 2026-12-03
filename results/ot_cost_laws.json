@@ -1,0 +1,252 @@
+{
+ "_definition": "wall time of one exact two-sample W2 (dense squared-Euclidean cost matrix and scipy linear_sum_assignment, one thread) between samples of one law and of two different laws, median of repeats",
+ "cpu": "Intel(R) Core(TM) i7-14700HX",
+ "d": 8,
+ "repeats": 3,
+ "pairs": {
+  "same law": [
+   "corr",
+   "corr"
+  ],
+  "independent": [
+   "corr",
+   "iso"
+  ],
+  "low rank": [
+   "plane",
+   "iso"
+  ]
+ },
+ "cells": [
+  {
+   "n": 1000,
+   "seconds_median": {
+    "same law": 0.05346740000095451,
+    "independent": 0.14860509999562055,
+    "low rank": 0.30796909999480704
+   },
+   "time_ratio_to_same_law": {
+    "same law": 1.0,
+    "independent": 2.7793590111538546,
+    "low rank": 5.7599415716737505
+   }
+  },
+  {
+   "n": 2000,
+   "seconds_median": {
+    "same law": 0.4337452999970992,
+    "independent": 1.6430018000028213,
+    "low rank": 3.55727289999777
+   },
+   "time_ratio_to_same_law": {
+    "same law": 1.0,
+    "independent": 3.787941448619292,
+    "low rank": 8.201294400242631
+   }
+  },
+  {
+   "n": 4000,
+   "seconds_median": {
+    "same law": 2.2947729000006802,
+    "independent": 12.548670800002583,
+    "low rank": 28.1596028999993
+   },
+   "time_ratio_to_same_law": {
+    "same law": 1.0,
+    "independent": 5.468371532537648,
+    "low rank": 12.271193763875699
+   }
+  }
+ ],
+ "runs": [
+  {
+   "case": "same law",
+   "n": 1000,
+   "repeat": 0,
+   "seconds_cost": 0.002213299994764384,
+   "seconds_assignment": 0.052670600001874845
+  },
+  {
+   "case": "independent",
+   "n": 1000,
+   "repeat": 0,
+   "seconds_cost": 0.00251130000106059,
+   "seconds_assignment": 0.15294169999833684
+  },
+  {
+   "case": "low rank",
+   "n": 1000,
+   "repeat": 0,
+   "seconds_cost": 0.002609800001664553,
+   "seconds_assignment": 0.30658479999692645
+  },
+  {
+   "case": "same law",
+   "n": 1000,
+   "repeat": 1,
+   "seconds_cost": 0.0026871999943978153,
+   "seconds_assignment": 0.0507802000065567
+  },
+  {
+   "case": "independent",
+   "n": 1000,
+   "repeat": 1,
+   "seconds_cost": 0.0026739999957499094,
+   "seconds_assignment": 0.14593109999987064
+  },
+  {
+   "case": "low rank",
+   "n": 1000,
+   "repeat": 1,
+   "seconds_cost": 0.0027123999971081503,
+   "seconds_assignment": 0.3020025000005262
+  },
+  {
+   "case": "same law",
+   "n": 1000,
+   "repeat": 2,
+   "seconds_cost": 0.0023707000000285916,
+   "seconds_assignment": 0.03796140000486048
+  },
+  {
+   "case": "independent",
+   "n": 1000,
+   "repeat": 2,
+   "seconds_cost": 0.0027193999994779006,
+   "seconds_assignment": 0.1443234000034863
+  },
+  {
+   "case": "low rank",
+   "n": 1000,
+   "repeat": 2,
+   "seconds_cost": 0.002689199995074887,
+   "seconds_assignment": 0.30527989999973215
+  },
+  {
+   "case": "same law",
+   "n": 2000,
+   "repeat": 0,
+   "seconds_cost": 0.009555299999192357,
+   "seconds_assignment": 0.22655669999949168
+  },
+  {
+   "case": "independent",
+   "n": 2000,
+   "repeat": 0,
+   "seconds_cost": 0.010010300000431016,
+   "seconds_assignment": 1.3453301999979885
+  },
+  {
+   "case": "low rank",
+   "n": 2000,
+   "repeat": 0,
+   "seconds_cost": 0.014347999996971339,
+   "seconds_assignment": 3.5429249000007985
+  },
+  {
+   "case": "same law",
+   "n": 2000,
+   "repeat": 1,
+   "seconds_cost": 0.012036299995088484,
+   "seconds_assignment": 0.4217090000020107
+  },
+  {
+   "case": "independent",
+   "n": 2000,
+   "repeat": 1,
+   "seconds_cost": 0.025662500003818423,
+   "seconds_assignment": 1.6173392999990028
+  },
+  {
+   "case": "low rank",
+   "n": 2000,
+   "repeat": 1,
+   "seconds_cost": 0.021979400000418536,
+   "seconds_assignment": 3.601906899995811
+  },
+  {
+   "case": "same law",
+   "n": 2000,
+   "repeat": 2,
+   "seconds_cost": 0.019855600003211293,
+   "seconds_assignment": 0.4456050999942818
+  },
+  {
+   "case": "independent",
+   "n": 2000,
+   "repeat": 2,
+   "seconds_cost": 0.011356000002706423,
+   "seconds_assignment": 1.67278339999757
+  },
+  {
+   "case": "low rank",
+   "n": 2000,
+   "repeat": 2,
+   "seconds_cost": 0.014590400001907256,
+   "seconds_assignment": 3.3516371000005165
+  },
+  {
+   "case": "same law",
+   "n": 4000,
+   "repeat": 0,
+   "seconds_cost": 0.04820789999939734,
+   "seconds_assignment": 1.9956434999985504
+  },
+  {
+   "case": "independent",
+   "n": 4000,
+   "repeat": 0,
+   "seconds_cost": 0.06750950000423472,
+   "seconds_assignment": 12.481161299998348
+  },
+  {
+   "case": "low rank",
+   "n": 4000,
+   "repeat": 0,
+   "seconds_cost": 0.06087449999904493,
+   "seconds_assignment": 27.122205899999244
+  },
+  {
+   "case": "same law",
+   "n": 4000,
+   "repeat": 1,
+   "seconds_cost": 0.05019140000513289,
+   "seconds_assignment": 2.264285799996287
+  },
+  {
+   "case": "independent",
+   "n": 4000,
+   "repeat": 1,
+   "seconds_cost": 0.05346780000400031,
+   "seconds_assignment": 12.003517699995427
+  },
+  {
+   "case": "low rank",
+   "n": 4000,
+   "repeat": 1,
+   "seconds_cost": 0.05822720000287518,
+   "seconds_assignment": 28.101375699996424
+  },
+  {
+   "case": "same law",
+   "n": 4000,
+   "repeat": 2,
+   "seconds_cost": 0.05624530000204686,
+   "seconds_assignment": 2.2385275999986334
+  },
+  {
+   "case": "independent",
+   "n": 4000,
+   "repeat": 2,
+   "seconds_cost": 0.057183799995982554,
+   "seconds_assignment": 13.013211800003774
+  },
+  {
+   "case": "low rank",
+   "n": 4000,
+   "repeat": 2,
+   "seconds_cost": 0.05833179999899585,
+   "seconds_assignment": 28.26295389999723
+  }
+ ]
+}

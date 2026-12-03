@@ -18,7 +18,9 @@ import CertgenFormal.Kantorovich
 # The formalisation boundary
 
 This file is the point of the development. It states, and where possible
-machine-checks, **what has been formally verified and what has not**.
+machine-checks, **what has been formally verified and what has not**, for
+release 5.0.0 of the paper *How Many Samples Does a Generative Evaluation
+Need?*.
 
 A formalisation that does not say where it stops invites the reader to
 assume it stops nowhere. For a project whose central argument is that an
@@ -26,43 +28,81 @@ extrapolation must be licensed by a tested specification, shipping a Lean
 development without an explicit boundary would be the same error one level
 up.
 
+The development has two parts. The **core** (this directory) is
+Mathlib-free: everything in it follows from the short trusted base listed
+below. The **bridge** (`bridge/`, Lean 4.15.0 and Mathlib v4.15.0)
+discharges the trusted base over the real numbers and proves the
+statements of the paper that need real analysis, inner product spaces,
+measure theory or Birkhoff's theorem. `bridge/BridgePaper.lean` names every
+formal statement of the paper after its number (`proposition_3`,
+`corollary_1_distance`, `lemma_2`, ...) and pins the axioms of each name;
+`formal/README.md` and Appendix C of the paper give the same map with the
+hypotheses of each proof.
+
 ## What is proved
 
-Everything listed in the axiom audit below: the propositions and the lemma
-of the paper, the statistical layer, and the analysis, population and
-Kantorovich layers --
+In the core, everything listed in the axiom audit below (sixty-one pinned
+results):
 
-* the factor-½ bridge between the two-sample surrogate and the one-sample
-  statistical term, in expectation form, from a four-law expectation
-  interface (monotonicity, additivity, constants, scalar homogeneity);
-* the Fréchet mean's optimality among constant generators: the T0 baseline
-  of the paper, with the classical variance-plus-shift decomposition;
-* the identifiability limit: no detector separates equal laws;
-* the Davison–Hinkley validity of both Monte-Carlo p-value tails, the
-  equivalence of the pooled form with the code's `(count+1)/(n+1)`, the
-  significance floor `1/(n_rep+1)`, and the `n_rep ≥ 19` budget line;
-* the MDD power algebra, the fifty-percent power of the
-  two-standard-deviation rule, and the severity bounds;
-* the severity alternative's well-posedness: positive exponents, ratio
-  exactly drift, slopes that cannot flip, midpoint anchoring;
-* the skill score's scale invariance, monotonicity and asymptotics;
-* interval endpoint propagation, width growth, and the exactness of the
-  extrapolation label;
-* the admissibility gate's fail-closed discipline: a NaN is not a pass,
-  and a failed gate makes the sizing interface return nothing;
-* the pushforward-coupling lemma at the population level, and the
-  reduction of the Kantorovich value to the assignment value under the
-  integral-optimum property.
+* the metric base of Proposition 1, and its second part for finitely many
+  replicate values: values that sum to zero and include a positive one
+  include a negative one;
+* Proposition 11 as exact identities in log coordinates, and the
+  fail-closed sizing interface: an inadmissible profile yields no
+  prescription;
+* the first part of Proposition 12 (a certificate whose statistical term
+  exceeds the trivial scale says less than the constant generator), the
+  factor-½ bridge between the two-sample and the one-sample distance, and
+  why a criterion stated on the two-sample surrogate would not follow;
+* Proposition 13 for a general ground cost: any bijection of the latent
+  points bounds the empirical transport cost of the decoded points, the
+  Lipschitz route is never better, and optimality is needed only for
+  tightness;
+* from a four-law expectation interface (monotonicity, additivity,
+  constants, scalar homogeneity): the integrated triangle inequality, the
+  factor-½ bridge in expectation, the Fréchet mean as the best constant
+  generator (the reference T0), and that no statistic separates two
+  generators with the same sample law;
+* the validity of both Monte-Carlo p-value tails, the equivalence of the
+  pooled form with the code's `(count + 1)/(B + 1)`, the significance floor
+  `1/(B + 1)` and the `B ≥ 19` budget line; exactness of a randomisation
+  test whenever the vector of statistics is invariant under the group that
+  generates it (the step behind Proposition 7);
+* the antisymmetry argument behind Proposition 4: the covariance of the
+  symmetric and the antisymmetric part of the translated distance vanishes;
+* the power algebra of the minimum detectable difference (§5.1), the
+  fifty-percent power of the two-standard-deviation rule, the severity
+  bounds and the well-posedness of the severity alternative (§5.3);
+* interval endpoint propagation, width growth with the log-gap and the
+  exactness of the extrapolation label (§5.3);
+* the admissibility rule's fail-closed discipline (§5.3): a missing
+  p-value is not a pass, a profile that does not decrease is not
+  admissible, and an inadmissible profile makes the sizing interface
+  return nothing;
+* the scale invariance, monotonicity and limit of the distance-scale ratio
+  `(D − f)/(D_B − f)` that §6.1 holds against the debiased skill;
+* Lemma 2 at the level of expectation functionals, and the reduction of the
+  Kantorovich value to the assignment value under the integral-optimum
+  property.
 
-Each `#print axioms` below is checked at compile time by `#guard_msgs`. If
-any proof anywhere above were to acquire a `sorry`, `sorryAx` would appear
-in its axiom list and **the build would fail**. Completeness is therefore
-enforced at compile time, not claimed in prose. Fifty-nine results are
-pinned.
+In the bridge, pinned in `bridge/BridgePaper.lean`: Proposition 1 for
+atomless laws (Mathlib product measures and Bochner integral); the identity
+`D²(X, Y) = W₂²(μ_n, ν_n)` over all couplings of the empirical laws;
+Propositions 2 and 3 in every real inner product space, including the
+characterisation of the scalar-affine maps and the counterexample in
+dimension one; Corollaries 1 and 2 (including `W₂²(P, T#P)`, without
+Brenier's theorem); Propositions 4 to 13 and Lemmas 1 and 2 under the
+hypotheses stated in each theorem; the properties of the debiased skill of
+Definition 3; and the Gaussian law as a model of the quantile interface.
+
+Each `#print axioms` is checked at compile time by `#guard_msgs`. If any
+proof were to acquire a `sorry`, `sorryAx` would appear in its axiom list
+and **the build would fail**. Completeness is therefore enforced at compile
+time, not claimed in prose.
 
 ## What is assumed, and where
 
-The trusted base is a short list of class declarations:
+The trusted base of the core is a short list of class declarations:
 
 1. `Certgen.LinOrdField` (`Order.lean`) -- seventeen laws of a nontrivial
    linearly ordered field: sixteen field and order laws, plus
@@ -73,18 +113,44 @@ The trusted base is a short list of class declarations:
    `LinOrdField`: inversion and its cancellation. Used by the statistical
    layer (ratios), not by the core propositions, which remain
    division-free.
-4. The statistical interfaces: `Expectation` (four laws),
-   `SymCdf` (eight laws), `HasSqrt` (three laws). Each is stated at the
-   strength the corresponding theorem needs and no more.
+4. The statistical interfaces: `Expectation` (four laws), `SymCdf` (eight
+   laws, with a quantile monotone on the open unit interval), `HasSqrt`
+   (three laws). Each is stated at the strength the corresponding theorem
+   needs and no more.
 5. The analysis layer: `Analysis` (three laws beyond `LinOrdFieldDiv`:
    positivity of powers, monotonicity in the base, unboundedness of
-   `n ↦ (n : α)^s` for positive exponents) -- the interface behind the
-   skill-score asymptotics. The whole of items 1-5 is discharged by
-   `Real` in the compiled Mathlib bridge (`bridge/`).
+   `n ↦ (n : α)^s` for positive exponents).
 
-Nothing else is assumed. The development does **not** assume the
-Weed–Bach rate, any central limit theorem, or any property of Gaussian or
-empirical measures.
+The whole of items 1-5 is discharged by `Real` in the bridge, with the
+logistic, the uniform and the standard Gaussian law as models of `SymCdf`
+(`BridgeGaussian.lean` builds the Gaussian quantile as the left-continuous
+inverse of Mathlib's distribution function).
+
+The probabilistic statements of the bridge are proved for laws given as
+expectation functionals with the four laws, and a coupling is such a law on
+pairs with the given marginals. Finite probability spaces are models, and so
+is the Lebesgue integral wherever the integrals that a proof uses exist; the
+interface does not itself carry integrability or countable additivity,
+which no proof here needs. Proposition 1 is the exception, proved for
+Mathlib's measures because it needs the absence of atoms.
+
+## Cited, not formalised
+
+These are theorems of the literature on which the paper relies. Where a
+statement of the paper uses one, the Lean theorem takes it as a hypothesis,
+named in its statement:
+
+* the triangle inequality of `W₂` between general laws (the gluing lemma),
+  used by the lower bound of Proposition 5 and by `E S ≥ φ(N)/2` in
+  Proposition 12; between empirical laws of equal size it follows from the
+  identity `D² = W₂²` and the triangle inequality of `ℓ²`;
+* the rates of the floor (Fournier and Guillin, Weed and Bach) and the
+  orders of the remainders in Lemma 1;
+* the central limit theorems: the expansion of del Barrio and Loubes
+  behind Assumption A2, the central limit theorem for its linear part in
+  Proposition 10, and the asymptotic normality that Proposition 9 assumes.
+  The steps from these to the stated limits (Slutsky's step, the asymptotic
+  level and coverage) are proved.
 
 ## What is NOT formalised, and cannot be
 
@@ -94,69 +160,51 @@ their Monte-Carlo error, which is the appropriate standard of evidence for
 an empirical claim:
 
 * that the floor of a real benchmark table obeys a single power law over a
-  given grid (what the curvature test *tests*; where it rejects, the
+  given grid (what the specification test *tests*; where it rejects, the
   sizing interface returns nothing, which is itself a proved property);
 * the value of any fitted exponent, constant, or interval width;
-* the delivered coverage of the interval construction (§4.6);
-* the size and power of the curvature test (§4.3, §4.4), and the severity
-  thresholds with their combined within-seed and between-seed intervals
-  (§4.5);
-* the resolution atlas (§8.4);
-* the measured tightness of the plan-pullback bound and of the Lipschitz
-  route (§7.2), and the ratio of the two-sample to the one-sample distance;
-* the correlation induced by shared random numbers across the grid;
-* the saturation of the dimension estimate against the nominal dimension,
-  the reference tables r(d, N), their crossings, and the calibration map
-  between them (§6.3, §6.4).
+* the calibrated level of the prescription interval (§5.3, Appendix B.10);
+* the size and power of the specification tests and the severity
+  thresholds `δ₅₀` (§5.3, Appendix B.9);
+* the level and power of the permutation, copying and equivalence tests as
+  measured (§4, Appendices B.3 to B.6);
+* the resolution atlas (§7.3), the out-of-sample checks of the two rules
+  (§7.4) and the results on trained generators (§8);
+* the statistical term against its bracket, the direct ratios and the
+  reference tables (§9.2, Appendices B.11 and B.12);
+* the measured tightness and cost of the plan-pullback bound against the
+  exact distance and the spectral-norm certificate (§9.3, Appendix B.13).
 
 ## The analysis, population and Kantorovich layers
 
-Of the three results the paper states that need more than the trusted base
-(limits, powers, or measure theory), two are proved in full:
+Of the results that need more than the trusted base (limits, powers, or
+measure theory), the core proves two in full:
 
-* the asymptotic n-invariance of the skill score (V → D(P,Q)/D(P,Q_B) for
-  fixed Q ≠ P, V → 0 for Q = P) -- `Analysis.lean` extends the trusted
-  base by exactly three power laws (positivity, monotonicity in the base,
-  and unboundedness of `n ↦ (n:α)^s` for positive exponents), defines the
-  classical ε–N limit for sequences, proves the limit algebra (constants,
-  sums, negatives, differences, quotients with the denominator bounded
-  away from zero), proves the power-law floor `C·(n+1)^(-s)` vanishes, and
-  derives both halves of the skill asymptotic;
-* the population pushforward-coupling lemma -- `Population.lean` proves,
-  from the four-law expectation interface alone, that the pushforward of
-  a coupling is a coupling (`pushforward_is_coupling`) and therefore that
-  the population transport cost is at most the expected cost of the
-  pushed-forward plan (`ppc_population`). The full measure-theoretic
-  generality is the interface's own: whatever satisfies the four laws of
-  `Expectation` satisfies the lemma, and Lebesgue integration does so
-  wherever the integrals exist.
+* the limit of the distance-scale ratio (V → D(P,Q)/D(P,Q_B) for fixed
+  Q ≠ P, V → 0 for Q = P) -- `Analysis.lean` extends the trusted base by
+  exactly three power laws, defines the classical ε–N limit for sequences,
+  proves the limit algebra (constants, sums, negatives, differences,
+  quotients with the denominator bounded away from zero), proves that the
+  power-law floor `C·(n+1)^(-s)` vanishes, and derives both halves;
+* Lemma 2 -- `Population.lean` proves, from the four-law expectation
+  interface alone, that the pushforward of a coupling is a coupling
+  (`pushforward_is_coupling`) and therefore that the transport cost is at
+  most the expected cost of the pushed-forward plan (`ppc_population`).
 
 The third, the exact-W₂/Kantorovich equivalence (the integral-optimum
 theorem behind computing exact W₂ by assignment), is formalised in
 `Kantorovich.lean` up to its combinatorial core: the plan and matching
-structures and their costs are defined, the cycle-signature machinery --
-point indicators, counting sums, rotation invariance, and Fubini for two
-list sums -- is proved from the ordered-field axioms alone, and the
-integral-optimum property itself is stated as `HasIntegralOptimum`, with
-the reduction `assignment_le_plan_of_integral_optimum` proved: under the
-property a minimum-cost matching lower-bounds every fractional plan.
-Over the real numbers the property is a theorem: the bridge file
-`bridge/BridgeKantorovich.lean` proves `hasIntegralOptimum_real` for every
-ground cost and every pair of duplicate-free index lists of equal length,
-from Mathlib's Birkhoff--von Neumann theorem, so all three results hold
-over `ℝ`. In the Mathlib-free core the property remains an assumption of
-the reduction (the walk-shift-peel recursion is not formalised) -- stated,
-not papered over. The analysis layer's three power laws are discharged by
-`Real.rpow` in the Mathlib bridge (`bridge/`, Lean 4.15.0, Mathlib
-v4.15.0), which also discharges the rest of the trusted base against
-`Real` (arithmetic, metric discrepancies, `Real.sqrt`, finite
-expectations, a symmetric distribution function with explicit quantile),
-so every theorem of this development holds, verbatim, over the reals. The
-bridge's `SymCdf` instance is the uniform law on `[-1,1]` with clamped
-quantile: Mathlib v4.15.0 has no `Real.erf`, and the Gaussian quantile,
-being surjective onto `α`, can never satisfy the interface's *global*
-quantile monotonicity -- a strength of the interface worth knowing,
-explained in the bridge's header.
+structures and their costs are defined, the cycle-signature machinery is
+proved from the ordered-field axioms alone, and the integral-optimum
+property is stated as `HasIntegralOptimum`, with the reduction
+`assignment_le_plan_of_integral_optimum` proved. Over the real numbers the
+property is a theorem: `bridge/BridgeKantorovich.lean` proves
+`hasIntegralOptimum_real` from Mathlib's Birkhoff--von Neumann theorem, and
+`bridge/BridgeEmpirical.lean` extends it from doubly stochastic matrices to
+every coupling of two empirical laws, which gives `D² = W₂²(μ_n, ν_n)`. In
+the Mathlib-free core the property remains an assumption of the reduction
+(the walk-shift-peel recursion is not formalised) -- stated, not papered
+over.
 
 The relationship between the two halves is the honest one: the theorems say
 what follows *if* the empirical premises hold, and the paper measures
@@ -173,27 +221,27 @@ namespace Boundary
 Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 `sorryAx` in any list fails the build. -/
 
--- Core: Proposition 1(a), the resolution floor's deterministic base.
+-- Core: distinct points are at positive discrepancy (the base of Proposition 1).
 /-- info: 'Certgen.Discrepancy.pos_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.Discrepancy.pos_of_ne
 
--- Core: Proposition 1(b), unbiased estimators must take negative values.
+-- Core: Proposition 1, second part, for finitely many replicate values.
 /-- info: 'Certgen.Replicates.exists_neg_of_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.Replicates.exists_neg_of_sum_zero
 
--- Core: Proposition 2, sizing sensitivity (constant perturbation).
+-- Core: Proposition 11, sizing sensitivity (constant perturbation).
 /-- info: 'Certgen.Sizing.log_required_perturb_const' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Sizing.log_required_perturb_const
 
--- Core: Proposition 2, sizing sensitivity (exponent perturbation).
+-- Core: Proposition 11, sizing sensitivity (exponent perturbation).
 /-- info: 'Certgen.Sizing.log_required_perturb_exponent' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Sizing.log_required_perturb_exponent
 
--- Core: Proposition 2, the two sensitivities stated together.
+-- Core: Proposition 11, the two sensitivities stated together.
 /-- info: 'Certgen.Sizing.sensitivity_asymmetry' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Sizing.sensitivity_asymmetry
@@ -218,7 +266,7 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.Sizing.requiredLogN_eq_raw
 
--- Core: Proposition 3, the vacuity criterion.
+-- Core: Proposition 12, first part (the constant baseline).
 /-- info: 'Certgen.Certificate.vacuous_of_statistical_exceeds' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Certificate.vacuous_of_statistical_exceeds
@@ -238,7 +286,7 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.exists_half_bridge
 
--- Core: Proposition 4, the plan-pullback bound.
+-- Core: Proposition 13, the plan-pullback bound for a general cost.
 /-- info: 'Certgen.ppc_le_cost' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.ppc_le_cost
@@ -263,7 +311,7 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.ExpectationOps.E_one_sample_ge_half
 
--- Statistical layer: the identifiability limit.
+-- Statistical layer: no statistic separates generators with the same sample law.
 /-- info: 'Certgen.ExpectationOps.no_detector_separates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.ExpectationOps.no_detector_separates
@@ -381,12 +429,12 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.Severity.anchored
 
--- Statistical layer: scale invariance of the skill score.
+-- Statistical layer: scale invariance of the distance-scale ratio (§6.1).
 /-- info: 'Certgen.Skill.vacuity_scale' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Skill.vacuity_scale
 
--- Statistical layer: monotonicity of the skill score.
+-- Statistical layer: monotonicity of the distance-scale ratio.
 /-- info: 'Certgen.Skill.vacuity_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.Skill.vacuity_mono
@@ -416,8 +464,18 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.Gate.gate_pass_char
 
--- Statistical layer: the gate composes with the sizing interface,
--- fail-closed.
+-- Statistical layer: a profile that does not decrease is not admissible.
+/-- info: 'Certgen.Gate.gate_not_decreasing_not_pass' does not depend on any axioms -/
+#guard_msgs in
+#print axioms Certgen.Gate.gate_not_decreasing_not_pass
+
+-- Statistical layer: a p-value below the threshold is not a pass.
+/-- info: 'Certgen.Gate.gate_reject_not_pass' does not depend on any axioms -/
+#guard_msgs in
+#print axioms Certgen.Gate.gate_reject_not_pass
+
+-- Statistical layer: the admissibility rule composes with the sizing
+-- interface, fail-closed.
 /-- info: 'Certgen.Gate.gate_fail_closed_through_sizing' depends on axioms: [propext] -/
 #guard_msgs in
 #print axioms Certgen.Gate.gate_fail_closed_through_sizing
@@ -427,7 +485,7 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.Analysis.powLaw_tendsto_zero
 
--- Analysis layer: the skill-score asymptotic (boundary theorem 1 of 3).
+-- Analysis layer: the limit of the distance-scale ratio.
 /-- info: 'Certgen.Analysis.vacuity_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Certgen.Analysis.vacuity_tendsto
@@ -447,8 +505,7 @@ Each `#guard_msgs` below pins the exact axiom list of one exported theorem.
 #guard_msgs in
 #print axioms Certgen.Analysis.skill_asymptotic_self
 
--- Population layer: the pushforward of a coupling is a coupling
--- (boundary theorem 2 of 3).
+-- Population layer: Lemma 2, the pushforward of a coupling is a coupling.
 /-- info: 'Certgen.Population.pushforward_is_coupling' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Certgen.Population.pushforward_is_coupling

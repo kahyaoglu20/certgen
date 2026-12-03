@@ -5,17 +5,17 @@ memorisation (Section 4.4)
     certgen.evaluate for a generator that returns half of the real rows, an
     exact copy of them, and a fresh draw from the same six-dimensional
     copula.
-goodness_of_fit_power (Section 7.2)
+goodness_of_fit_power (Appendix B.9)
     Against the two-scale floor n^(-1/2) + 0.35 n^(-1/8), with 3% noise on
     log f: the probability that R^2 < 0.95 and the power of the calibrated
     curvature test on grids of 4, 6 and 8 points; on the single power law
     n^(-0.2), the size of the calibrated test and the rejection rate of a
     fixed threshold of 1.25 on the drift.
-tied_observations (Section 10)
+tied_observations (a check of the library; not quoted in the paper)
     The three dimension estimators on a six-dimensional copula quantised to
     50, 20 and 10 levels per column, with zero nearest-neighbour distances
     excluded (the library's rule) and, for comparison, replaced by 1e-12.
-mdd_proxy (Section 5.1)
+mdd_proxy (Section 5.2)
     The floor proxy of the paired standard deviation, at the floor level and
     rescaled to the level of the models, against the standard deviation of
     D_A - D_B measured over 200 replicates for three generators.
@@ -54,7 +54,8 @@ def memorisation():
                       "leakage_p": r.leakage.p_value,
                       "near_duplicate_ratio": r.leakage.dcr_frac_ratio,
                       "overlap": r.leakage.overlap_gen,
-                      "dispersion_ratio": r.dispersion_ratio,
+                      "relative_floor": r.relative_floor,
+                      "scale_ratio": r.scale_ratio,
                       "valid": r.valid}
         print(f"  {tag:<18} skill(T2)={r.skill['T2_gaussian']:+.3f} "
               f"p_lo={r.test.p_lo:.3f} leakage p={r.leakage.p_value:.3f} valid={r.valid}")

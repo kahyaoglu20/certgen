@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 121,
-  "verified": 110,
+  "entries": 124,
+  "verified": 113,
   "manual": 11,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 110,
+  "consensus_agree": 113,
   "consensus_disagree": {},
-  "date": "2026-11-21"
+  "date": "2026-12-03"
  },
  "entries": [
   {
@@ -498,6 +498,89 @@
     "volume": "88",
     "pages": "190--206",
     "doi": "10.1016/S0047-259X(03)00079-4",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "bernton2019",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1093/imaiai/iaz003",
+    "title": "On parameter estimation with the Wasserstein distance",
+    "authors": [
+     {
+      "family": "Bernton",
+      "given": "Espen"
+     },
+     {
+      "family": "Jacob",
+      "given": "Pierre E"
+     },
+     {
+      "family": "Gerber",
+      "given": "Mathieu"
+     },
+     {
+      "family": "Robert",
+      "given": "Christian P"
+     }
+    ],
+    "year": "2019",
+    "venue": "Information and Inference: A Journal of the IMA",
+    "volume": "8",
+    "issue": "4",
+    "page": "657-676"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2943355826",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2019,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "bernton2019",
+    "type": "article",
+    "year": "2019",
+    "authors": [
+     {
+      "surname": "Bernton",
+      "initials": "E"
+     },
+     {
+      "surname": "Jacob",
+      "initials": "PE"
+     },
+     {
+      "surname": "Gerber",
+      "initials": "M"
+     },
+     {
+      "surname": "Robert",
+      "initials": "CP"
+     }
+    ],
+    "et_al": false,
+    "title": "On parameter estimation with the Wasserstein distance",
+    "venue": "Information and Inference: A Journal of the IMA",
+    "volume": "8",
+    "pages": "657--676",
+    "doi": "10.1093/imaiai/iaz003",
     "arxiv": null
    }
   },
@@ -3031,6 +3114,102 @@
    }
   },
   {
+   "key": "feydy2019",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1810.08278",
+    "title": "Interpolating between Optimal Transport and MMD using Sinkhorn Divergences",
+    "authors": [
+     {
+      "family": "Feydy",
+      "given": "Jean"
+     },
+     {
+      "family": "S\u00e9journ\u00e9",
+      "given": "Thibault"
+     },
+     {
+      "family": "Vialard",
+      "given": "Fran\u00e7ois-Xavier"
+     },
+     {
+      "family": "Amari",
+      "given": "Shun-ichi"
+     },
+     {
+      "family": "Trouv\u00e9",
+      "given": "Alain"
+     },
+     {
+      "family": "Peyr\u00e9",
+      "given": "Gabriel"
+     }
+    ],
+    "year": "2018",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2019 (venue) vs arXiv preprint 2018",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2897105053",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2019,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "feydy2019",
+    "type": "inproceedings",
+    "year": "2019",
+    "authors": [
+     {
+      "surname": "Feydy",
+      "initials": "J"
+     },
+     {
+      "surname": "Sejourne",
+      "initials": "T"
+     },
+     {
+      "surname": "Vialard",
+      "initials": "FX"
+     },
+     {
+      "surname": "Amari",
+      "initials": "S"
+     },
+     {
+      "surname": "Trouve",
+      "initials": "A"
+     },
+     {
+      "surname": "Peyre",
+      "initials": "G"
+     }
+    ],
+    "et_al": false,
+    "title": "Interpolating between optimal transport and MMD using Sinkhorn divergences",
+    "venue": "Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics",
+    "volume": "89",
+    "pages": "2681--2690",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "fournier2015",
    "verdict": "verified",
    "record": {
@@ -3376,6 +3555,78 @@
     "pages": "",
     "doi": "",
     "arxiv": "2501.18897"
+   }
+  },
+  {
+   "key": "genevay2018",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1706.00292",
+    "title": "Learning Generative Models with Sinkhorn Divergences",
+    "authors": [
+     {
+      "family": "Genevay",
+      "given": "Aude"
+     },
+     {
+      "family": "Peyr\u00e9",
+      "given": "Gabriel"
+     },
+     {
+      "family": "Cuturi",
+      "given": "Marco"
+     }
+    ],
+    "year": "2017",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2018 (venue) vs arXiv preprint 2017",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2765780436",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2018,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "genevay2018",
+    "type": "inproceedings",
+    "year": "2018",
+    "authors": [
+     {
+      "surname": "Genevay",
+      "initials": "A"
+     },
+     {
+      "surname": "Peyre",
+      "initials": "G"
+     },
+     {
+      "surname": "Cuturi",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "Learning generative models with Sinkhorn divergences",
+    "venue": "Proceedings of the 21st International Conference on Artificial Intelligence and Statistics",
+    "volume": "84",
+    "pages": "1608--1617",
+    "doi": "",
+    "arxiv": null
    }
   },
   {

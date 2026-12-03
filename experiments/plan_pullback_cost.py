@@ -1,5 +1,5 @@
 """Cost of the plan-pullback bound against the exact output-space distance
-(Section 9.3, Appendix B.11).
+(Section 9.3, Appendix B.13).
 
 Two fixed random decoders map a latent space of dimension k = 16 to outputs
 of dimension m in {1024, 4096, 16384} (the size of a 32 x 32 RGB image is

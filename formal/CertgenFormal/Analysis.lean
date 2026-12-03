@@ -4,15 +4,21 @@ import CertgenFormal.Skill
 /-
 # The analysis layer: limits and powers
 
-Three theorems of the paper need more than the trusted base provides --
-limits, powers, or measure theory:
+Three statements need more than the trusted base provides -- limits,
+powers, or measure theory:
 
-* the asymptotic n-invariance of the skill score (§5.1): as the floor
-  vanishes, V → D(P,Q)/D(P,Q_B) for fixed Q ≠ P, and V → 0 for Q = P;
-* the population pushforward-coupling lemma (§7.1), in full generality --
-  `Pullback.lean` proves the finite case in which the quantity is
-  computed;
-* the exact-W₂/Kantorovich equivalence (§3.5): with equal sample sizes and
+* the asymptotics of the distance-scale ratio `V = (D − f)/(D_B − f)`: as
+  the floor vanishes, V → D(P,Q)/D(P,Q_B) for fixed Q ≠ P, and V → 0 for
+  Q = P. Section 6.1 of the paper compares this ratio with the debiased
+  squared-scale skill of Definition 3 and prefers the latter: the limit of
+  `V` is the right one, but at finite `n` it mixes the two scales and
+  inherits the reward for under-dispersion. The debiased skill is proved
+  exact on the scalar-affine family, and its limit off the family, in the
+  Mathlib bridge (`bridge/BridgeSkill.lean`);
+* the pushforward-coupling lemma (Lemma 2), in full generality --
+  `Pullback.lean` proves the finite case in which the quantity is computed,
+  and `bridge/BridgeEmpirical.lean` the statement for laws;
+* the exact-W₂/Kantorovich equivalence (§3.8): with equal sample sizes and
   uniform weights the Kantorovich LP has an integral optimal solution, so
   it reduces to a linear assignment problem.
 
@@ -567,9 +573,9 @@ sequence converges to zero, then the floor-corrected vacuity
 converges to `D / D_B`, for any baseline discrepancy `D_B ≠ 0`. The
 finite-n statistic is *not* n-invariant -- subtracting the floor is a
 first-order correction, not an exact cancellation -- but asymptotically the
-floor drops out of the ratio entirely. This is the statement of the paper's
-§5.1 in its general form: for a fixed Q ≠ P the limit is the ratio of raw
-discrepancies `D(P,Q)/D(P,Q_B)`, independent of n. -/
+floor drops out of the ratio entirely: for a fixed Q ≠ P the limit is the
+ratio of raw discrepancies `D(P,Q)/D(P,Q_B)`, independent of n. The finite-n
+behaviour is what §6.1 of the paper holds against this ratio. -/
 theorem vacuity_tendsto {f : Nat → α} {D DB : α} (hf : Tendsto f (0 : α))
     (hDB : DB ≠ (0 : α)) :
     Tendsto (fun n => Skill.vacuity D (f n) DB) (D / DB) := by
@@ -586,8 +592,7 @@ theorem vacuity_tendsto {f : Nat → α} {D DB : α} (hf : Tendsto f (0 : α))
 
 /-- **The equal-law case.** When the observed discrepancy is zero (Q = P),
 the vacuity ratio converges to zero: an honest generator's skill tends to
-perfection as the floor vanishes. This is the `V → 0` half of the paper's
-§5.1 statement. -/
+perfection as the floor vanishes. This is the `V → 0` half. -/
 theorem vacuity_tendsto_self {f : Nat → α} {DB : α} (hf : Tendsto f (0 : α))
     (hDB : DB ≠ (0 : α)) :
     Tendsto (fun n => Skill.vacuity (0 : α) (f n) DB) (0 : α) := by
@@ -600,8 +605,8 @@ theorem vacuity_tendsto_self {f : Nat → α} {DB : α} (hf : Tendsto f (0 : α)
 
 /-- **The composed asymptotic: the paper's fitted floor.** With the floor
 sequence given by the power law `C · (n+1)^(−s)`, the vacuity ratio
-converges to `D / D_B` (and to zero when `D = 0`). This is the exact
-statement of the paper's §5.1 asymptotics under its own floor model. -/
+converges to `D / D_B` (and to zero when `D = 0`), under the power-law
+floor model of the paper (Definition 2). -/
 theorem skill_asymptotic {D DB C s : α} (hC : (0 : α) ≤ C) (hs : (0 : α) < s)
     (hDB : DB ≠ (0 : α)) :
     Tendsto (fun n => Skill.vacuity D (powLaw C s n) DB) (D / DB) :=

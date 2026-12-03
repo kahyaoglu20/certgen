@@ -12,16 +12,20 @@ a guarantee larger than the quantity it bounds says nothing.
 
 Two results are proved here.
 
-* `vacuous_of_statistical_exceeds` is Proposition 3 of the certgen paper.
-  It is one line, and it is stated with the antecedent on the *statistical
-  term*.
+* `vacuous_of_statistical_exceeds` is the first part of Proposition 12 of
+  the certgen paper (§9.2), with the trivial scale the exact distance `τ`
+  of the constant generator T0. It is one line, and it is stated with the
+  antecedent on the *statistical term*.
 
 * `surrogate_does_not_transfer` records, as a theorem, why the antecedent
   may **not** be replaced by the computable two-sample surrogate: the
   triangle inequality gives only a factor-one-half bridge between the
   two-sample quantity and the one-sample statistical term, and their actual
   ratio is a measurement. A criterion stated in terms of the surrogate
-  would not follow.
+  would not follow. The paper's direct ratio `φ₂(N)^{1/2} / τ` goes the
+  other way: it bounds the statistical term from above (Proposition 12,
+  `E S² ≤ φ₂(N)`, proved in the Mathlib bridge), which is the direction a
+  surrogate can support.
 -/
 
 namespace Certgen
@@ -62,7 +66,7 @@ def bound : α := c.statistical + c.transport + c.draws
 /-- A certificate is non-vacuous when it is at most the trivial scale. -/
 def NonVacuous : Prop := c.bound ≤ c.trivialScale
 
-/-- **Proposition 3 (vacuity criterion).**
+/-- **Proposition 12, first part (the constant baseline).**
 
 If the statistical term alone exceeds the trivial scale, then no bound of
 this form is non-vacuous -- whatever the practitioner does about the other

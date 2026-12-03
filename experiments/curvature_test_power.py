@@ -1,5 +1,5 @@
 """Power and size of the specification tests by grid design and floor
-precision (Section 5.3, Appendix B.7).
+precision (Section 5.3, Appendix B.9).
 
 Floor profiles are simulated at the replicate level and passed through
 certgen.fit_floor_law (its `_replicates` argument), so every trial uses the

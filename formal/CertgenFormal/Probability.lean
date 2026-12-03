@@ -33,9 +33,11 @@ Three results are proved from this interface, all division-free:
   expectation functionals, which is exactly the strength the argument needs
   -- then every event's probability, in particular every test's rejection
   probability, is the same under both. This is the formal content of the
-  paper's identifiability limit (§5.3): where a law's support is finite and
-  densely sampled, memorisation is not detectable by any statistic at all;
-  the remedy there is a disjoint training split, not a better statistic.
+  remark of §4.4 that a generator returning real rows is not distinguished
+  from the data law by a two-sample test: no statistic of the observed
+  samples can separate two generators with the same sample law, so copying
+  is detected only against the generator's training rows, by the test of
+  §4.4, not by a better statistic.
 
 The indicator definition is classical, hence `noncomputable`; this
 development proves, it does not compute.
@@ -195,10 +197,10 @@ end HalfBridge
 /-- **The identifiability limit.** If two generators induce the same
 distribution of observed samples -- equality of the two expectation
 functionals -- then every event's probability is identical under the two, so
-no test, however constructed, can distinguish them. In the paper's leakage
-screen this is the boundary case: where `n / |support| ≈ 1`, memorisation is
-not identifiable from an honest draw by any detector, and the remedy is a
-disjoint training split rather than a better statistic. -/
+no test, however constructed, can distinguish them. This is why a generator
+that returns real rows is not distinguished from the data law by a
+two-sample test (§4.4): copying is detected only against the generator's
+training rows, not by a better statistic. -/
 theorem no_detector_separates {α : Type u} {Ω : Type v} [LinOrdField α]
     (E₁ E₂ : Expectation α Ω)
     (h : ∀ f : Ω → α, E₁.E f = E₂.E f) (A : Ω → Prop) :

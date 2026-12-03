@@ -1,4 +1,4 @@
-"""Validation of the design step on trained generators (Section 8, Appendix B.12).
+"""Validation of the design step on trained generators (Section 8, Appendix B.14).
 
 The design step states, before any model is trained, which differences
 between two generators a comparison with n rows per side resolves. This study
@@ -46,6 +46,15 @@ Analysis  (1) Pairs of trained models (190 per cell): the paired difference
           inflation of the minimum detectable difference for a comparison of
           two training procedures from one training run each.
           (3) The full report of certgen.evaluate at n = 1000 for every model.
+          (4) The corrected distance across sizes (added in release 5.0.0):
+          for every model the corrected distance at every n with its standard
+          error (delta method), its drift from n = 500 to 4000 in units of
+          MDD(4000), the slope of the mean of D^2 on the geometric correction
+          sqrt(phi2_P phi2_Q) across the four sizes (one on the scalar-affine
+          family), the relative floor phi2_Q / phi2_P and the scale ratio
+          tau2_Q / tau2_P (total variances; tau2_Q from 20000 rows of the
+          model, stage `scale`); and the sign stability of the pairs declared
+          resolvable at 500 or at 4000.
 
     python experiments/trained_generators.py [--workers K] [--analyse]
 
@@ -83,6 +92,7 @@ REPS = 40
 N0 = 500
 PILOT_REPS = 40
 SELF_PAIRS = 10
+SCALE_ROWS = 20000
 EVAL_N = 1000
 EVAL_PERM = 99
 ALPHA, POWER = 0.05, 0.80
@@ -97,6 +107,7 @@ COST = {"train": lambda t: -G.GENERATORS.index(t[1]),
         "design": lambda t: -t[2],
         "self": lambda t: -t[2],
         "reps": lambda t: -t[1],
+        "scale": lambda t: -G.GENERATORS.index(MODELS[t[1]][0]),
         "evaluate": lambda t: -t[1]}
 
 
@@ -198,6 +209,15 @@ def self_task(task):
         rng = np.random.default_rng([1819, crc(tag), j, n, k])
         vals.append(cg.w2_squared(G.sample(m, n, rng), G.sample(m, n, rng)))
     return {"tag": tag, "model": j, "n": n, "d2": vals}
+
+
+def scale_task(task):
+    """Total variance of SCALE_ROWS rows of one model (release 5.0.0)."""
+    tag, j = task
+    import certgen as cg
+    m = models(tag)[j]
+    Y = G.sample(m, SCALE_ROWS, np.random.default_rng([1822, crc(tag), j]))
+    return {"tag": tag, "model": j, "tau2": cg.total_variance(Y)}
 
 
 def rep_task(task):
@@ -308,16 +328,25 @@ def analyse(raw, cells, selection):
             Vv = np.array([r["var_v"] for r in reps])
             Vud = np.array([r["var_udiff"] for r in reps])         # R x pairs
             selfv = {r["model"]: r["d2"] for r in raw["self"] if r["tag"] == tag and r["n"] == n}
-            phi2Q = np.array([np.mean([x for k in ms_groups[j] for x in selfv[k]])
-                              for j in range(len(MODELS))])
+            selfq = [np.array([x for k in ms_groups[j] for x in selfv[k]])
+                     for j in range(len(MODELS))]
+            phi2Q = np.array([v.mean() for v in selfq])
             corr = np.sqrt(phi2P * phi2Q)
+            se_P = floor[n]["se_phi2"]
             for j, (g, s) in enumerate(MODELS):
                 if n == N_GRID[0]:
                     cell["models"].append({"gen": g, "seed": s, "by_n": {}})
+                # standard error of the corrected distance (delta method; the
+                # reference sample of the floor and of D^2 are independent)
+                se_Q = float(selfq[j].std(ddof=1) / np.sqrt(selfq[j].size))
+                se_deb = np.sqrt(D2[:, j].var(ddof=1) / REPS
+                                 + 0.25 * phi2Q[j] / phi2P * se_P ** 2
+                                 + 0.25 * phi2P / phi2Q[j] * se_Q ** 2)
                 cell["models"][j]["by_n"][str(n)] = {
                     "d2_mean": float(D2[:, j].mean()), "d2_sd": float(D2[:, j].std(ddof=1)),
-                    "phi2_Q": float(phi2Q[j]), "dispersion_ratio": float(phi2Q[j] / phi2P),
-                    "debiased_mean": float(D2[:, j].mean() - corr[j])}
+                    "phi2_Q": float(phi2Q[j]), "relative_floor": float(phi2Q[j] / phi2P),
+                    "debiased_mean": float(D2[:, j].mean() - corr[j]),
+                    "debiased_se": float(se_deb)}
             half = [np.arange(REPS) % 2 == 0, np.arange(REPS) % 2 == 1]
             for p, (a, b) in enumerate(pairs):
                 e = D2[:, a] - D2[:, b] - (corr[a] - corr[b])
@@ -379,6 +408,7 @@ def analyse(raw, cells, selection):
                          "mdd_limit_single_run": float(MULT * np.sqrt(v_tr_top)),
                          "by_n": by_n})
         cell["class_comparisons"] = comp
+        cell["corrected"] = corrected_across_sizes(raw, tag, cell)
         cell["evaluate"] = sorted([r for r in raw.get("evaluate", []) if r["tag"] == tag],
                                   key=lambda r: r["model"])
         out["cells"][tag] = cell
@@ -411,7 +441,69 @@ def analyse(raw, cells, selection):
                                 if pool_rows["declared"] else None},
         "declared_unresolvable": {"pairs": len(pool_rows["undeclared"]),
                                   "mean_observed_power": float(np.mean(pool_rows["undeclared"]))
-                                  if pool_rows["undeclared"] else None}}
+                                  if pool_rows["undeclared"] else None},
+        "sign_stability": {k: int(sum(out["cells"][t]["corrected"]["sign_stability"][k]
+                                      for t in cells))
+                           for k in ("pairs_resolvable_at_ends", "flips_between_ends",
+                                     "pairs_resolvable_at_two_sizes",
+                                     "flips_between_two_sizes")}}
+    return out
+
+
+def corrected_across_sizes(raw, tag, cell):
+    """(4) The corrected distance of every model across the sizes: drift,
+    slope of D^2 on the correction, relative floor and scale ratio, and the
+    sign stability of the pairs declared resolvable (release 5.0.0)."""
+    tau2_P = float(B.pool(tag).var(axis=0, ddof=1).sum())
+    tau2_Q = {r["model"]: r["tau2"] for r in raw["scale"] if r["tag"] == tag}
+    lo, hi = str(N_GRID[0]), str(N_GRID[-1])
+    mdd_top = cell["design"][hi]["mdd"]
+    out = {"tau2_P": tau2_P, "mdd_top": mdd_top, "models": [], "classes": {}}
+    for j, (g, s) in enumerate(MODELS):
+        bn = cell["models"][j]["by_n"]
+        x = np.array([np.sqrt(cell["design"][str(n)]["phi2_P"] * bn[str(n)]["phi2_Q"])
+                      for n in N_GRID])
+        y = np.array([bn[str(n)]["d2_mean"] for n in N_GRID])
+        drift = bn[hi]["debiased_mean"] - bn[lo]["debiased_mean"]
+        drift_se = float(np.hypot(bn[hi]["debiased_se"], bn[lo]["debiased_se"]))
+        scale = float(tau2_Q[j] / tau2_P)
+        cell["models"][j]["scale_ratio"] = scale
+        out["models"].append({"gen": g, "seed": s, "slope": float(np.polyfit(x, y, 1)[0]),
+                              "drift": float(drift), "drift_se": drift_se,
+                              "drift_over_mdd": float(drift / mdd_top), "scale_ratio": scale})
+    for g in G.GENERATORS:
+        idx = [j for j, (gg, _) in enumerate(MODELS) if gg == g]
+        ms = [out["models"][j] for j in idx]
+        deb = {str(n): float(np.mean([cell["models"][j]["by_n"][str(n)]["debiased_mean"]
+                                      for j in idx])) for n in N_GRID}
+        relf = {str(n): float(np.mean([cell["models"][j]["by_n"][str(n)]["relative_floor"]
+                                       for j in idx])) for n in N_GRID}
+        out["classes"][g] = {
+            "debiased_mean": deb, "relative_floor": relf,
+            "drift": deb[hi] - deb[lo],
+            "drift_relative": deb[hi] / deb[lo] - 1 if deb[lo] > 0 else None,
+            "drift_over_mdd": (deb[hi] - deb[lo]) / mdd_top,
+            "slope_min": min(m["slope"] for m in ms), "slope_max": max(m["slope"] for m in ms),
+            "scale_ratio": float(np.mean([m["scale_ratio"] for m in ms])),
+            "max_abs_drift_z": float(max(abs(m["drift"]) / m["drift_se"] for m in ms))}
+    by_pair = {}
+    for r in cell["pairs"]:
+        by_pair.setdefault((r["a"], r["b"]), {})[r["n"]] = r
+    ends = flips = two = flips_two = 0
+    for v in by_pair.values():
+        if v[N_GRID[0]]["type"] == "identical":
+            continue
+        a, b = v[N_GRID[0]], v[N_GRID[-1]]
+        if a["declared_resolvable"] or b["declared_resolvable"]:
+            ends += 1
+            flips += int((a["mean"] > 0) != (b["mean"] > 0))
+        for n1, n2 in itertools.combinations(N_GRID, 2):
+            if v[n1]["declared_resolvable"] and v[n2]["declared_resolvable"]:
+                two += 1
+                flips_two += int((v[n1]["mean"] > 0) != (v[n2]["mean"] > 0))
+    out["sign_stability"] = {"pairs_resolvable_at_ends": ends, "flips_between_ends": flips,
+                             "pairs_resolvable_at_two_sizes": two,
+                             "flips_between_two_sizes": flips_two}
     return out
 
 
@@ -437,6 +529,7 @@ def main(argv=None):
         ("self", self_task, [(t, j, n) for t in cells for j in range(len(MODELS))
                              for n in N_GRID]),
         ("reps", rep_task, [(t, n, r) for t in cells for n in N_GRID for r in range(REPS)]),
+        ("scale", scale_task, [(t, j) for t in cells for j in range(len(MODELS))]),
         ("evaluate", eval_task, [(t, j) for t in cells for j in range(len(MODELS))]),
     ]
     for name, fn, tasks in stages:

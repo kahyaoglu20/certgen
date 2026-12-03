@@ -140,17 +140,20 @@ theorem sum_pos_of_mem_pos : ∀ {xs : List α} {a : α},
         rw [add_zero', add_comm (sum bs) b] at h
         exact h
 
-/-- **Proposition 1(b): an unbiased estimator must take negative values.**
+/-- **Proposition 1, second part, for finitely many replicates: an
+unbiased estimator must take negative values.**
 
 If the replicate values sum to zero (the estimator is unbiased for a
 discrepancy that vanishes on the diagonal) and at least one replicate is
 strictly positive, then some replicate is strictly negative.
 
-This is why the certgen protocol cannot be built on an unbiased
-`U`-statistic such as the energy distance or `MMD`: on the same-law null a
-positive fraction of the replicates is negative, so `log(floor)` is
-undefined on that fraction and the floor law has nothing to fit (§3.3
-reports the measured fractions). -/
+This is why a floor-based design is specific to biased statistics: an
+unbiased `U`-statistic such as the energy distance or the squared `MMD` has
+expectation zero on the same-law null, a positive fraction of its replicates
+is negative, and `log(floor)` is undefined on that fraction. For those
+statistics the design quantity is the null variance (§3.2). The statement
+for an integrable statistic on a probability space is
+`Floor.unbiased_neg` of the Mathlib bridge. -/
 theorem exists_neg_of_sum_zero {xs : List α} {a : α}
     (hmem : a ∈ xs) (hpos : (0 : α) < a) (hsum : sum xs = 0) :
     ∃ x ∈ xs, x < (0 : α) := by

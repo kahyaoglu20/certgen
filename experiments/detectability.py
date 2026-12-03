@@ -1,4 +1,4 @@
-"""The minimum detectable shift and the detection of dilations (Section 4.2, Appendix B.3).
+"""The minimum detectable shift and the detection of dilations (Section 4.2, Appendix B.4).
 
 For two laws (the Gaussian copula of certgen.data in d = 6 and a correlated
 Gaussian in d = 8) and n in {300, 800}:
