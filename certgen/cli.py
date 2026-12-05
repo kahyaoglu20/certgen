@@ -128,7 +128,7 @@ def cmd_design(a) -> dict:
             print(f"  minimum detectable shift (alpha={a.alpha}, power={a.power}): "
                   f"{_fmt(out['minimum_detectable_shift'])}")
             em = out["minimum_establishable_margin"]
-            print(f"  smallest establishable equivalence margin: assumption-free "
+            print(f"  smallest establishable equivalence margin: plug-in "
                   f"{_fmt(em['free'])}, debiased {_fmt(em['debiased'])}")
         else:
             print(out["note"])

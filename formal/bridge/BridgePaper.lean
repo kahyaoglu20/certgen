@@ -11,12 +11,13 @@ import BridgeFloor
 import BridgePermutation
 import BridgeSkill
 import BridgeEmpirical
+import BridgeConcentration
 
 /-!
 # The statements of the paper and their Lean theorems
 
 One name per formal statement of *How Many Samples Does a Generative
-Evaluation Need?* (release 5.0.0), in the order of the paper, each an alias
+Evaluation Need?* (release 5.1.0), in the order of the paper, each an alias
 of the theorem that proves it; the statements and their hypotheses are those
 of the aliased theorems. Appendix C of the paper and `formal/README.md` give
 the same map with what each proof assumes. The axioms of every name below
@@ -27,7 +28,12 @@ The probabilistic statements are proved for the expectation interface of the
 core (four laws; finite probability spaces are models, and the Lebesgue
 integral wherever the integrals that a proof uses exist), except
 Proposition 1, which is proved for Mathlib's product measures and Bochner
-integral. A coupling is a law on `S × S` with the given marginals and
+integral. Cited theorems enter as hypotheses, named in the statements: the
+central limit theorem and the theorem of del Barrio and Loubes as limits of
+probabilities, the limit of Sommerfeld and Munk as a limit of variances, and
+the inequalities of McDiarmid and of Efron and Stein as properties of a
+sample (`Concentration.McDiarmidLower`, `Concentration.EfronSteinBD`), which
+the cited theorems provide for independent coordinates. A coupling is a law on `S × S` with the given marginals and
 `W₂²` is the infimum of the transport cost over couplings; the identity
 `notation_D2_eq_w2sq` shows that the plug-in distance, defined by the
 assignment problem, is this `W₂²` between the two empirical laws.
@@ -88,6 +94,12 @@ alias corollary_1_floor := Family.E_D2_family_floor
 alias corollary_1_geometric := Family.geometric_correction
 /-- **Corollary 1**: the bias of the arithmetic correction. -/
 alias corollary_1_arithmetic := Family.arithmetic_correction
+/-- **Corollary 1**: the biases of the one-sided corrections, `(λ - 1) φ₂,P`
+and `λ (1 - λ) φ₂,P`. -/
+alias corollary_1_one_sided := Family.one_sided_corrections
+/-- **Corollary 1**: the hedged correction, the larger of the two, has bias
+`|1 - λ| min(1, λ) φ₂,P ≥ 0`. -/
+alias corollary_1_hedged := Family.hedged_correction
 
 /-- **Corollary 2**: the minimiser over the dilations and its value. -/
 alias corollary_2 := Family.underdispersion_min
@@ -135,13 +147,31 @@ alias proposition_7_lower := Permutation.permutation_test_exact_lower
 alias proposition_8_level := Design.mds_level
 /-- **Proposition 8**: the power beyond the minimum detectable shift. -/
 alias proposition_8_power := Design.mds_power
-/-- **Proposition 9**: the asymptotic level of the equivalence test, under
+/-- Section 4.2: `MDS = o(n^{-1/4})` when `σ₀ = o(n^{-1/2})`. -/
+alias section_4_2_mds_order := Design.mds_little_o
+/-- **Proposition 9 (i)**: the asymptotic level of the equivalence test, under
 the asymptotic normality of the statistic and the consistency of `σ̂`. -/
 alias proposition_9 := Bracket.equivalence_asymptotic_level
-/-- **Proposition 9**: the asymptotic coverage of the upper confidence bound. -/
+/-- **Proposition 9 (i)**: the asymptotic coverage of the upper confidence bound. -/
 alias proposition_9_coverage := Bracket.upper_bound_asymptotic_coverage
-/-- **Proposition 9**: the finite-sample step behind both. -/
+/-- **Proposition 9 (i)**: the finite-sample step behind both. -/
 alias proposition_9_finite_step := Bracket.equivalence_level_step
+/-- **Proposition 9 (ii)**: the debiased test with estimated floors, when the
+correction is exact in expectation and its error is `o_P(σ)`. -/
+alias proposition_9_ii := Bracket.debiased_asymptotic_level
+/-- **Proposition 9 (ii)** on the scalar-affine family. -/
+alias proposition_9_ii_family := Bracket.debiased_asymptotic_level_family
+/-- **Proposition 9 (ii)**: an error `o(n^{-1/2})` in `L²` is `o_P(σ)`. -/
+alias proposition_9_ii_floor_error := Bracket.floor_error_of_L2
+/-- **Proposition 9 (iii)**: for laws on a set of diameter `R`, the level of
+the test with margin `R² (log(1/α)/n)^{1/2}` is at most `α` for every `n`. -/
+alias proposition_9_iii := Concentration.bounded_equivalence_level_w2
+/-- **Proposition 9 (iii)**: the coverage of the upper confidence bound, at
+least `1 - α` for every `n`. -/
+alias proposition_9_iii_coverage := Concentration.bounded_upper_bound_coverage_w2
+/-- **Proposition 9 (iii)**: the bounded differences of `D²`, `R² / n` in each
+point. -/
+alias proposition_9_iii_differences := Concentration.D2pair_boundedDiff
 
 /-! ## Section 5: comparisons -/
 
@@ -155,14 +185,36 @@ alias lemma_1_i := Design.joint_remainder
 alias lemma_1_ii := Design.geo_error
 /-- **Lemma 1 (ii)**: in mean square. -/
 alias lemma_1_ii_mean_square := Design.geo_error_mean_sq
+/-- **Lemma 1 (iii)**: on a finite space, the cited limit of `n Var Δ̃` gives
+the hypothesis of Proposition 10 (ii). -/
+alias lemma_1_iii := Design.sd_tendsto_of_var
+/-- **Lemma 1 (iv)**: for laws on a set of diameter `R`,
+`Var Δ̃ ≤ 3R⁴ / (2n)` for every `n`. -/
+alias lemma_1_iv := Concentration.var_Dtilde_le
+/-- **Lemma 1 (iv)**: the bounded differences of `Δ̃`. -/
+alias lemma_1_iv_differences := Concentration.Dtilde_boundedDiff
 
-/-- **Proposition 10**: the variance of the linear part. -/
+/-- **Proposition 10 (i)**: the variance of the linear part. -/
 alias proposition_10_variance := Design.linear_part_variance
-/-- **Proposition 10**: the limit in law, from the central limit theorem for
+/-- **Proposition 10 (i)**: the limit in law, from the central limit theorem for
 the linear part (a hypothesis) and the remainder of Assumption A2. -/
 alias proposition_10_limit := Design.slutsky
-/-- **Proposition 10**: the size `n*`. -/
+/-- **Proposition 10**: the algebra of eq. (4) at the exact rate. -/
 alias proposition_10_size := Design.nstar_spec
+/-- **Proposition 10 (ii)**: `n^{1/2} sd(Δ̃) → σ_AB` with remainders
+`o(n^{-1/2})` in `L²`. -/
+alias proposition_10_sd := Design.rms_tendsto
+/-- **Proposition 10 (ii)**: the extrapolated minimum detectable difference,
+`n₀` and `n` growing together. -/
+alias proposition_10_extrapolation := Design.mdd_ratio_tendsto
+/-- **Proposition 10 (ii)**: the extrapolation from a fixed pilot. -/
+alias proposition_10_extrapolation_fixed := Design.mdd_ratio_tendsto_fixed
+/-- **Proposition 10 (ii)**: `n*(Δ) Δ² → k² σ²_AB` as `Δ → 0⁺`. -/
+alias proposition_10_size_limit := Design.nstar_mul_sq_tendsto
+/-- **Proposition 10 (ii)**: eq. (4), `n₀ → ∞` and `Δ → 0⁺` together. -/
+alias proposition_10_size_ratio := Design.nstar_ratio_tendsto
+/-- **Proposition 10 (ii)**: eq. (4) from a fixed pilot. -/
+alias proposition_10_size_ratio_fixed := Design.nstar_ratio_tendsto_fixed
 
 /-- **Proposition 11**: `∂ log n† / ∂ log C = d_eff`. -/
 alias proposition_11 := Design.inversion_deriv_logC
@@ -309,6 +361,14 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.corollary_1_arithmetic
 
+/-- info: 'CertgenBridge.Paper.corollary_1_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.corollary_1_one_sided
+
+/-- info: 'CertgenBridge.Paper.corollary_1_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.corollary_1_hedged
+
 /-- info: 'CertgenBridge.Paper.corollary_2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.corollary_2
@@ -381,6 +441,10 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_8_power
 
+/-- info: 'CertgenBridge.Paper.section_4_2_mds_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.section_4_2_mds_order
+
 /-- info: 'CertgenBridge.Paper.proposition_9' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_9
@@ -392,6 +456,30 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 /-- info: 'CertgenBridge.Paper.proposition_9_finite_step' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_9_finite_step
+
+/-- info: 'CertgenBridge.Paper.proposition_9_ii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_ii
+
+/-- info: 'CertgenBridge.Paper.proposition_9_ii_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_ii_family
+
+/-- info: 'CertgenBridge.Paper.proposition_9_ii_floor_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_ii_floor_error
+
+/-- info: 'CertgenBridge.Paper.proposition_9_iii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_iii
+
+/-- info: 'CertgenBridge.Paper.proposition_9_iii_coverage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_iii_coverage
+
+/-- info: 'CertgenBridge.Paper.proposition_9_iii_differences' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_9_iii_differences
 
 /-- info: 'CertgenBridge.Paper.section_5_1_gaussian_power' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -409,6 +497,18 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.lemma_1_ii_mean_square
 
+/-- info: 'CertgenBridge.Paper.lemma_1_iii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.lemma_1_iii
+
+/-- info: 'CertgenBridge.Paper.lemma_1_iv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.lemma_1_iv
+
+/-- info: 'CertgenBridge.Paper.lemma_1_iv_differences' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.lemma_1_iv_differences
+
 /-- info: 'CertgenBridge.Paper.proposition_10_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_10_variance
@@ -420,6 +520,30 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 /-- info: 'CertgenBridge.Paper.proposition_10_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_10_size
+
+/-- info: 'CertgenBridge.Paper.proposition_10_sd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_sd
+
+/-- info: 'CertgenBridge.Paper.proposition_10_extrapolation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_extrapolation
+
+/-- info: 'CertgenBridge.Paper.proposition_10_extrapolation_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_extrapolation_fixed
+
+/-- info: 'CertgenBridge.Paper.proposition_10_size_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_size_limit
+
+/-- info: 'CertgenBridge.Paper.proposition_10_size_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_size_ratio
+
+/-- info: 'CertgenBridge.Paper.proposition_10_size_ratio_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.proposition_10_size_ratio_fixed
 
 /-- info: 'CertgenBridge.Paper.proposition_11' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

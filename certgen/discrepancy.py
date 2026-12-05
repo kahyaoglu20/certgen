@@ -44,6 +44,7 @@ from scipy.spatial.distance import cdist
 __all__ = ["w2_exact", "w2_squared", "w2_assignment", "w2_duals", "DualResult",
            "clt_variance", "energy_distance", "energy_unbiased", "mmd_rbf",
            "mmd2_unbiased", "sliced_w2", "sinkhorn_divergence",
+           "pooled_sinkhorn_eps",
            "DISCREPANCIES", "get_discrepancy", "FLOOR_IS_POSITIVE",
            "DIMENSION_GOVERNED_RATE"]
 
@@ -360,7 +361,10 @@ def sinkhorn_divergence(X: np.ndarray, Y: np.ndarray, eps: Optional[float] = Non
     The squared-Euclidean cost is used, so S_e is a debiased surrogate of
     W2^2 whose sample complexity does not degrade with the dimension
     (Genevay et al. 2019; Chizat et al. 2020). Unless `eps` is given it is
-    `eps_rel` times the mean squared distance between the two samples.
+    `eps_rel` times the mean squared distance between the two samples. That
+    default depends on which rows are labelled X: to hold one regularisation
+    fixed across the relabellings of a permutation test, take it from
+    `pooled_sinkhorn_eps`, which does not (certgen.permutation_test does).
     """
     rng = np.random.default_rng(seed)
     X, Y = _subsample(np.asarray(X, float), max_n, rng), \
@@ -373,6 +377,26 @@ def sinkhorn_divergence(X: np.ndarray, Y: np.ndarray, eps: Optional[float] = Non
     oxx = _entropic_cost(cdist(X, X, "sqeuclidean"), eps, n_iter, tol_abs, True)
     oyy = _entropic_cost(cdist(Y, Y, "sqeuclidean"), eps, n_iter, tol_abs, True)
     return float(oxy - 0.5 * oxx - 0.5 * oyy)
+
+
+def pooled_sinkhorn_eps(X: np.ndarray, Y: np.ndarray, eps_rel: float = 0.05) -> float:
+    """Regularisation of the Sinkhorn divergence that ignores the labels.
+
+    `eps_rel` times the mean squared distance over distinct pairs of the
+    m = len(X) + len(Y) pooled rows, 2m/(m-1) (mean ||z||^2 - ||z_bar||^2),
+    computed without a cost matrix. It is the same for every relabelling of
+    the pooled rows, so a permutation test that holds it fixed compares one
+    statistic across relabellings and stays exact (manuscript Proposition 7).
+    The mean over the cross block of one labelling exceeds the pooled mean
+    by about ||x_bar - y_bar||^2 / 2 and would change with the labels.
+    """
+    Z = np.vstack([np.asarray(X, float), np.asarray(Y, float)])
+    m = len(Z)
+    if m < 2:
+        raise ValueError("need at least two pooled rows")
+    zbar = Z.mean(0)
+    msd = 2.0 * m / (m - 1) * (float((Z ** 2).sum(1).mean()) - float(zbar @ zbar))
+    return float(eps_rel * msd)
 
 
 DISCREPANCIES: Dict[str, Callable] = {

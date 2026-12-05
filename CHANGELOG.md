@@ -1,5 +1,109 @@
 # Changelog
 
+## 5.1.0 — 2026-12-05
+
+The equivalence test and the upper confidence bound are no longer called
+assumption-free: they need no model of the bias, and their guarantee is
+asymptotic, except for laws on a bounded set, where a new bound holds at every
+sample size. The sample-size rule is restated with the conditions its proof
+uses, and its scope extends to laws on finitely many points and on bounded
+sets. The centred estimators of Papp and Sherlock are analysed on the
+scalar-affine family and measured. No interface is removed.
+
+### Library
+
+- **`bounded_margin`, `bounded_upper_bound`, `bounded_equivalence_test`**
+  (new): for laws on a set of diameter R, the margin R² (log(1/α)/n)^{1/2}
+  gives an upper confidence bound for W₂ and an equivalence test that hold at
+  every n (McDiarmid's inequality; manuscript Proposition 9 (iii)).
+- **`equivalence_test(..., correction_se=0.0)`**: the standard error of an
+  estimated correction is added in quadrature; `correction_se_geometric`
+  (new) gives it for the geometric correction by the delta method.
+- **`pooled_sinkhorn_eps`** (new) and **`permutation_test`**: for the
+  Sinkhorn divergence without an explicit `eps`, the regularisation is now
+  0.05 times the mean squared distance over the distinct pairs of the pooled
+  rows, the same for every relabelling and held fixed across the splits. In
+  5.0.0 every split recomputed it from its own cross pairs; both are exact,
+  but p-values of the Sinkhorn statistic can differ from 5.0.0.
+- `minimum_establishable_margin(mode="plugin")`; `"free"` is accepted as its
+  older name. "Assumption-free" is removed from the docstrings, the command
+  line, the report and the README; the report's interval states its
+  standard error and that its coverage is asymptotic.
+
+### Manuscript
+
+- **Proposition 9** has three parts: (i) the plug-in test and bound,
+  asymptotic; (ii) the debiased test with estimated floors, under a stated
+  condition on the floor error; (iii) the bound for laws on a bounded set.
+  σ̂ is defined (Var u/n + Var v/n + σ̂₀², from the optimal potentials and the
+  same-law spread), and so is the boundary-sd column of Table 3. Section 9.4
+  no longer calls the bound finite-sample.
+- **Proposition 10** states the L² remainders, σ_AB > 0 and the joint limits,
+  defines n*(Δ) as the smallest size with MDD ≤ Δ, and gives the limits for a
+  fixed pilot size. The pilot of two samples of T1 is called a proxy, and
+  Section 8.2 measures where it errs low.
+- **Lemma 1** gains (iii), the limit on finite spaces (Sommerfeld and Munk,
+  2018, Theorem 4, with the delta method), and (iv), Var Δ̃ ≤ 3R⁴/(2n) at
+  every n for laws on a bounded set (Efron–Stein).
+- **Corollary 1** gives the biases of the two one-sided centrings,
+  (λ − 1)φ₂,P and λ(1 − λ)φ₂,P, and of their hedged maximum; Section 2
+  positions the centred estimators of Papp and Sherlock (arXiv:2203.11627).
+- Section 4.2: the first and the second part of Theorem 3.3 of del Barrio and
+  Loubes, and MDS = o(n^{-1/4}) under the second.
+- Sections 3.6–3.7 and 5.3: the weights of the floor-law fit and the error
+  variance of the bootstrap are stated, and their consequences measured
+  (Appendix B.9, Table 11).
+- Section 8.2: the paired inflation formula, the denominator of the analysis
+  of variance, F intervals with four degrees of freedom, a block bootstrap
+  for the size of the paired test, the cross-fitted declaration (1 838 of
+  4 320 half-evaluations, power 0.966), and the finite-population correction.
+- Also: Contribution (i) states p ≥ 2; the abstract and Contribution (ii)
+  give the minimum detectable translation of a distribution-free test;
+  Figure 1 names the inputs of MDS(n); the interval of Section 6.2 truncates
+  inside the root; Holm's adjustment and the dashes of Table 5; the 0.81
+  threshold is defined in Section 3.5; Appendix B.6 documents the sliced
+  numbers and the regularisation; Appendix C accounts for the core names and
+  never breaks a name; notation in the proofs of Proposition 12 and Lemma 2.
+  Five references are added.
+- An acknowledgments section before the appendices declares the use of AI
+  assistants in the preparation of the work, the funding (none beyond the
+  author's own resources) and the absence of competing interests.
+
+### Evidence
+
+- `centred_estimators.py` (new): the estimators of Papp and Sherlock against
+  the geometric correction on the four cases of Table 1 (Section 3.5,
+  Appendix B.2).
+- `specification_null_tails.py` (new): the bootstrap null of the
+  specification tests on heavy-tailed, discrete and mixed laws (Appendix B.9,
+  Table 11). On heavy tails the null understates the spread on the full grid.
+- `floor_law_sensitivity.py` (new): every benchmark floor law refitted from
+  its stored replicates with equal weights, without the largest size and with
+  the mean (Section 3.7, Appendix B.9).
+- `bounded_bound.py` (new): the bound of Proposition 9 (iii) on the trained
+  generators (Section 4.3, Appendix B.14).
+- `trained_generators.py --analyse`: the cross-fitted classification, the
+  block bootstrap, the finite-population correction, the F intervals and the
+  pilot by pair of classes are added; every 5.0.0 field is unchanged.
+- `statistic_comparison.py` re-run with the pooled regularisation: no
+  rejection count changed.
+- `tools/reproduce.py` registers the new experiments and runs a fourth stage.
+
+### Formal verification
+
+`formal/bridge/BridgePaper.lean` pins 88 statements of the paper (18 new),
+none with an axiom beyond `propext`, `Classical.choice` and `Quot.sound`. A
+new module, `BridgeConcentration.lean`, proves the bounded differences of the
+optimal transport cost, of D² and of Δ̃, and from McDiarmid's and the
+Efron–Stein inequality (cited) Proposition 9 (iii) and Lemma 1 (iv).
+`BridgeDesign.lean` proves Proposition 10 (ii) (the spread, the
+extrapolation and n*(Δ), jointly and for a fixed pilot), the step of
+Lemma 1 (iii) and MDS = o(n^{-1/4}); `BridgeBracket.lean` Proposition 9 (ii);
+`BridgeFamily.lean` the one-sided and hedged corrections. `tests/test_formal.py`
+checks that the core names of Appendix C are pinned, and its check of the
+names cited by the appendix, which a regular expression had made vacuous,
+now runs.
+
 ## 5.0.0 — 2026-12-03
 
 The corrected distance gets a named target, with bounds and measurements of

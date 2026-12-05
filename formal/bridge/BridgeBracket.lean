@@ -31,11 +31,18 @@ couplings.
 * **Proposition 12** (`statistical_term_bound`): `E S² ≤ φ₂(N)`.
 * **Proposition 6** (`target_bounds`, `target_tendsto`,
   `target_le_of_bias_le`, `target_family`).
-* **Proposition 9** (`equivalence_level_step`,
+* **Proposition 9 (i)** (`equivalence_level_step`,
   `equivalence_asymptotic_level`, `upper_bound_asymptotic_coverage`): the
   finite-sample step, and the asymptotic level of the test and coverage of
   the upper confidence bound under the hypotheses of the statement, the
   asymptotic normality of the statistic and the consistency of `σ̂`.
+* **Proposition 9 (ii)** (`debiased_asymptotic_level`,
+  `debiased_asymptotic_level_family`, `floor_error_of_L2`): the debiased test
+  with estimated floors has asymptotic level `α` when the correction is exact
+  in expectation, as on the scalar-affine family, and its error is
+  `o_P(σ)`; an error that is `o(n^{-1/2})` in `L²` (Lemma 1 (ii)) is.
+  Proposition 9 (iii), for laws on a bounded set, is in
+  `BridgeConcentration.lean`.
 -/
 
 open Filter Topology
@@ -540,6 +547,131 @@ theorem upper_bound_asymptotic_coverage {W z α : ℝ} (hz : 0 ≤ z)
           linarith
     _ ≤ (α + η / 2) + η / 2 := add_le_add h1 h2
     _ = α + η := by ring
+
+/-- `a < b` with `0 ≤ a` gives `a² < b²`. -/
+theorem sq_lt_sq_of_lt' {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) : a ^ 2 < b ^ 2 := by
+  nlinarith
+
+/-- **Proposition 9 (ii), the debiased test with estimated floors.** Let the
+correction `g n` be exact, `E D²_n - g n = W₂²` (on the scalar-affine family
+by Corollary 1, `debiased_asymptotic_level_family`), and let `ĝ n` estimate it. Under the
+hypotheses of `equivalence_asymptotic_level` and if `(ĝ - g)/σ → 0` in
+probability, the test that declares `W₂(P, Q) < δ₀` when
+`D² - ĝ ≤ δ₀² - z σ̂` does so with probability at most `α + η` for all large
+`n`, for every `η > 0`: it has asymptotic level `α`. -/
+theorem debiased_asymptotic_level {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 : δ₀ ≤ W) (hz : 0 ≤ z)
+    (D σh gh : ℕ → Ω → ℝ) (σ g : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+    (hexact : ∀ n, Expect.E (D n) - g n = W ^ 2)
+    (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
+      prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
+    (hcons : ∀ ε > 0, ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => ε < |σh n ω / σ n - 1|) ≤ η)
+    (hfloor : ∀ ε > 0, ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => ε < |(gh n ω - g n) / σ n|) ≤ η) :
+    ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => D n ω - gh n ω ≤ δ₀ ^ 2 - z * σh n ω) ≤ α + η := by
+  intro η hη
+  have hη3 : 0 < η / 3 := by positivity
+  obtain ⟨ε, hε, hN⟩ := hnorm (η / 3) hη3
+  have hz1 : 0 < 2 * (z + 1) := by linarith
+  have hε₁ : 0 < ε / (2 * (z + 1)) := div_pos hε hz1
+  have hzε : z * (ε / (2 * (z + 1))) ≤ ε / 2 := by
+    rw [mul_div_assoc', div_le_div_iff₀ hz1 (by norm_num : (0 : ℝ) < 2)]
+    nlinarith
+  filter_upwards [hN, hcons _ hε₁ (η / 3) hη3, hfloor (ε / 2) (half_pos hε) (η / 3) hη3]
+    with n h1 h2 h3
+  have hW2 : δ₀ ^ 2 ≤ W ^ 2 := pow_le_pow_left₀ hδ hH0 2
+  calc prb (fun ω => D n ω - gh n ω ≤ δ₀ ^ 2 - z * σh n ω)
+      ≤ prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε)
+        + prb (fun ω => ε / (2 * (z + 1)) < |σh n ω / σ n - 1|
+            ∨ ε / 2 < |(gh n ω - g n) / σ n|) := by
+        apply prb_le_add
+        intro ω hω
+        by_cases hc : ε / (2 * (z + 1)) < |σh n ω / σ n - 1|
+            ∨ ε / 2 < |(gh n ω - g n) / σ n|
+        · exact Or.inr hc
+        · left
+          push_neg at hc
+          obtain ⟨hc1, hc2⟩ := hc
+          have hd : D n ω - Expect.E (D n) ≤ -z * σh n ω + (gh n ω - g n) := by
+            have := hexact n
+            linarith
+          have hr1 : 1 - ε / (2 * (z + 1)) ≤ σh n ω / σ n := by
+            have := (abs_le.mp hc1).1
+            linarith
+          have hr1' : σ n * (1 - ε / (2 * (z + 1))) ≤ σh n ω := by
+            rw [le_div_iff₀ (hσ n)] at hr1
+            linarith
+          have hr2 : (gh n ω - g n) / σ n ≤ ε / 2 := le_trans (le_abs_self _) hc2
+          have hr2' : gh n ω - g n ≤ ε / 2 * σ n := by
+            rw [div_le_iff₀ (hσ n)] at hr2
+            exact hr2
+          have hk1 := mul_le_mul_of_nonneg_left hr1' hz
+          have hk2 := mul_le_mul_of_nonneg_right hzε (hσ n).le
+          rw [div_le_iff₀ (hσ n)]
+          nlinarith
+    _ ≤ (α + η / 3) + (η / 3 + η / 3) := add_le_add h1 (le_trans (prb_le_add (fun _ h => h))
+          (add_le_add h2 h3))
+    _ = α + η := by ring
+
+/-- **Proposition 9 (ii) on the scalar-affine family.** If `E D²_n = W₂² + λ φ n`
+and the floors are `φ n` and `λ² φ n` (Corollary 1), the geometric correction
+`g n = (φ n · λ² φ n)^{1/2}` is exact, and the debiased test with estimated
+floors `ĝ` has asymptotic level `α` when `(ĝ - g)/σ → 0` in probability. -/
+theorem debiased_asymptotic_level_family {W δ₀ z α l : ℝ} (hl : 0 ≤ l) (hδ : 0 ≤ δ₀)
+    (hH0 : δ₀ ≤ W) (hz : 0 ≤ z) (D σh gh : ℕ → Ω → ℝ) (σ φ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+    (hφ : ∀ n, 0 ≤ φ n) (hmean : ∀ n, Expect.E (D n) = W ^ 2 + l * φ n)
+    (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
+      prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
+    (hcons : ∀ ε > 0, ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => ε < |σh n ω / σ n - 1|) ≤ η)
+    (hfloor : ∀ ε > 0, ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => ε < |(gh n ω - √(φ n * (l ^ 2 * φ n))) / σ n|) ≤ η) :
+    ∀ η > 0, ∀ᶠ n in atTop,
+      prb (fun ω => D n ω - gh n ω ≤ δ₀ ^ 2 - z * σh n ω) ≤ α + η := by
+  refine debiased_asymptotic_level hδ hH0 hz D σh gh σ (fun n => √(φ n * (l ^ 2 * φ n))) hσ
+    (fun n => ?_) hnorm hcons hfloor
+  show Expect.E (D n) - √(φ n * (l ^ 2 * φ n)) = W ^ 2
+  rw [hmean n, show φ n * (l ^ 2 * φ n) = (l * φ n) ^ 2 by ring,
+    Real.sqrt_sq (mul_nonneg hl (hφ n))]
+  ring
+
+/-- **Proposition 9 (ii), the floor error from Lemma 1 (ii).** If the
+standard deviation `σ n` of `D²` satisfies `n σ² → s > 0` and the estimated
+correction has `n E (ĝ - g)² → 0` (Lemma 1 (ii) for `p ≥ 5`), then
+`(ĝ - g)/σ → 0` in probability, the hypothesis `hfloor` above. -/
+theorem floor_error_of_L2 (gh : ℕ → Ω → ℝ) (g σ : ℕ → ℝ) {s : ℝ} (hs : 0 < s)
+    (hσ : ∀ n, 0 < σ n) (hσlim : Tendsto (fun n : ℕ => (n : ℝ) * σ n ^ 2) atTop (𝓝 s))
+    (hL2 : Tendsto (fun n : ℕ => (n : ℝ) * Expect.E (fun ω => (gh n ω - g n) ^ 2)) atTop
+      (𝓝 0)) :
+    ∀ ε > 0, ∀ η > 0, ∀ᶠ n in atTop, prb (fun ω => ε < |(gh n ω - g n) / σ n|) ≤ η := by
+  intro ε hε η hη
+  have hq := hL2.div hσlim hs.ne'
+  rw [zero_div] at hq
+  have hev := hq.eventually (gt_mem_nhds (show (0 : ℝ) < ε ^ 2 * η by positivity))
+  filter_upwards [hev, eventually_ge_atTop 1] with n hn hn1
+  have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr hn1
+  have hσn := hσ n
+  have hn' : n * Expect.E (fun ω => (gh n ω - g n) ^ 2) / (n * σ n ^ 2) < ε ^ 2 * η := hn
+  calc prb (fun ω => ε < |(gh n ω - g n) / σ n|)
+      ≤ Expect.E (fun ω => (1 / (ε ^ 2 * σ n ^ 2)) * (gh n ω - g n) ^ 2) := by
+        apply prb_le_E
+        · intro ω
+          positivity
+        · intro ω hω
+          have h1 : ε ^ 2 < ((gh n ω - g n) / σ n) ^ 2 := by
+            have := sq_lt_sq_of_lt' hε.le hω
+            rwa [sq_abs] at this
+          rw [div_pow, lt_div_iff₀ (by positivity)] at h1
+          rw [one_div_mul_eq_div, le_div_iff₀ (by positivity), one_mul]
+          linarith
+    _ = (n * Expect.E (fun ω => (gh n ω - g n) ^ 2) / (n * σ n ^ 2)) / ε ^ 2 := by
+        rw [E_mul_left]
+        field_simp
+        ring
+    _ ≤ η := by
+        rw [div_le_iff₀ (by positivity)]
+        linarith
 
 end Prob
 

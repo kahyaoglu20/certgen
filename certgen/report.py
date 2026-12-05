@@ -23,9 +23,12 @@ and reports, on the squared scale on which floor and distance add:
                generator B: T0 (the mean), T1 (independent columns, the
                `perm` reference of Yang et al., arXiv:2403.10424) and T2 (a
                Gaussian with the real mean and covariance).
-  interval     an assumption-free interval for W2(P, Q): from W2^2 <= E D^2
-               (convexity) and the measurement bracket of certgen.moments,
-               with the sampling error of D^2 from optimal potentials.
+  interval     an interval for W2(P, Q): the upper end from W2^2 <= E D^2
+               (convexity), which needs no model of the bias, the lower end
+               from the measurement bracket of certgen.moments; the sampling
+               error of D^2 is sqrt(Var u / n + Var v / n + s0^2) from the
+               optimal potentials and the same-law spread, and the coverage
+               is asymptotic (manuscript Proposition 9).
   relative floor and scale ratio
                phi2_Q / phi2_P and tau2_Q / tau2_P, with tau2 the total
                variance; both equal lam^2 on the scalar-affine family. A scale
@@ -190,7 +193,7 @@ class EvaluationReport:
              f"scale ratio {self.scale_ratio:.3f}",
              f"  debiased D^2 = {self.debiased_d2:.6g}",
              f"  W2(P, Q) in [{self.w2_interval[0]:.4g}, {self.w2_interval[1]:.4g}]"
-             f"  (assumption-free, {1 - self.alpha:.0%})",
+             f"  (two-sided {1 - self.alpha:.0%}, asymptotic)",
              "  ---- reference generators ----"]
         for b, rec in self.baselines.items():
             L.append(f"  {b:<14} D^2={rec['d2']:.6g}  debiased={rec['debiased_d2']:.6g}"

@@ -14,13 +14,18 @@ minimum_detectable_shift
                        (alpha, power), from the exact moments of
                        certgen.moments (Proposition 8).
 equivalence_test       H0: W2(P, Q) >= delta0 against H1: W2(P, Q) < delta0
-                       on the scale of the laws. With correction = 0 it uses
-                       only W2^2 <= E D^2 (convexity) and is valid for every
-                       generator; with the geometric correction
-                       sqrt(phi2_P phi2_Q) it is exact in expectation on the
-                       scalar-affine family and more powerful.
-plugin_upper_bound     the inverted assumption-free test: an upper
-                       confidence bound for W2(P, Q).
+                       on the scale of the laws (Proposition 9). With
+                       correction = 0 (the plug-in test) it uses only
+                       W2^2 <= E D^2 (convexity), needs no model of the bias
+                       and has asymptotic level alpha for every generator;
+                       with the geometric correction sqrt(phi2_P phi2_Q) it
+                       is exact in expectation on the scalar-affine family
+                       and more powerful.
+plugin_upper_bound     the inverted plug-in test: an upper confidence bound
+                       for W2(P, Q) with asymptotic coverage.
+bounded_upper_bound,   finite-sample versions for laws on a set of known
+bounded_equivalence_test
+                       diameter R (Proposition 9 (iii), McDiarmid).
 
 The replicate p-values of certgen.floor compare a fresh generated sample
 with re-splits of one pool and are not calibrated when 2n is a large share
@@ -36,12 +41,13 @@ from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 from scipy.stats import norm
 
-from .discrepancy import clt_variance, get_discrepancy
+from .discrepancy import clt_variance, get_discrepancy, pooled_sinkhorn_eps
 
 __all__ = ["PermutationResult", "permutation_test", "same_law_test",
            "minimum_detectable_shift", "minimum_establishable_margin",
-           "equivalence_test", "boundary_sd", "observed_sd",
-           "plugin_upper_bound"]
+           "equivalence_test", "correction_se_geometric", "boundary_sd",
+           "observed_sd", "plugin_upper_bound", "bounded_margin",
+           "bounded_upper_bound", "bounded_equivalence_test"]
 
 
 @dataclass
@@ -85,6 +91,12 @@ def permutation_test(X: np.ndarray, Y: np.ndarray, n_perm: int = 99,
     For W2 the squared distance is used; its p-values are those of W2. Up to
     `pool_matrix_max_n` rows per side the pooled cost matrix is computed
     once and every split reads its block from it.
+
+    Exactness needs one statistic for every relabelling: a tuning value may
+    depend on the pooled rows but not on which of them are labelled X. For
+    the Sinkhorn divergence without an explicit `eps`, the regularisation is
+    therefore `pooled_sinkhorn_eps` of the pooled rows (with `eps_rel` from
+    `stat_kwargs`, default 0.05), held fixed across the splits.
     """
     X, Y = np.asarray(X, float), np.asarray(Y, float)
     if X.ndim != 2 or Y.ndim != 2 or X.shape[1] != Y.shape[1]:
@@ -108,6 +120,8 @@ def permutation_test(X: np.ndarray, Y: np.ndarray, n_perm: int = 99,
                 return _assign(cdist(Z[ia], Z[ib], "sqeuclidean"))
     else:
         fn: Callable = get_discrepancy(statistic)
+        if statistic == "sinkhorn" and "eps" not in kw:
+            kw["eps"] = pooled_sinkhorn_eps(X, Y, kw.pop("eps_rel", 0.05))
 
         def stat(ia, ib):
             return float(fn(Z[ia], Z[ib], **kw))
@@ -193,15 +207,16 @@ def minimum_detectable_shift(moments, alpha: float = 0.05, power: float = 0.80,
 
 
 def minimum_establishable_margin(moments, alpha: float = 0.05,
-                                 power: float = 0.80, mode: str = "free",
+                                 power: float = 0.80, mode: str = "plugin",
                                  lam: Optional[float] = None) -> float:
     """Smallest margin delta0 at which `equivalence_test` declares an honest
     generator (Q = P) equivalent with probability `power`.
 
-    mode 'free' (no correction): D^2 has mean phi2 under Q = P, so the
-    margin must exceed about sqrt(phi2): an evaluation at size n cannot
-    certify closeness below the floor without an assumption on the
-    generator. mode 'debiased' (geometric correction, mean 0 under Q = P):
+    mode 'plugin' (no correction; 'free' is accepted as its older name):
+    D^2 has mean phi2 under Q = P, so the margin must exceed about
+    sqrt(phi2): an evaluation at size n cannot certify closeness below the
+    floor without a model of the bias. mode 'debiased' (geometric
+    correction, mean 0 under Q = P):
     the margin is the dual of the minimum detectable shift, with the roles
     of alpha and the power exchanged. Both use the boundary spread
     `boundary_sd` in the worst direction.
@@ -212,9 +227,9 @@ def minimum_establishable_margin(moments, alpha: float = 0.05,
     s0 = moments.sd_d2
     lam = moments.lam_max if lam is None else float(lam)
     c = 8.0 * lam / moments.n
-    base = moments.phi2 if mode == "free" else 0.0
-    if mode not in ("free", "debiased"):
-        raise ValueError("mode must be 'free' or 'debiased'")
+    if mode not in ("plugin", "free", "debiased"):
+        raise ValueError("mode must be 'plugin' or 'debiased'")
+    base = moments.phi2 if mode in ("plugin", "free") else 0.0
     # d2 = base + kb s0 + ka sqrt(s0^2 + c d2)
     a = base + kb * s0
     B = 2 * a + ka ** 2 * c
@@ -239,36 +254,98 @@ def observed_sd(X: np.ndarray, Y: np.ndarray, null_sd_d2: float = 0.0) -> float:
 
 
 def equivalence_test(d2_obs: float, delta0: float, sd: float,
-                     alpha: float = 0.05, correction: float = 0.0) -> dict:
-    """Test of H0: W2(P, Q) >= delta0 against H1: W2(P, Q) < delta0.
+                     alpha: float = 0.05, correction: float = 0.0,
+                     correction_se: float = 0.0) -> dict:
+    """Test of H0: W2(P, Q) >= delta0 against H1: W2(P, Q) < delta0
+    (manuscript Proposition 9).
 
     The statistic is d2_obs - correction; equivalence is declared when it is
-    at most delta0^2 - z_{1-alpha} sd, and the p-value is
-    Phi((statistic - delta0^2) / sd).
+    at most delta0^2 - z_{1-alpha} s, and the p-value is
+    Phi((statistic - delta0^2) / s), with s = sqrt(sd^2 + correction_se^2).
 
-    correction = 0 (assumption-free): under H0, E D^2 >= W2^2 >= delta0^2
-    for every generator by convexity, so the test is valid up to the normal
-    approximation of D^2 with standard deviation sd.
+    correction = 0 (the plug-in test): under H0, E D^2 >= W2^2 >= delta0^2
+    for every generator by convexity, so the test needs no model of the
+    bias; its level is asymptotic, through the normal approximation of D^2
+    with standard deviation sd (Proposition 9 (i)).
     correction = sqrt(phi2_P phi2_Q) (debiased): exact in expectation for
     generators of the scalar-affine family, whose plug-in bias is
-    lam phi2_P = sqrt(phi2_P phi2_Q); for other generators its size is an
-    empirical matter.
+    lam phi2_P = sqrt(phi2_P phi2_Q). With estimated floors its level is
+    alpha only if the error of the correction is small against sd
+    (Proposition 9 (ii)); otherwise pass its standard error as
+    `correction_se` (delta method, `correction_se_geometric`), which is added
+    in quadrature. For generators off the family its level is measured.
     """
     if sd <= 0 or not np.isfinite(sd):
         raise ValueError("sd must be positive")
+    if correction_se < 0 or not np.isfinite(correction_se):
+        raise ValueError("correction_se must be finite and non-negative")
+    s = float(np.sqrt(sd ** 2 + correction_se ** 2))
     stat = float(d2_obs - correction)
-    zstat = (stat - delta0 ** 2) / sd
+    zstat = (stat - delta0 ** 2) / s
     p = float(norm.cdf(zstat))
-    return {"statistic": stat, "delta0": float(delta0), "sd": float(sd),
+    return {"statistic": stat, "delta0": float(delta0), "sd": s,
             "z": float(zstat), "p_value": p, "equivalent": bool(p <= alpha),
-            "alpha": float(alpha), "correction": float(correction)}
+            "alpha": float(alpha), "correction": float(correction),
+            "correction_se": float(correction_se)}
+
+
+def correction_se_geometric(phi2_p: float, se_p: float, phi2_q: float,
+                            se_q: float) -> float:
+    """Delta-method standard error of sqrt(phi2_P phi2_Q) from independent
+    estimates of the two floors with standard errors se_p and se_q:
+    sqrt((phi2_Q / phi2_P) se_p^2 / 4 + (phi2_P / phi2_Q) se_q^2 / 4)."""
+    if phi2_p <= 0 or phi2_q <= 0:
+        raise ValueError("the floors must be positive")
+    return float(0.5 * np.sqrt(phi2_q / phi2_p * se_p ** 2 + phi2_p / phi2_q * se_q ** 2))
 
 
 def plugin_upper_bound(d2_obs: float, sd: float, alpha: float = 0.05) -> float:
     """Upper confidence bound sqrt(d2_obs + z_{1-alpha} sd) for W2(P, Q).
 
-    It inverts the assumption-free equivalence test and needs no Lipschitz
-    constant, no triangle inequality and no assumption on the generator
-    beyond the normal approximation of D^2: W2^2 <= E D^2 by convexity.
+    It inverts the plug-in equivalence test and needs no model of the bias,
+    no Lipschitz constant and no triangle inequality: W2^2 <= E D^2 by
+    convexity. Its coverage is asymptotic, through the normal approximation
+    of D^2 (Proposition 9 (i)); `bounded_upper_bound` gives a finite-sample
+    bound for laws on a set of known diameter.
     """
     return float(np.sqrt(max(d2_obs + _z(1 - alpha) * sd, 0.0)))
+
+
+def bounded_margin(n: int, diameter: float, alpha: float = 0.05) -> float:
+    """R^2 (log(1/alpha) / n)^{1/2}: the deviation of D^2 below its mean that
+    has probability at most alpha for laws on a set of diameter R.
+
+    Each of the 2n points changes D^2 by at most R^2 / n when it is replaced
+    (manuscript Proposition 9 (iii)), so McDiarmid's inequality gives
+    P(D^2 <= E D^2 - t) <= exp(-n t^2 / R^4) for every n and every law on the
+    set, atoms and any dimension allowed."""
+    if n < 1 or diameter <= 0 or not 0 < alpha < 1:
+        raise ValueError("need n >= 1, diameter > 0 and 0 < alpha < 1")
+    return float(diameter ** 2 * np.sqrt(np.log(1.0 / alpha) / n))
+
+
+def bounded_upper_bound(d2_obs: float, n: int, diameter: float,
+                        alpha: float = 0.05) -> float:
+    """Finite-sample upper confidence bound (d2_obs + bounded_margin)^{1/2}
+    for W2(P, Q) when both laws live on a set of diameter R: coverage at
+    least 1 - alpha for every n (Proposition 9 (iii)). It needs no normal
+    approximation and no model of the bias, and is wider than
+    `plugin_upper_bound` by a margin of order R^2 n^{-1/2}."""
+    return float(np.sqrt(d2_obs + bounded_margin(n, diameter, alpha)))
+
+
+def bounded_equivalence_test(d2_obs: float, n: int, delta0: float,
+                             diameter: float, alpha: float = 0.05) -> dict:
+    """Finite-sample test of H0: W2(P, Q) >= delta0 for laws on a set of
+    diameter R (Proposition 9 (iii)): equivalence is declared when
+    d2_obs <= delta0^2 - bounded_margin(n, R, alpha), and the p-value
+    exp(-n (delta0^2 - d2_obs)_+^2 / R^4) (one when d2_obs >= delta0^2) has
+    P(p <= a) <= a under H0 for every n."""
+    if delta0 <= 0:
+        raise ValueError("delta0 must be positive")
+    margin = bounded_margin(n, diameter, alpha)
+    gap = delta0 ** 2 - float(d2_obs)
+    p = float(np.exp(-n * gap ** 2 / diameter ** 4)) if gap > 0 else 1.0
+    return {"statistic": float(d2_obs), "delta0": float(delta0), "margin": margin,
+            "p_value": p, "equivalent": bool(d2_obs <= delta0 ** 2 - margin),
+            "alpha": float(alpha), "n": int(n), "diameter": float(diameter)}

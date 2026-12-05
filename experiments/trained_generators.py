@@ -55,6 +55,16 @@ Analysis  (1) Pairs of trained models (190 per cell): the paired difference
           tau2_Q / tau2_P (total variances; tau2_Q from 20000 rows of the
           model, stage `scale`); and the sign stability of the pairs declared
           resolvable at 500 or at 4000.
+          (5) Added in release 5.1.0, from the same raw measurements: the
+          cross-fitted classification (declared resolvable from the mean of
+          one half, power on the other half, both halves in turn); a
+          bootstrap interval for the size over the replicate blocks,
+          stratified by cell and size; the paired spread with the
+          finite-population loss of its reference component added back,
+          (sd_obs^2 + (n/N) Var(u_A - u_B)/n)^{1/2}; intervals for the
+          training-to-sampling ratios on the scale of the total sampling
+          variance; and the pilot's spread against the observed one by cell
+          and pair of classes. Every field of release 5.0.0 is unchanged.
 
     python experiments/trained_generators.py [--workers K] [--analyse]
 
@@ -95,6 +105,7 @@ SELF_PAIRS = 10
 SCALE_ROWS = 20000
 EVAL_N = 1000
 EVAL_PERM = 99
+BOOT_DRAWS = 20000              # cluster bootstrap of the size (release 5.1.0)
 ALPHA, POWER = 0.05, 0.80
 Z_A = float(norm.ppf(1 - ALPHA / 2))
 MULT = float(Z_A + norm.ppf(POWER))
@@ -281,9 +292,16 @@ def anova_two_way(Y):
     # interval for theta = var_train / var_err from F / (1 + R theta) ~ F(df1, df2)
     lo = max((F / f_dist.ppf(0.95, df1, df2) - 1) / R, 0.0)
     hi = max((F / f_dist.ppf(0.05, df1, df2) - 1) / R, 0.0)
+    # release 5.1.0: the same interval on the scale of train_over_sampling,
+    # whose denominator is the total sampling variance var_ref + var_err of
+    # one evaluation; the factor var_err / (var_ref + var_err) rests on 39 and
+    # 156 degrees of freedom and is treated as known
+    k_tot = ms_err / (var_ref + ms_err)
     return {"var_train": float(var_train), "var_ref": float(var_ref), "var_err": float(ms_err),
             "train_over_sampling": float(var_train / (var_ref + ms_err)),
             "train_over_err_ci90": [float(lo), float(hi)],
+            "train_over_sampling_ci90": [float(lo * k_tot), float(hi * k_tot)],
+            "df_seed": int(df1), "df_err": int(df2),
             "F": float(F), "p_no_training_variance": float(f_dist.sf(F, df1, df2))}
 
 
@@ -304,7 +322,11 @@ def analyse(raw, cells, selection):
            "cells": {}}
     pairs = list(itertools.combinations(range(len(MODELS)), 2))
     pool_rows = {"size": [], "calib": [], "ratio": [], "ratio_t2": [], "ratio_at_n": [],
-                 "clt": [], "declared": [], "undeclared": []}
+                 "clt": [], "declared": [], "undeclared": [],
+                 # release 5.1.0: cross-fitted classification, replicate blocks
+                 # of the size test, finite-pool corrected spreads
+                 "declared_cf": [], "undeclared_cf": [], "size_blocks": [],
+                 "ratio_fpc": [], "clt_fpc": [], "ref_share": [], "by_class_pair": {}}
     for tag in cells:
         ms_groups = identity_groups(models(tag))
         cell = {"design": {}, "models": [], "pairs": [], "classes": {}, "evaluate": []}
@@ -348,17 +370,27 @@ def analyse(raw, cells, selection):
                     "debiased_mean": float(D2[:, j].mean() - corr[j]),
                     "debiased_se": float(se_deb)}
             half = [np.arange(REPS) % 2 == 0, np.arange(REPS) % 2 == 1]
+            # the reference of every replicate is drawn without replacement
+            # from the pool, so across replicates the reference component
+            # Var(u_A - u_B) / n of the paired variance is reduced by the
+            # finite-population factor 1 - n / N
+            f_pool = n / B.POOL_ROWS
+            rej_ident = np.zeros(REPS, int)
             for p, (a, b) in enumerate(pairs):
                 e = D2[:, a] - D2[:, b] - (corr[a] - corr[b])
                 se = np.sqrt((Vud[:, p] + Vv[:, a] + Vv[:, b]) / n)
                 rej = np.abs(e) > Z_A * se
-                pred, obs = [], []
+                pred, obs, decl = [], [], []
                 for h in (0, 1):
                     mu = e[half[h]].mean()
                     q = abs(mu) / s_pred
                     pred.append(norm.cdf(q - Z_A) + norm.cdf(-q - Z_A))
                     obs.append(rej[half[1 - h]].mean())
+                    decl.append(bool(abs(mu) >= MULT * s_pred))
                 sd_obs = float(e.std(ddof=1))
+                ref_var = float(Vud[:, p].mean() / n)
+                gen_var = float((Vv[:, a] + Vv[:, b]).mean() / n)
+                sd_fpc = float(np.sqrt(sd_obs ** 2 + f_pool * ref_var))
                 same = ms_groups[a] == ms_groups[b]
                 kind = ("identical" if same else
                         "within_class" if MODELS[a][0] == MODELS[b][0] else "between_class")
@@ -369,11 +401,22 @@ def analyse(raw, cells, selection):
                        "se_clt_over_sd_obs": float(se.mean() / sd_obs),
                        "pred_power": float(np.mean(pred)), "obs_power": float(np.mean(obs)),
                        "rejections": int(rej.sum()),
-                       "declared_resolvable": bool(abs(e.mean()) >= MULT * s_pred)}
+                       "declared_resolvable": bool(abs(e.mean()) >= MULT * s_pred),
+                       "declared_by_half": decl, "obs_power_other_half": [float(x) for x in obs],
+                       "sd_obs_fpc": sd_fpc, "reference_share": ref_var / (ref_var + gen_var)}
                 cell["pairs"].append(row)
                 if kind == "identical":
                     pool_rows["size"].append(int(rej.sum()))
+                    rej_ident += rej
                 else:
+                    for h in (0, 1):
+                        (pool_rows["declared_cf"] if decl[h]
+                         else pool_rows["undeclared_cf"]).append(obs[h])
+                    pool_rows["ratio_fpc"].append(sd_fpc / s_pred)
+                    pool_rows["clt_fpc"].append(float(se.mean() / sd_fpc))
+                    pool_rows["ref_share"].append(row["reference_share"])
+                    cp = (tag, "-".join(sorted((MODELS[a][0], MODELS[b][0]))))
+                    pool_rows["by_class_pair"].setdefault(cp, []).append(sd_obs / s_pred)
                     pool_rows["calib"].append((row["pred_power"], row["obs_power"]))
                     pool_rows["ratio"].append(row["sd_obs_over_pred"])
                     pool_rows["ratio_t2"].append(row["sd_obs_over_pred_T1T2"])
@@ -381,6 +424,7 @@ def analyse(raw, cells, selection):
                     pool_rows["clt"].append(row["se_clt_over_sd_obs"])
                     (pool_rows["declared"] if row["declared_resolvable"]
                      else pool_rows["undeclared"]).append(row["obs_power"])
+            pool_rows["size_blocks"] += [(tag, n, int(k)) for k in rej_ident]
             for g in G.GENERATORS:
                 idx = [j for j, (gg, _) in enumerate(MODELS) if gg == g]
                 cell["classes"].setdefault(g, {})[str(n)] = anova_two_way(D2[:, idx])
@@ -447,6 +491,49 @@ def analyse(raw, cells, selection):
                            for k in ("pairs_resolvable_at_ends", "flips_between_ends",
                                      "pairs_resolvable_at_two_sizes",
                                      "flips_between_two_sizes")}}
+    S = out["summary"]
+    # release 5.1.0 (review of 5.0.0). (1) The classification above uses the
+    # mean over all replicates and the rejection rate on the same replicates;
+    # the cross-fitted version classifies on one half and measures the power
+    # on the other, both halves in turn (2 x 2160 half-evaluations).
+    cf, ucf = pool_rows["declared_cf"], pool_rows["undeclared_cf"]
+    S["declared_resolvable_cross_fitted"] = {
+        "half_evaluations": len(cf), "mean_observed_power": float(np.mean(cf)) if cf else None}
+    S["declared_unresolvable_cross_fitted"] = {
+        "half_evaluations": len(ucf), "mean_observed_power": float(np.mean(ucf)) if ucf else None}
+    # (2) The tests on identical copies are dependent within a replicate (one
+    # shared reference; each sample in several pairs): a bootstrap over the
+    # replicate blocks, stratified by cell and size, replaces the binomial
+    # interval. Blocks of one cell and size still share pool rows.
+    blocks = pool_rows["size_blocks"]
+    if blocks:
+        per_block = nn // len(blocks)
+        strata = {}
+        for i, (tag, n, _) in enumerate(blocks):
+            strata.setdefault((tag, n), []).append(i)
+        kb = np.array([b[2] for b in blocks], float)
+        brng = np.random.default_rng(1823)
+        boot = np.array([sum(kb[brng.choice(ix, len(ix))].sum() for ix in strata.values())
+                         for _ in range(BOOT_DRAWS)]) / nn
+        rate = k / nn
+        S["size_identical_pairs"].update({
+            "blocks": len(blocks), "tests_per_block": int(per_block),
+            "bootstrap_draws": BOOT_DRAWS,
+            "ci95_cluster_bootstrap": [float(np.quantile(boot, 0.025)),
+                                       float(np.quantile(boot, 0.975))],
+            "design_effect": float(boot.var() / (rate * (1 - rate) / nn)) if 0 < rate < 1
+            else None})
+    # (3) The spread over replicates is conditional on the pool; adding back
+    # the finite-population loss of the reference component gives the spread
+    # of independent references.
+    S["sd_obs_fpc_over_pred"] = quant(pool_rows["ratio_fpc"])
+    S["se_clt_over_sd_obs_fpc"] = quant(pool_rows["clt_fpc"])
+    S["reference_share"] = quant(pool_rows["ref_share"])
+    # (4) The pilot's spread against the observed one, by cell and pair of classes
+    S["sd_obs_over_pred_by_class_pair"] = [
+        {"cell": tag, "classes": cp, "pairs": len(v), "median": float(np.median(v)),
+         "q90": float(np.quantile(v, 0.9)), "max": float(np.max(v))}
+        for (tag, cp), v in sorted(pool_rows["by_class_pair"].items())]
     return out
 
 
@@ -543,7 +630,13 @@ def main(argv=None):
         raw[name] = run_tasks(fn, tasks, workers=a.workers, label=name, progress_every=20)
         art.save(RAW, raw, indent=None, quiet=True)
     out = analyse(raw, cells, selection)
-    out["elapsed_s"] = round(time.time() - t0, 1)
+    if a.analyse and art.exists(OUT):
+        # keep the time of the run that measured the raw data; record the
+        # re-analysis separately
+        out["elapsed_s"] = art.load(OUT).get("elapsed_s")
+        out["analysis_elapsed_s"] = round(time.time() - t0, 1)
+    else:
+        out["elapsed_s"] = round(time.time() - t0, 1)
     art.save(OUT, out, indent=1)
     s = out["summary"]
     print(f"size on identical pairs {s['size_identical_pairs']['rate']:.3f} "

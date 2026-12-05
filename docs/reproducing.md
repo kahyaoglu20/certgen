@@ -43,7 +43,7 @@ python tools/reproduce.py --network --fresh   # recompute every stored cell
 ```
 
 `tools/reproduce.py` copies the project to a temporary directory, runs the
-experiments there in three stages (scripts that read the artifacts of
+experiments there in four stages (scripts that read the artifacts of
 others run after them), and compares every regenerated artifact with the
 stored one: numbers to a relative tolerance of 10⁻⁶, every other value
 exactly, timing and platform fields excepted; `results/` itself is never

@@ -4,7 +4,7 @@
   "fig_overview.pdf": {
    "inputs": {
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
-    "trained_generators.json": "41b33ce0fb836498a555bf326f6c6a67f41de03511039946c8ba9a482fbe50cd"
+    "trained_generators.json": "3775d85bec10713191b3284c396e6990b8b52132d39d57428ca9c79ad21d9b73"
    }
   },
   "fig_affine.pdf": {
@@ -14,7 +14,7 @@
   },
   "fig_statistics.pdf": {
    "inputs": {
-    "statistic_comparison.json": "618d05bfe3d1f95ee0ebdb641a91866e59bf48eeb5a5319aeb5e72f1fa440b3a",
+    "statistic_comparison.json": "6345470a50b662ff39a03251e4de700bf0ae0d52baf14d114af5da6cac2c7a81",
     "statistic_baselines.json": "513ebd1ad4bbf7dfdde51e488150e5cbaab878f140b68fde853e8a6ea35d1225"
    }
   },
@@ -32,7 +32,7 @@
   },
   "fig_trained_generators.pdf": {
    "inputs": {
-    "trained_generators.json": "41b33ce0fb836498a555bf326f6c6a67f41de03511039946c8ba9a482fbe50cd"
+    "trained_generators.json": "3775d85bec10713191b3284c396e6990b8b52132d39d57428ca9c79ad21d9b73"
    }
   },
   "fig_statistical_term.pdf": {

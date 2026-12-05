@@ -19,6 +19,11 @@ interface.
   `E D²(X, TY) = W₂² + λ φ₂,P(n)`, `φ₂,Q(n) = λ² φ₂,P(n)`, the geometric
   correction is exact and the arithmetic one is off by `-(1-λ)² φ₂,P / 2`.
   Only the means and spreads of the sample points are used.
+* **Corollary 1, the one-sided and hedged corrections** (`one_sided_corrections`,
+  `hedged_correction`): subtracting the floor of `P` leaves the bias
+  `(λ - 1) φ₂,P`, subtracting that of `Q` leaves `λ (1 - λ) φ₂,P`; these are
+  the expectations of the centred estimators of Papp and Sherlock, and the
+  larger of the two, the hedged one, is `|1 - λ| min(1, λ) φ₂,P ≥ 0`.
 * **Corollary 2** (`underdispersion_min`, `underdispersion_lt`,
   `mew_minimiser`).
 * **Proposition 4** (`translation_mean_var`): `E D²_v = E D²_0 + ‖v‖²` and
@@ -263,6 +268,29 @@ theorem geometric_correction {l φ W : ℝ} (hl : 0 ≤ l) (hφ : 0 ≤ φ) :
 theorem arithmetic_correction (l φ W : ℝ) :
     (W + l * φ) - (φ + l ^ 2 * φ) / 2 = W - (1 - l) ^ 2 * φ / 2 := by
   ring
+
+/-- **Corollary 1, the one-sided corrections.** With bias `λ φ` and floors
+`φ` (of `P`) and `λ² φ` (of `Q`), subtracting the floor of `P` leaves the
+bias `(λ - 1) φ` and subtracting that of `Q` leaves `λ (1 - λ) φ`. -/
+theorem one_sided_corrections (l φ W : ℝ) :
+    (W + l * φ) - φ - W = (l - 1) * φ ∧ (W + l * φ) - l ^ 2 * φ - W = l * (1 - l) * φ :=
+  ⟨by ring, by ring⟩
+
+/-- **Corollary 1, the hedged correction.** For `λ, φ ≥ 0` the larger of the
+two one-sided biases is `|1 - λ| min(1, λ) φ`, which is non-negative: the
+larger of the two one-sided corrections never under-estimates `W₂²` on the
+family. -/
+theorem hedged_correction {l φ : ℝ} (hl : 0 ≤ l) (hφ : 0 ≤ φ) :
+    max ((l - 1) * φ) (l * (1 - l) * φ) = |1 - l| * min 1 l * φ ∧
+      0 ≤ |1 - l| * min 1 l * φ := by
+  refine ⟨?_, by positivity⟩
+  rcases le_total l 1 with h | h
+  · have h1 : (l - 1) * φ ≤ l * (1 - l) * φ := by nlinarith [mul_nonneg hl hφ]
+    rw [max_eq_right h1, abs_of_nonneg (by linarith), min_eq_right h]
+    ring
+  · have h1 : l * (1 - l) * φ ≤ (l - 1) * φ := by nlinarith [mul_nonneg hl hφ]
+    rw [max_eq_left h1, abs_of_nonpos (by linarith), min_eq_left h]
+    ring
 
 /-! ## Corollary 2: the reward for under-dispersion -/
 

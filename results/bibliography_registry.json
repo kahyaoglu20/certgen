@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 124,
-  "verified": 113,
-  "manual": 11,
+  "entries": 129,
+  "verified": 117,
+  "manual": 12,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 113,
+  "consensus_agree": 117,
   "consensus_disagree": {},
-  "date": "2026-12-03"
+  "date": "2026-12-05"
  },
  "entries": [
   {
@@ -1291,6 +1291,37 @@
     "volume": "",
     "pages": "",
     "doi": "",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "boucheron2013",
+   "verdict": "manual",
+   "reason": "book (Oxford University Press, 2013); Crossref DOI 10.1093/acprof:oso/9780199535255.001.0001 carries the title 'Concentration Inequalities' without the subtitle 'A Nonasymptotic Theory of Independence' and agrees on the three authors and the year; OpenAlex W4245577611 agrees on the full title, first author and year",
+   "entry": {
+    "key": "boucheron2013",
+    "type": "book",
+    "year": "2013",
+    "authors": [
+     {
+      "surname": "Boucheron",
+      "initials": "S"
+     },
+     {
+      "surname": "Lugosi",
+      "initials": "G"
+     },
+     {
+      "surname": "Massart",
+      "initials": "P"
+     }
+    ],
+    "et_al": false,
+    "title": "Concentration Inequalities: A Nonasymptotic Theory of Independence",
+    "venue": "Oxford University Press",
+    "volume": "",
+    "pages": "",
+    "doi": "10.1093/acprof:oso/9780199535255.001.0001",
     "arxiv": null
    }
   },
@@ -2867,6 +2898,73 @@
     "volume": "7",
     "pages": "1--26",
     "doi": "10.1214/aos/1176344552",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "efronstein1981",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1214/aos/1176345462",
+    "title": "The Jackknife Estimate of Variance",
+    "authors": [
+     {
+      "family": "Efron",
+      "given": "B."
+     },
+     {
+      "family": "Stein",
+      "given": "C."
+     }
+    ],
+    "year": "1981",
+    "venue": "The Annals of Statistics",
+    "volume": "9",
+    "issue": "3",
+    "page": "586-596"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W1992068214",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1981,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "efronstein1981",
+    "type": "article",
+    "year": "1981",
+    "authors": [
+     {
+      "surname": "Efron",
+      "initials": "B"
+     },
+     {
+      "surname": "Stein",
+      "initials": "C"
+     }
+    ],
+    "et_al": false,
+    "title": "The jackknife estimate of variance",
+    "venue": "The Annals of Statistics",
+    "volume": "9",
+    "pages": "586--596",
+    "doi": "10.1214/aos/1176345462",
     "arxiv": null
    }
   },
@@ -5957,6 +6055,65 @@
    }
   },
   {
+   "key": "mcdiarmid1989",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1017/cbo9781107359949.008",
+    "title": "On the method of bounded differences",
+    "authors": [
+     {
+      "family": "McDiarmid",
+      "given": "Colin"
+     }
+    ],
+    "year": "1989",
+    "venue": "Surveys in Combinatorics, 1989",
+    "volume": "",
+    "issue": "",
+    "page": "148-188"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2989661724",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1989,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "mcdiarmid1989",
+    "type": "incollection",
+    "year": "1989",
+    "authors": [
+     {
+      "surname": "McDiarmid",
+      "initials": "C"
+     }
+    ],
+    "et_al": false,
+    "title": "On the method of bounded differences",
+    "venue": "Surveys in Combinatorics, 1989",
+    "volume": "141",
+    "pages": "148--188",
+    "doi": "10.1017/CBO9781107359949.008",
+    "arxiv": null
+   }
+  },
+  {
    "key": "meehan2020",
    "verdict": "verified",
    "record": {
@@ -6675,6 +6832,70 @@
     "pages": "",
     "doi": "",
     "arxiv": "2608.13374"
+   }
+  },
+  {
+   "key": "papp2025",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv-DataCite",
+    "id": "2203.11627",
+    "title": "Centered plug-in estimation of Wasserstein distances",
+    "authors": [
+     {
+      "family": "Papp",
+      "given": "Tam\u00e1s P."
+     },
+     {
+      "family": "Sherlock",
+      "given": "Chris"
+     }
+    ],
+    "year": "2022",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "cited 2025 (venue) vs arXiv preprint 2022",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4221142597",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2022,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "papp2025",
+    "type": "misc",
+    "year": "2025",
+    "authors": [
+     {
+      "surname": "Papp",
+      "initials": "T"
+     },
+     {
+      "surname": "Sherlock",
+      "initials": "C"
+     }
+    ],
+    "et_al": false,
+    "title": "Centered plug-in estimation of Wasserstein distances",
+    "venue": "arXiv:2203.11627",
+    "volume": "",
+    "pages": "",
+    "doi": "",
+    "arxiv": "2203.11627"
    }
   },
   {
@@ -7731,6 +7952,65 @@
     "volume": "543",
     "pages": "577--584",
     "doi": "10.1016/j.nima.2004.12.018",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "romisch2004",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1002/0471667196.ess3139",
+    "title": "Delta Method, Infinite Dimensional",
+    "authors": [
+     {
+      "family": "R\u00f6misch",
+      "given": "Werner"
+     }
+    ],
+    "year": "2005",
+    "venue": "Encyclopedia of Statistical Sciences",
+    "volume": "",
+    "issue": "",
+    "page": ""
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "year 2004 vs index 2005 (online and print years differ)",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4250709075",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2005,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "romisch2004",
+    "type": "incollection",
+    "year": "2004",
+    "authors": [
+     {
+      "surname": "Romisch",
+      "initials": "W"
+     }
+    ],
+    "et_al": false,
+    "title": "Delta method, infinite dimensional",
+    "venue": "Encyclopedia of Statistical Sciences",
+    "volume": "",
+    "pages": "",
+    "doi": "10.1002/0471667196.ess3139",
     "arxiv": null
    }
   },

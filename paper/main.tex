@@ -33,6 +33,7 @@
 \setlist{itemsep=2pt, topsep=4pt, parsep=0pt, leftmargin=1.8em}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{xltabular}
 \usepackage{adjustbox}
 \emergencystretch=3em
 \widowpenalty=10000
@@ -116,25 +117,27 @@ Resolution Floors, Exact Tests and the Design of Wasserstein Comparisons}
 \begin{abstract}%
 Generative models are compared through distances between their samples
 and data samples, and the plug-in Wasserstein distance between
-two samples is biased upward by a floor that depends on the sample size and
+samples is biased upward by a floor that depends on the sample size and
 the data. We study what an evaluation with $n$ rows per side can resolve.
-For scalar-affine transforms of the data law, and no larger family of
-maps, the plug-in squared distance is an affine function of its value at
+For scalar-affine transforms of the data law, and no larger family, the
+plug-in squared distance is an affine function of its value at
 the identity: its bias is known exactly, it rewards under-dispersed
 generators, and a correction by both floors removes it. Off this family,
-the corrected distance estimates a target that moves with $n$, and we
-bound its gap to the distance. We give
-an exact permutation test of equality of laws with its minimum detectable
-shift in closed form, an equivalence test and an upper confidence bound
-that need no model of the bias, and a sample-size rule for comparing
+the corrected distance estimates a target that moves with $n$, whose gap
+to the distance we bound. We give
+an exact permutation test of equality of laws; the closed-form minimum
+detectable translation of a distribution-free test; an equivalence test
+and an upper confidence bound that need no model of the bias, valid
+asymptotically and, for bounded laws, at every sample size; and a
+sample-size rule for comparing
 generators whose precision does not depend on the dimension. The natural comparison
-with re-splits of a pool of $2n$ real rows rejected a fresh sample of the
+with re-splits of $2n$ real rows rejected a fresh sample of the
 data law in up to 30.5\% of trials at the nominal $5\%$. A
 pre-specified study of twelve public tables measures floor laws
 and resolution, and on 60 trained tabular
-generators the comparisons that the design step declares resolvable from
-real data alone had mean power 0.966, while
-training variance, which that step cannot see, reached
+generators the comparisons that the design step declares resolvable had
+mean power 0.966 on held-out evaluations, while
+training variance, invisible to that step, reached
 3.4 times the sampling variance. Software and
 machine-checked proofs accompany the paper.
 \end{abstract}
@@ -203,12 +206,13 @@ from one that reproduces the data law exactly.
 \item \textbf{Exact moments on the scalar-affine family}
   (\cref{sec:floor}). For every assignment the cost between a reference
   sample and a scalar-affine transform of a generated sample is an affine
-  function of the untransformed cost (\cref{prop:affine}), and no larger
-  family of maps preserves the optimal assignments
+  function of the untransformed cost (\cref{prop:affine}), and in dimension
+  $p \ge 2$ no larger family of maps preserves the optimal assignments
   (\cref{prop:assignment}). The bias of the
   plug-in distance on this family is $\lambda\phitwo(n)$, the plug-in
   criterion rewards under-dispersion, a geometric two-sided debiasing is
-  exact on the family, and for translations the variance of $\Dsq$ is the
+  exact on the family, the one-sided centrings leave known biases of
+  opposite signs, and for translations the variance of $\Dsq$ is the
   same-law variance plus $8v^\top\Sigma v/n$ (\cref{prop:translation}). For
   general laws a measurement bracket holds (\cref{prop:bracket}), and the
   corrected distance estimates a target $\theta_n$ that we bound in terms
@@ -216,23 +220,29 @@ from one that reproduces the data law exactly.
   complex than the data law (\cref{prop:offfamily}). These statements are
   machine-checked, with the triangle inequality of $\Wtwo$ as a hypothesis
   where a proof uses it.
-\item \textbf{Exact and assumption-free tests} (\cref{sec:tests}). A
+\item \textbf{Exact tests, and tests that need no model of the bias}
+  (\cref{sec:tests}). A
   pooled permutation test of equality of laws, exact by a machine-checked
   argument from exchangeability (\cref{prop:perm}); the natural
   alternative, which compares the observed distance with re-splits of a
   finite pool, is miscalibrated by the dependence between re-splits.
-  We give the minimum detectable shift of the exact test's statistic in
-  closed form (\cref{prop:mds}) and an equivalence test and upper
-  confidence bound for $\Wtwo(P,Q)$ that need no model of the bias
+  For a distribution-free test on the same statistic we give, in closed
+  form, the smallest translation it detects with a given power
+  (\cref{prop:mds}). An equivalence test and an upper confidence bound for
+  $\Wtwo(P,Q)$ need no model of the bias; they are asymptotically valid
+  under the normal approximation of the statistic, and for laws on a set of
+  known diameter a wider version is valid at every sample size
   (\cref{prop:equiv}).
 \item \textbf{A rule for comparisons whose precision does not depend on
   the dimension} (\cref{sec:compare}).
   The paired difference of the distances of two generators to one
   reference has a standard deviation of order $n^{-1/2}$ whatever the
   dimension, so the minimum detectable difference and the sample size for
-  a target difference follow from a pilot at one size
-  (\cref{prop:variance}), under a linearisation that holds for laws with
-  densities and moments of order $4+\delta$ (\cref{lem:linear}). The rule
+  a target difference follow from a pilot (\cref{prop:variance}), under a
+  linearisation that holds for laws with densities and moments of order
+  $4+\delta$; on finite spaces the limit is not normal in general, and on
+  bounded sets the variance is of order $n^{-1}$ at every size
+  (\cref{lem:linear}). The rule
   fixes the precision; the target of the comparison is the difference of
   the two targets $\theta_n$. The floor law, inverted, plans the level of
   the floor; its specification test, interval and severity are kept with
@@ -265,7 +275,9 @@ models.
 \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
 \caption{The system of this paper. The design step uses real data alone:
 the resolution floor and its law in $n$ (\cref{sec:floor,sec:compare-floor}),
-the minimum detectable shift of the exact test (\cref{sec:tests-mds}), and
+the minimum detectable shift of the exact test, computed from the null
+standard deviation $\hat\sigma_0$ and the largest variance $\|\hat\Sigma\|$
+of the data law (\cref{sec:tests-mds}), and
 the minimum detectable difference of a comparison with the sample size
 $n^*(\Delta)$ it implies (\cref{sec:compare-variance}); it fixes $n$,
 $\alpha$, $1-\beta$ and $\delta_0$ before any model is trained. The
@@ -282,7 +294,7 @@ schematic.}
 \label{fig:overview}
 \end{figure}
 
-The software implementing every procedure (\certgen, version 5.0.0), the
+The software implementing every procedure (\certgen, version 5.1.0), the
 committed results from which every number in this paper is computed, and
 machine-checked proofs of the formal statements are described in
 \cref{sec:implementation}.
@@ -369,7 +381,17 @@ the leading constants are known: \citet{ambrosio2019} for the unit square,
 where $\E\Wtwo^2(\mu_n,\nu_n) \sim \log n/(2\pi n)$, and
 \citet{goldman2021} for cubes in dimension at least three. Estimation of
 the squared distance between two different measures, and its bias, is
-studied by \citet{chizat2020} and \citet{manole2024}. Limit laws are
+studied by \citet{chizat2020} and \citet{manole2024}. \citet{papp2025}
+centre the plug-in estimator with a second sample $\tilde X$ of one law,
+$\Dsq(\tilde X, Y) - \Dsq(\tilde X, X)$. Its expectation is at least
+$\Wtwo^2$ when the optimal map from the other law to the centring law is a
+contraction, an overdispersion condition (their Theorem~1), and the larger
+of the two centrings hedges between the two directions. The centring
+removes most of the bias without a model of the generator, but its
+guarantee is one-sided and conditional; \cref{cor:affine} gives the bias of
+both centrings on the scalar-affine family, and
+\cref{sec:floor-affine} compares them with the geometric correction.
+Limit laws are
 available in one dimension \citep{delbario1999}, in general dimension
 under moment conditions \citep{delbarioloubes2019}, on finite and
 countable spaces \citep{sommerfeld2018,tameling2019} and for the
@@ -385,7 +407,8 @@ relation to $\Wtwo$ itself, which for slicing weakens as the dimension grows
 \citep{carlier2025,nilesweed2026}: between two samples of 1\,000
 points in dimension 64, sliced $\Wtwo$ was 99\%
 smaller than $\Wtwo$, and on a six-dimensional copula its floor decayed
-with exponent 2.07 against 4.50 for $\Wtwo$. They are
+with exponent 2.07 against 4.50 for $\Wtwo$
+(\cref{app:details-statistics} gives the settings). They are
 the alternatives against which the choice of exact $\Wtwo$ has to be
 argued; \cref{sec:tests-statistic} compares their power with that of
 $\Wtwo$ in common effect units.
@@ -551,7 +574,11 @@ $c = m_P$. Then $\Wtwo^2(P, Q) = \|v\|^2 + (1-\lambda)^2 \tau_P^2$,
 Consequently $\Dsq - (\varphi_{2,P} \varphi_{2,Q})^{1/2}$ is an unbiased estimator
 of $\Wtwo^2(P, Q)$ on the family, whereas the arithmetic correction
 $\Dsq - (\varphi_{2,P} + \varphi_{2,Q})/2$ has bias
-$-\tfrac12 (1-\lambda)^2 \varphi_{2,P}(n)$.
+$-\tfrac12 (1-\lambda)^2 \varphi_{2,P}(n)$. The one-sided corrections
+$\Dsq - \varphi_{2,P}$ and $\Dsq - \varphi_{2,Q}$ have biases
+$(\lambda - 1)\varphi_{2,P}(n)$ and $\lambda(1-\lambda)\varphi_{2,P}(n)$, of
+opposite signs, and the larger of the two is
+$|1-\lambda|\min(1,\lambda)\,\varphi_{2,P}(n) \ge 0$.
 \end{cor}
 
 The bias of the plug-in distance is thus not the squared floor of the data
@@ -564,8 +591,20 @@ to estimate $\Wtwo^2$; those self-terms vanish without regularisation,
 whereas the floors are transport costs between independent samples of one
 law. On the scalar-affine family the arithmetic form over-corrects by
 $\tfrac12(1-\lambda)^2\varphi_{2,P}(n)$, and the geometric mean is exact.
-Over the dilations the effect of the bias is strong enough to reverse the
-ordering.
+
+The one-sided corrections are the expectations of the centred estimators
+of \citet{papp2025}. With a second sample $\tilde X$ of $P$,
+$\E\Dsq(\tilde X, X) = \varphi_{2,P}(n)$, so the estimator
+$U_P = \Dsq(\tilde X, TY) - \Dsq(\tilde X, X)$ has the bias of
+$\Dsq - \varphi_{2,P}$, and the estimator $U_Q$ centred with a second
+generated sample has that of $\Dsq - \varphi_{2,Q}$. The first is
+conservative for an expanded generator and anti-conservative for a
+contracted one, the second the reverse, and their maximum, the hedged
+estimator $V$, has expectation at least
+$\Wtwo^2 + |1-\lambda|\min(1,\lambda)\,\varphi_{2,P}(n)$, so it is
+conservative on the whole family. \Cref{sec:floor-off} compares the centred estimators with the geometric
+correction off the family. Over the dilations the effect of the bias of the
+plug-in distance is strong enough to reverse the ordering.
 
 \begin{cor}[The plug-in distance rewards under-dispersion]\label{cor:underdispersion}
 Over the dilations $T_\lambda(y) = m_P + \lambda(y - m_P)$,
@@ -657,7 +696,8 @@ Moreover $\E\,\Wtwo^2(\mu_n, P) \le \varphi_{2,P}(n)$.
 The upper bound expresses the convexity of $\Wtwo^2$: the expected
 empirical measures are $P$ and $Q$, and a mixture of optimal couplings is a
 coupling of the mixtures. It holds for every pair of laws and is the basis
-of the assumption-free tests of \cref{sec:tests-equivalence}. The lower
+of the tests of \cref{sec:tests-equivalence} that need no model of the
+bias. The lower
 bound follows from the triangle inequality, Minkowski's inequality and the
 last statement, which bounds the expected one-sample term by the
 two-sample floor. On the scalar-affine family the upper end exceeds
@@ -722,7 +762,9 @@ Two observable ratios tell whether a generator is near the family. The
 (\cref{cor:affine}). A relative floor far from the scale ratio means that
 the generator's floor differs from that of the data law for a reason other
 than its scale, and the report of \cref{sec:report-procedure} flags the
-two ratios when they differ by more than a factor of $1.5$. The check of
+two ratios when they differ by more than a factor of $1.5$. It also flags a
+scale ratio below $0.81$, a contraction by $\lambda < 0.9$ on the family,
+which the plug-in distance rewards (\cref{cor:underdispersion}). The check of
 the drift is direct: on the family the mean of $\Dsq$ is an affine
 function of $g_n$ with slope one across sizes, and the corrected distance
 estimated at two sizes agrees within its standard error.
@@ -758,6 +800,28 @@ standard errors. For the independent columns it rose by 0.07
 (2.8 standard errors), and on the dilation it moved by
 0.4 standard errors. The relative floor flags every case
 off the family; the drift tells how far the target still moves.
+
+\paragraph{Centred estimators.} On the same four cases, with
+100 replicates per size and four distances per replicate, we
+compared the estimators of \citet{papp2025} with the geometric correction
+(\cref{app:details-knowntruth}). On the dilation, the mean biases of $U_P$
+and $U_Q$ agreed with the values $(\lambda-1)\varphi_{2,P}(n)$ and
+$\lambda(1-\lambda)\varphi_{2,P}(n)$ of \cref{cor:affine} within
+0.9 standard errors at every size. On the three cases with laws of
+full rank, the geometric correction was within 4.2\% of
+$\Wtwo^2$ at every size, and within 1.6\% from $n = 1\,000$.
+The hedged estimator $V$ exceeded $\Wtwo^2$ by 7.4--16.7\% and lay above
+it in 82--100\% of replicates, and the hedged lower estimator of
+\citet{papp2025} fell short of it by 39.0--52.2\%; the spread of $V$ was
+0.82--1.04 times that of the geometric correction. On the plane,
+where neither law is carried to the other by a contraction, $V$ fell short
+of $\Wtwo^2$ by 0.5--3.4\% and lay above it in only 27--35\%
+of replicates, while the plug-in distance itself was within
+0.1--2.5\% of it. The centred estimators trade the exactness of the
+geometric correction on the family for a guarantee of one sign under an
+overdispersion condition; where the condition fails, as for a generator
+whose support is larger than that of the data law, neither the sign nor
+the size of their error is known in advance.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -808,9 +872,12 @@ pairs of blocks in every round, so that the pairs within a round are
 independent. Their mean estimates $\phitwo(n)$, and the variance within
 rounds estimates $\sigma_0^2 = \Var \Dsq_0$ without the finite-pool
 factor; the variance needs at least two pairs, $N \ge 4n$. Every spread
-used below for inference comes from disjoint blocks, and estimates carry
-a hat: $\hat\varphi_2(n)$ is the block mean of $\Dsq$ and $\hat\sigma_0$
-its block standard deviation.
+used below in a test, a confidence statement or a comparison comes from
+disjoint blocks, and estimates carry a hat: $\hat\varphi_2(n)$ is the block
+mean of $\Dsq$ and $\hat\sigma_0$ its block standard deviation. The fit of
+the floor law (\cref{def:exponent}) is the exception: it needs the level of
+the floor up to $n = N/2$, where disjoint blocks leave one pair or none,
+and it weights the sizes with the spread of re-splits.
 
 \subsection{Rate of Decay}\label{sec:floor-rate}
 
@@ -846,7 +913,26 @@ Least squares on logarithmic axes is appropriate because $f$ is a function
 of $n$ observed with noise; the pitfalls of fitting power-law distributions
 in this way \citep{clauset2009} do not arise. Re-splits serve here because
 the floor law needs the level of the floor, which they estimate without
-bias, and not its spread. The exponent
+bias, and not its spread. Two choices of the definition are conventions
+rather than consequences. The weights $f(n)^2/s(n)^2$ are inverse
+variances of $\log f(n)$ given the pool; near $n = N/2$ the finite-pool
+factor reduces $s(n)$ and so raises the weight of the largest sizes. And
+$f$ is a median of $D$, chosen for its robustness to the extreme rows of
+real tables, whereas the floor $\phitwo$ is a mean of $\Dsq$. Refitting
+every benchmark cell from its stored replicates
+(\cref{app:details-spec}) bounds what the two choices change. On the
+twelve qualifying cells of \cref{sec:empirical-floor}, equal
+weights moved the exponent by a median of 0.6\% (at most
+3.9\%), dropping the largest size by 0.5\% (at
+most 17.1\%), and the mean of $D$ in place of its median by
+0.4\%; the largest change, 54.2\%, was on
+\texttt{MiniBooNE:E1}, whose replicates are bimodal (ratio of median to mean
+0.89--1.46, against 0.985--1.007 on the other qualifying cells).
+Qualification is less stable than the exponent: the specification test
+compares the exponents fitted to the two halves of the grid, and under
+each change one or two cells entered the qualifying set and one or two
+left it, some from far on either side of the threshold
+(\cref{app:details-spec}). The exponent
 describes the decay over $\mathcal{G}$ and nothing beyond it. We report
 three observations about it rather than impose a regime: a $90\%$ interval
 for $\deff$; whether that interval contains $4$, the exponent of a
@@ -1023,10 +1109,15 @@ $\|\Sigma\|$, both estimable from real data before any model exists.
 
 Two consequences shape the rest of the paper. First, for laws with
 densities and finite fourth moments the variance of the plug-in distance
-between two empirical measures is $O(1/n)$ in every dimension
-\citep[Theorem~3.3]{delbarioloubes2019}, so $\sigma_0 = O(n^{-1/2})$
-and $\MDS(n) = O(n^{-1/4})$, whereas the floor decays as $n^{-1/\deff}$.
-Whenever $\deff > 4$ the test resolves shifts that are much smaller than
+between two empirical measures is $O(1/n)$ in every dimension (the first
+part of Theorem~3.3 of \citealp{delbarioloubes2019}), so
+$\sigma_0 = O(n^{-1/2})$ and $\MDS(n) = O(n^{-1/4})$, whereas the floor
+decays as $n^{-1/\deff}$. Under the conditions of the second part of that
+theorem, moments of order $4+\delta$ and a density positive on the interior
+of a convex support, the order is smaller: for $P = Q$ the optimal
+potentials are quadratic, the linear part of the expansion is constant, and
+$\sigma_0 = o(n^{-1/2})$, so $\MDS(n) = o(n^{-1/4})$. Whenever $\deff > 4$
+the test resolves shifts that are much smaller than
 the floor: the floor is the bias of the statistic, not the limit of its
 resolution. Second, the formula is pessimistic in direction, through
 $\|\Sigma\|$, and exact only for translations; for other alternatives the
@@ -1051,44 +1142,91 @@ $\delta_0$ of it: a question of equivalence, classically tested by two
 one-sided tests \citep{westlake1981,schuirmann1987}. The upper half of \cref{prop:bracket} gives a test of
 that claim that needs no model of the bias.
 
-\begin{prop}[Assumption-free equivalence test]\label{prop:equiv}
-Let $\hat\sigma$ be an estimator of the standard deviation $\sigma$ of
-$\Dsq(X, Y)$ with $\hat\sigma/\sigma \to 1$ in probability, and suppose
-$(\Dsq - \E\Dsq)/\sigma$ is asymptotically standard normal, as it is under
-the conditions of \citet{delbarioloubes2019} when $P \ne Q$. For
-$\delta_0 > 0$, the test that declares $\Wtwo(P,Q) < \delta_0$ when
-$\Dsq \le \delta_0^2 - z_{1-\alpha}\hat\sigma$ has asymptotic level
-$\alpha$ for the hypothesis $\Wtwo(P,Q) \ge \delta_0$, and
-$(\Dsq + z_{1-\alpha}\hat\sigma)^{1/2}$ is an upper confidence bound for
-$\Wtwo(P,Q)$ with asymptotic coverage at least $1 - \alpha$.
+\begin{prop}[Equivalence test without a model of the bias]\label{prop:equiv}
+Let $\delta_0 > 0$, let $X$ and $Y$ be independent samples of $P$ and $Q$,
+and consider the hypothesis $\Wtwo(P,Q) \ge \delta_0$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $\hat\sigma$ be an estimator of the standard deviation $\sigma$
+  of $\Dsq(X, Y)$ with $\hat\sigma/\sigma \to 1$ in probability, and
+  suppose $(\Dsq - \E\Dsq)/\sigma$ is asymptotically standard normal, as it
+  is under the conditions of the second part of Theorem~3.3 of
+  \citet{delbarioloubes2019} when $P \ne Q$. The \emph{plug-in} test that
+  declares $\Wtwo(P,Q) < \delta_0$ when
+  $\Dsq \le \delta_0^2 - z_{1-\alpha}\hat\sigma$ has asymptotic level
+  $\alpha$, and $(\Dsq + z_{1-\alpha}\hat\sigma)^{1/2}$ is an upper
+  confidence bound for $\Wtwo(P,Q)$ with asymptotic coverage at least
+  $1 - \alpha$.
+\item Let $Q$ be in the scalar-affine family, and let $\hat g$ estimate
+  the geometric correction $g_n = (\varphi_{2,P}\varphi_{2,Q})^{1/2}$ with
+  $(\hat g - g_n)/\sigma \to 0$ in probability. Under the conditions of
+  (i), the \emph{debiased} test that declares $\Wtwo(P,Q) < \delta_0$ when
+  $\Dsq - \hat g \le \delta_0^2 - z_{1-\alpha}\hat\sigma$ has asymptotic
+  level $\alpha$. The condition on $\hat g$ holds when
+  $n\,\E(\hat g - g_n)^2 \to 0$ and $n\sigma^2$ has a positive limit.
+\item If $P$ and $Q$ are concentrated on a set of diameter $R$, then for
+  every $n$ the plug-in test with the margin
+  $t_n = R^2 (\log(1/\alpha)/n)^{1/2}$ in place of $z_{1-\alpha}\hat\sigma$
+  has level at most $\alpha$, and $(\Dsq + t_n)^{1/2}$ is an upper
+  confidence bound with coverage at least $1 - \alpha$.
+\end{enumerate}
 \end{prop}
 
-The test is conservative by the bias $\E\Dsq - \Wtwo^2$, which is at least
-zero by convexity and which, by \citet{hundrieser2024}, is governed by the
-less complex of the two laws: it vanishes for the constant generator. A
-\emph{debiased} variant declares equivalence when
-$\Dsq - (\hat\varphi_{2,P}\hat\varphi_{2,Q})^{1/2} \le \delta_0^2 -
-z_{1-\alpha}\hat\sigma$; by \cref{cor:affine} it is valid on the
-scalar-affine family, and its level elsewhere is measured. The obvious
-alternative, subtracting the data law's own squared floor, is
+Parts (i) and (ii) are asymptotic for a fixed pair of laws, not uniform
+over the laws of the hypothesis: their level at a given $n$ is a matter of
+measurement. Part (iii) holds at every $n$, at the price of a margin that
+uses the diameter instead of the spread of the statistic. In the
+implementation $\hat\sigma^2 = (\widehat\Var\,u + \widehat\Var\,v)/n +
+\hat\sigma_0^2$, where $u$ and $v$ are the potentials of the optimal
+assignment between the two samples and $\hat\sigma_0$ is the block standard
+deviation of the same-law distance (\cref{sec:floor-pool}): the first term
+estimates the variance of the linear part of the expansion of
+\citet{delbarioloubes2019}, which vanishes as $Q$ approaches $P$, and the
+second the same-law variance, which that expansion does not see; for
+translations the two add exactly (\cref{prop:translation}).
+
+The plug-in test is conservative by the bias $\E\Dsq - \Wtwo^2$, which is
+at least zero by convexity and which, by \citet{hundrieser2024}, is
+governed by the less complex of the two laws: it vanishes for the constant
+generator. The debiased test is exact in expectation on the scalar-affine
+family (\cref{cor:affine}). The condition on $\hat g$ holds under the
+conditions of \cref{lem:linear} (ii), which include $p \ge 5$; otherwise
+the software adds the standard error of the correction,
+$\tfrac12\bigl((\varphi_{2,Q}/\varphi_{2,P})\,s_P^2 +
+(\varphi_{2,P}/\varphi_{2,Q})\,s_Q^2\bigr)^{1/2}$ by the delta method for
+floor estimates with standard errors $s_P$ and $s_Q$, to $\hat\sigma$ in
+quadrature. Off the family its level is measured. The
+obvious alternative, subtracting the data law's own squared floor, is
 anti-conservative precisely for contracted generators, whose bias
 $\lambda\varphi_{2,P}$ is smaller than $\varphi_{2,P}$ (\cref{cor:affine}).
 
 The two tests are dual to the minimum detectable shift. A generator equal
 to the data law is declared within $\delta_0$ with power $1 - \beta$ only
 if $\delta_0^2 \ge \phitwo(n) + (z_{1-\alpha} + z_{1-\beta})\sigma_0$ for
-the assumption-free test, and $\delta_0^2 \ge (z_{1-\alpha} +
-z_{1-\beta})\sigma_0$ for the debiased one. An assumption-free equivalence
+the plug-in test, and $\delta_0^2 \ge (z_{1-\alpha} +
+z_{1-\beta})\sigma_0$ for the debiased one. A plug-in equivalence
 claim cannot be finer than the floor; a debiased claim reaches the scale
 of the minimum detectable shift, at the price of the debiasing assumption.
 In the setting of \cref{tab:equivalence} the smallest margin establishable
-with power $0.80$ is 1.14 floors for the assumption-free test
-and 0.34 for the debiased one.
+with power $0.80$ is 1.14 floors for the plug-in test
+and 0.34 for the debiased one. The margin of (iii) is much
+wider: on the trained generators of \cref{sec:trained} at $n = 4\,000$ the
+bound of (iii) was 2.35 times the asymptotic bound of (i) on
+\texttt{letter}, whose columns take sixteen values, and up to
+6.39 times on the other two tables
+(\cref{app:details-trained}).
 
 \Cref{tab:equivalence} reports the level on boundary laws, generators at
 exactly $\Wtwo(P,Q) = \delta_0$ from five families (translations,
 contractions, expansions, shrinkage of the correlation and anisotropic
-rescaling), for margins of $0.5$, $1$ and $1.5$ floors. The assumption-free
+rescaling), for margins of $0.5$, $1$ and $1.5$ floors. The floor of the
+data law is computed in advance from independent pairs, the floor of the
+generator is estimated in every
+trial from four pairs of its samples, and the standard error of the
+correction is not added. The debiased test
+is run with the observed $\hat\sigma$ and, in a second column, with the
+standard deviation at the boundary translation along the leading
+eigenvector of $\Sigma$, $(\hat\sigma_0^2 + 8\delta_0^2\|\Sigma\|/n)^{1/2}$
+by \cref{prop:translation}, which does not depend on the generator. The plug-in
 test held its level in every configuration (largest rejection rate
 0.0\%; with no rejection in 400 trials, the rate is
 below three in 400 with $95\%$ confidence \citep{hanley1983});
@@ -1108,7 +1246,7 @@ $8v^\top\Sigma v/n$ of \cref{prop:translation}.
 \centering\small
 \begin{tabular}{lrcccc}
 \toprule
-family & margin & free & debiased & debiased, boundary sd & UCB covers \\
+family & margin & plug-in & debiased & debiased, boundary sd & UCB covers \\
 \midrule
 anisotropic & 0.5 & 0.000 & 0.030 & 0.005 & 1.000 \\
 anisotropic & 1.0 & 0.000 & 0.058 & 0.015 & 1.000 \\
@@ -1132,9 +1270,11 @@ translation & 1.5 & 0.000 & 0.078 & 0.053 & 1.000 \\
 \end{tabular}
 \caption{Rejection rates of $\Wtwo(P,Q) \ge \delta_0$ (equivalence
 declared) at the boundary $\Wtwo(P,Q) = \delta_0$, nominal level $5\%$,
-for the assumption-free and the debiased test, by family and margin in
-floors; and a test on the statistic's scale that compares the distance
-with the floor replicates. Gaussian law in
+for the plug-in test and the debiased test, the latter with the observed
+standard deviation and with that of the boundary translation, by family
+and margin in floors; the coverage of the upper confidence bound; and a
+test on the statistic's scale that compares the distance with the floor
+replicates. Gaussian law in
 dimension 8 with correlation $0.6^{|i-j|}$, $n = 500$,
 400 trials per configuration.}
 \label{tab:equivalence}
@@ -1321,62 +1461,106 @@ generators, with $u_g, v_g$ square-integrable.
 \end{assumption}
 
 The assumption holds under conditions that one can check on the laws, and
-estimating the floors does not change it.
+estimating the floors does not change it; where it fails, on finite
+spaces, the order of the variance survives.
 
-\begin{lem}[When the linearisation holds]\label{lem:linear}
-Suppose that $P$, $Q_A$ and $Q_B$ have finite moments of order $4+\delta$
-for some $\delta > 0$, and that each has a density that is positive on the
-interior of its convex support (condition~(3) of
-\citealp{delbarioloubes2019}).
+\begin{lem}[When the rule holds]\label{lem:linear}
 \begin{enumerate}[label=(\roman*)]
-\item \Cref{ass:linear} holds, with remainders that are $o(n^{-1/2})$ in
-  $L^2$.
+\item If $P$, $Q_A$ and $Q_B$ have finite moments of order $4+\delta$ for
+  some $\delta > 0$, and each has a density that is positive on the
+  interior of its convex support (condition~(3) of
+  \citealp{delbarioloubes2019}), then \cref{ass:linear} holds, with
+  remainders that are $o(n^{-1/2})$ in $L^2$.
 \item If moreover $p \ge 5$ and each floor of the correction is estimated
   by the plug-in distance between two further samples of size $n$ of its
   law, independent across laws, the estimated correction differs from
   $g_n(P, Q_A) - g_n(P, Q_B)$ by $o(n^{-1/2})$ in $L^2$, so the
   conclusions of \cref{prop:variance} hold with the floors estimated.
+\item If $P$, $Q_A$ and $Q_B$ are supported on finitely many points and
+  the correction is fixed, $n^{1/2}(\tilde\Delta - \E\tilde\Delta)$
+  converges in law to the centred difference of two maxima of Gaussian
+  linear forms, one over the dual solutions of each pair, and
+  $n\Var\tilde\Delta$ converges to the variance $v_{AB}$ of that limit;
+  part (ii) of \cref{prop:variance} holds with $v_{AB}$ in place of
+  $\sigma_{AB}^2$ when $v_{AB} > 0$. When the dual solutions of both pairs
+  are unique up to constants, the limit is normal with variance
+  $\sigma_{AB}^2$.
+\item If $P$, $Q_A$ and $Q_B$ are concentrated on a set of diameter $R$
+  and the correction is fixed, $\Var\tilde\Delta \le 3R^4/(2n)$ for every
+  $n$, in every dimension, atoms allowed.
 \end{enumerate}
 \end{lem}
 
-Part~(i) is Theorem~3.3 of \citet{delbarioloubes2019} applied to each pair
-$(P, Q_g)$ separately; nothing in the joint statement goes beyond the two
-marginal ones, because the expansions hold on the same probability space and
-the remainder of the difference is bounded by the two remainders. Part~(ii)
-rests on the same theorem with $Q = P$, where the potentials are constant,
-so that a floor fluctuates by $o(n^{-1/2})$, and on the floors being of
-exact order $n^{-2/p}$, by \citet{fournier2015} from above and a covering
-argument from below, so that the ratio of two floors stays bounded. The
-mean of several such distances, which is what an evaluation computes,
-fluctuates less. The
-conditions exclude laws with atoms. On a finite space, a categorical table
-for instance, the potentials need not be unique and the limit of the
-fluctuation is the maximum of a Gaussian process over the set of dual
-solutions \citep{sommerfeld2018}, normal only when that set is a single
-point. The benchmark tables, whose columns take finitely many values, and
-the trained generators of \cref{sec:trained}, which return values observed
-in training, are of this kind; there the rule is a heuristic, which
-\cref{sec:empirical-validation,sec:trained} check.
+Part~(i) is the second part of Theorem~3.3 of \citet{delbarioloubes2019}
+applied to each pair $(P, Q_g)$ separately; nothing in the joint statement
+goes beyond the two marginal ones, because the expansions hold on the same
+probability space and the remainder of the difference is bounded by the
+two remainders. Part~(ii) rests on the same theorem with $Q = P$, where the
+potentials are quadratic and the linear part is constant, so that a floor
+fluctuates by $o(n^{-1/2})$, and on the floors being of exact order
+$n^{-2/p}$, by \citet{fournier2015} from above and a covering argument from
+below, so that the ratio of two floors stays bounded. The mean of several
+such distances, which is what an evaluation computes, fluctuates less. The
+conditions of (i) and (ii) exclude laws with atoms. On a finite space, a
+categorical table for instance, the potentials need not be unique: by
+Theorem~4 of \citet{sommerfeld2018} the transport cost is directionally
+differentiable in the frequencies, with derivative the maximum of a linear
+form over the dual solutions, and the delta method for such maps
+\citep{romisch2004}, applied to the frequencies of the three samples,
+which share the reference, gives the limit of (iii). Its convergence of
+variances holds because the transport cost on a finite space is Lipschitz
+in the frequencies, so that every moment of $n^{1/2}(\tilde\Delta -
+\E\tilde\Delta)$ stays bounded. The limit is normal only when the
+maximum is attained by a single potential, and its variance is then the
+$\sigma_{AB}^2$ of the potentials. Part~(iv) needs neither densities nor
+moments: replacing one reference point changes $\tilde\Delta$ by at most
+$2R^2/n$ and one generated point by at most $R^2/n$, and the Efron--Stein
+inequality \citep{efronstein1981} in its form for bounded differences
+\citep[Corollary~3.2]{boucheron2013} gives the bound; del Barrio and Loubes
+use the same inequality for the first part of their theorem. The benchmark
+tables, whose columns take finitely many values, and the trained generators
+of \cref{sec:trained}, which return values observed in training, are of the
+kind of (iii) and (iv): the spread of $\tilde\Delta$ is of order
+$n^{-1/2}$, but its limit law, and so the factor $z_{1-\alpha/2} +
+z_{1-\beta}$, is normal only in the case of unique potentials, and the
+constant of (iv) is far above the spread observed.
+\cref{sec:empirical-validation,sec:trained} measure the rule there.
 
 \begin{prop}[Variance-based sample-size rule]\label{prop:variance}
-Under \cref{ass:linear}, $n^{1/2}(\tilde\Delta - \E\tilde\Delta)$ converges
-in law to a centred normal with variance
-\[
-  \sigma_{AB}^2 \;=\; \Var\bigl(u_A(X_1) - u_B(X_1)\bigr)
-  + \Var v_A(Y_{A,1}) + \Var v_B(Y_{B,1}) .
-\]
-Consequently $\MDD(n) = \MDD(n_0)\,(n_0/n)^{1/2}\,(1 + o(1))$, and the
-per-side size at which a difference $\Delta$ is detected at level
-$\alpha$ with power $1 - \beta$ is
-\begin{equation}\label{eq:nstar}
-  n^{*}(\Delta) \;=\; n_0 \Bigl(\frac{\MDD(n_0)}{\Delta}\Bigr)^{2}
-  \bigl(1 + o(1)\bigr).
-\end{equation}
+\begin{enumerate}[label=(\roman*)]
+\item Under \cref{ass:linear}, $n^{1/2}(\tilde\Delta - \E\tilde\Delta)$
+  converges in law to a centred normal with variance
+  \[
+    \sigma_{AB}^2 \;=\; \Var\bigl(u_A(X_1) - u_B(X_1)\bigr)
+    + \Var v_A(Y_{A,1}) + \Var v_B(Y_{B,1}) .
+  \]
+\item If moreover the remainders are $o(n^{-1/2})$ in $L^2$ and
+  $\sigma_{AB} > 0$, then $n^{1/2}\sd(\tilde\Delta) \to \sigma_{AB}$.
+  Consequently $\MDD(n)/\bigl(\MDD(n_0)(n_0/n)^{1/2}\bigr) \to 1$ as $n_0$
+  and $n$ tend to infinity, and, if $\sd(\tilde\Delta) > 0$ at every size,
+  the smallest per-side size $n^*(\Delta)$ at which a difference $\Delta$
+  is detected at level $\alpha$ with power $1-\beta$, that is with
+  $\MDD(n^*) \le \Delta$, satisfies
+  \begin{equation}\label{eq:nstar}
+    n^{*}(\Delta) \;=\; n_0 \Bigl(\frac{\MDD(n_0)}{\Delta}\Bigr)^{2}
+    \bigl(1 + o(1)\bigr) \qquad (n_0 \to \infty,\ \Delta \to 0).
+  \end{equation}
+  For a fixed pilot size $n_0$ the two ratios tend instead to $r(n_0)$ and
+  $r(n_0)^2$, where $r(n_0) = \sigma_{AB}/(n_0^{1/2}\sd(\tilde\Delta(n_0)))$
+  is the relative error of the pilot's standard deviation.
+\end{enumerate}
 \end{prop}
 
-The rule needs a pilot at one size $n_0$. Before any model exists, two
-independent samples of the independent-columns reference generator
-(\cref{sec:report-skill}) serve as the pilot pair; within a study, the
+The rule thus inherits the error of its pilot, and the pilot has to be
+chosen. Before any model exists, two independent samples of the
+independent-columns reference generator (\cref{sec:report-skill}) serve as
+the pilot pair. This pilot is a proxy: for two generators of one law
+$u_A = u_B$, so the reference term $\Var(u_A - u_B)$ of $\sigma_{AB}^2$
+vanishes and only the generated terms, at the distance of that generator
+from the data law, are measured. It errs low for comparisons between
+generators that differ more from each other, or lie farther from the data
+law, than the pilot pair, and high otherwise; \cref{sec:trained-results}
+measures both directions. Within a study, the
 empirical potentials of each comparison give the per-study standard error
 $((\widehat\Var(u_A - u_B) + \widehat\Var v_A + \widehat\Var v_B)/n)^{1/2}$.
 The rule fails where the linearisation fails, that is, where fourth
@@ -1450,17 +1634,27 @@ single exponent describes the decay. We call a floor profile
 specification test does not reject a single exponent: admissibility means
 ``not contradicted at the available precision''. Two tests share one
 parametric bootstrap \citep{efron1979} of the fitted law with independent normal errors on
-$\log f(n)$: a \emph{drift test}, on the ratio of the
+$\log f(n)$, whose standard deviation at each $n$ is the bootstrap standard
+error of the log-median over the re-splits at that size: a \emph{drift test}, on the ratio of the
 exponents fitted to the two halves of the grid, and a \emph{quadratic
 test}, on the curvature coefficient of a weighted quadratic fit of
 $\log f$ in $\log n$. The quadratic test was chosen before the benchmark
 study by a pre-specified rule, the larger power at equal size on
 simulated two-scale floors, and the drift test is reported as a
-sensitivity analysis. Both hold their level on exact power laws, and the
-bootstrap null is calibrated; on smooth laws the quadratic test rejects a
-single exponent more often as the dimension grows and the variances
-become unequal, because their floors bend over the grid
-(\cref{app:details-spec}). Admissibility therefore says that the departure
+sensitivity analysis. These errors measure the Monte Carlo error given the
+pool; the errors at different sizes share the pool, so they are neither
+the whole sampling error nor independent across sizes, and whether the
+null nevertheless has the right spread is a question of measurement. Both
+tests hold their level on exact power laws, and over independent pools of
+smooth laws the spread of the curvature coefficient matched the spread
+that the bootstrap null assumes; on smooth laws the quadratic test rejects
+a single exponent more often as the dimension grows and the variances
+become unequal, because their floors bend over the grid. On discrete and
+mixed laws the spread matched as well, but on heavy-tailed laws the null
+understated it, and the quadratic test rejected in 17--19\%
+of pools at the nominal $5\%$, against 5--7\% on the grid
+ending at $N/8$ (\cref{app:details-spec}).
+Admissibility therefore says that the departure
 is below what the profile resolves, not that there is none, and a high
 $R^2$ is no substitute for the test.
 
@@ -1559,14 +1753,18 @@ $0.25$ on the squared scale.}
 \Cref{prop:bracket,prop:equiv} give an interval for $\Wtwo(P,Q)$ from one
 evaluation,
 \[
-  \Bigl[\max\bigl(0, (\Dsq - z\hat\sigma)^{1/2}
+  \Bigl[\max\bigl(0, \max(0, \Dsq - z\hat\sigma)^{1/2}
     - \hat\varphi_{2,P}^{1/2} - \hat\varphi_{2,Q}^{1/2}\bigr),\;
     (\Dsq + z\hat\sigma)^{1/2}\Bigr],
 \]
-with $z = z_{1-\alpha/2}$ and $\hat\sigma$ the per-study standard error
-from the empirical potentials combined with the same-law spread
-$\hat\sigma_0$. The upper end needs no assumption on the laws; the lower
-end is conservative by construction. The interval is wide for generators
+with $z = z_{1-\alpha/2}$ and $\hat\sigma$ the standard error of
+\cref{sec:tests-equivalence}, which adds the variance from the empirical
+potentials and the same-law variance $\hat\sigma_0^2$. The upper end needs
+no model of the bias, and its coverage is asymptotic
+(\cref{prop:equiv} (i)); for laws on a set of known diameter, part (iii)
+of that proposition gives an upper end valid at every $n$. The lower end
+rests on the lower bound of \cref{prop:bracket} and is conservative by
+construction. The interval is wide for generators
 close to the data in units of the floor, which is the honest statement:
 at that size the data do not locate such a generator more precisely.
 
@@ -1594,7 +1792,8 @@ categorical columns are fixed before any generator is evaluated.
   (\cref{sec:tests-equivalence}).
 \item From a pilot of two independent-columns samples at $n_0$, report
   $\MDD(n)$ and $n^*(\Delta)$ for the differences of interest
-  (\cref{prop:variance}) with the tail diagnostic.
+  (\cref{prop:variance}) with the tail diagnostic; the pilot is a proxy
+  for the comparisons to come (\cref{sec:compare-variance}).
 \item Where the level of the bias matters, fit the floor law, run the
   specification test, and report the prescription interval, the severity
   threshold and the specification envelope (\cref{sec:compare-floor}).
@@ -1666,9 +1865,9 @@ of a column's variance carried by its $0.1\%$ most extreme rows (the cell is
 decreases over the grid, and whether the interval for $\deff$ contains $4$.
 A cell is admissible when its floor decreases and the quadratic
 specification test does not reject at $5\%$; summaries are taken over the
-admissible cells that are not tail-dominated, the \emph{qualifying} cells,
-and the specification $p$-values are reported with Holm's adjustment
-\citep{holm1979} over all candidates.
+admissible cells that are not tail-dominated, the \emph{qualifying} cells.
+The specification $p$-values are reported raw, and a rejection that
+survives Holm's adjustment \citep{holm1979} over all candidates is flagged.
 
 \subsection{Floor Laws}\label{sec:empirical-floor}
 
@@ -1738,7 +1937,9 @@ cell & $\deff$ & $90\%$ interval & $p$ quad. & $p$ drift & $\dhat$ & flags &  \\
 $90\%$ interval, $p$-values of the quadratic and the drift test (raw), the
 slope dimension estimate \citep{block2022}, and flags: T tail-dominated,
 M floor not decreasing, H rejected after Holm's adjustment; Q marks the
-qualifying cells.}
+qualifying cells. A dash marks a test that was not run: both tests share
+the bootstrap of the drift, which is undefined when the floor does not
+decrease on one half of the grid.}
 \label{tab:floorlaws}
 \end{table}
 
@@ -1906,7 +2107,11 @@ difference \eqref{eq:paired} with the per-study standard error of
 \cref{sec:compare-variance}. The predicted power of the per-study test for
 a pair is computed from $s(n)$ and the pair's mean difference estimated on
 one half of the replicates, and compared with the rejection rate on the
-other half, both halves in turn.
+other half, both halves in turn. In the same way a pair is declared
+resolvable on one half when its mean difference on that half reaches
+$\MDD(n)$, and its power is measured on the other half. The two halves
+share the pool, from which their references are drawn, and are
+independent given it.
 
 \subsection{Results}\label{sec:trained-results}
 
@@ -1978,20 +2183,41 @@ mean difference between the two sizes, and none did between any two sizes
 at which it was declared resolvable at both (1\,083 such
 combinations).
 
-\paragraph{Spread and level.} The extrapolated spread was conservative.
-Over the 2\,160 pairs of distinct models, the observed
-standard deviation of the paired difference was a median
+\paragraph{Spread and level.} The extrapolated spread was conservative
+overall. Over the 2\,160 pairs of distinct models, the
+observed standard deviation of the paired difference was a median
 0.77 of the prediction $s(n)$ (deciles 0.48
 and 1.20), and a median 0.87 of the pilot
 spread measured at $n$ itself: over this range the spread falls faster than
-$n^{-1/2}$, so the extrapolation errs on the safe side. The per-study
+$n^{-1/2}$, so the extrapolation errs on the safe side. The references are
+drawn from a finite pool, a quarter of which a reference of $n = 4\,000$
+rows fills, so the observed spread understates the reference term of
+$\sigma_{AB}^2$; restoring that term by the finite-population correction,
+with the reference term a median 0.46 of the variance,
+moved the median ratio to 0.80. The per-study
 standard error from the optimal potentials exceeded the observed standard
 deviation by a median factor of 1.15 (deciles
-0.93 and 1.42). On the copula's identical
+0.93 and 1.42), and the corrected one by
+1.10. The conservative median hides a direction. The
+pilot of two samples of T1 has no reference term and sits at the distance
+of T1 from the data; of the 27 groups of pairs by
+cell and pair of classes, the prediction erred low in
+four, most of all for comparisons of the copula with
+the variational autoencoder, the class farthest from the data on
+\texttt{adult:E1} and \texttt{census-income:E1}: the observed
+spread was a median 1.35 times the prediction on
+\texttt{adult:E1} and 1.18 on
+\texttt{census-income:E1}, and up to 1.60 times for
+single pairs. On the copula's identical
 copies the per-study test at the nominal $5\%$ rejected in
-1.6\% of 4\,800 tests (exact $95\%$
-Clopper--Pearson interval 1.3\% to 2.0\%;
-\citealp{clopper1934}): it holds its level,
+1.6\% of 4\,800 tests. These tests are
+dependent: they come in 480 blocks of
+10 that share a reference, and every generated
+sample enters several pairs. The exact $95\%$ Clopper--Pearson interval,
+1.3\% to 2.0\% \citep{clopper1934}, treats
+them as independent; a bootstrap of whole blocks, stratified by cell and
+size, gave 1.1\% to 2.1\%, a design
+effect of 1.78. Either way the test holds its level,
 conservatively.
 
 \paragraph{Predicted against observed resolvability.}
@@ -2003,12 +2229,13 @@ difference over the 2\,160 pairs was
 (predicted 7.7\%) and pairs predicted above
 80\% in 96.7\% (predicted
 97.9\%); in between the observed power exceeded the
-prediction (0.41 against 0.30, 0.67 against 0.49 and 0.77 against 0.70), as the conservative spread implies. The
-925 pairs whose mean difference reached $\MDD(n)$, the
-pairs the design step declares resolvable at their size, had a mean
-observed power of 0.966; the
-1\,235 it declares unresolvable, of
-0.203.
+prediction (0.41 against 0.30, 0.67 against 0.49 and 0.77 against 0.70), as the conservative spread implies. Of
+the 4\,320 half-evaluations (pairs, sizes and halves),
+the 1\,838 whose mean difference reached $\MDD(n)$, the
+comparisons the design step declares resolvable at their size, had a mean
+observed power of 0.966 on the other half; the
+2\,482 it declares unresolvable, of
+0.207.
 
 \begin{figure}[t]
 \centering
@@ -2028,16 +2255,23 @@ spans $\pm 1$.}
 
 \paragraph{Training against sampling variance.} Retraining adds a variance
 that the design step does not see. In a two-way analysis of variance of the
-squared distances of the seeds of each class over the replicates, the
-training variance at $n = 4\,000$ was 2.3--3.4
-times the sampling variance of one evaluation for the variational
+squared distances of the seeds of each class over the replicates, with a
+seed effect (training), a replicate effect (the shared reference) and a
+residual, the training variance at $n = 4\,000$ was
+2.3--3.4 times the sampling variance of one evaluation, the
+sum of the reference and residual components, for the variational
 autoencoder on \texttt{letter:E1} and \texttt{adult:E1}
 (0.18 on \texttt{census-income:E1}),
 0.26--0.34 times for the mixture and at most
-0.05 for the diffusion model; the copula has none. A
+0.05 for the diffusion model; the copula has none. With
+five seeds the training variance has four
+degrees of freedom, and the $90\%$ intervals from the $F$ distribution are
+wide: 1.4--19.1 for the autoencoder on
+\texttt{letter:E1} and 0.9--12.8 on \texttt{adult:E1}. A
 comparison of two training procedures from one run each must add it
 (\cref{fig:trained}(b)). It inflates the minimum detectable difference by
-$\sqrt{1 + v_{\mathrm{train}}/v_{\mathrm{sampling}}}$, up to
+$\sqrt{1 + (v_{\mathrm{train},A} + v_{\mathrm{train},B})/\Var\tilde\Delta}$,
+with $\Var\tilde\Delta$ the sampling variance of the paired difference, up to
 2.2 at $n = 4\,000$ for comparisons with the
 variational autoencoder and at most 1.14 otherwise, and,
 because it does not shrink with $n$, it sets a limit of
@@ -2161,8 +2395,9 @@ and loose when bounded by the product of layer spectral norms
 \citep{szegedy2014}. The following bound needs no Lipschitz constant.
 
 \begin{lem}[Pushforward coupling]\label{lem:pushforward}
-Let $\Sigma$, $\Sigma'$ be Borel probability measures on a latent space,
-$\pi \in \Pi(\Sigma, \Sigma')$, and $g$ a measurable map into $\R^m$ with
+Let $\Sigma$, $\Sigma'$ be Borel probability measures on a latent space
+$\mathcal{Z}$, $\pi \in \Pi(\Sigma, \Sigma')$, and $g$ a measurable map
+from $\mathcal{Z}$ into $\R^m$ with
 $\int \|g\|^2 \,\mathrm{d}\Sigma < \infty$ and
 $\int \|g\|^2 \,\mathrm{d}\Sigma' < \infty$. Then $(g \otimes g)_{\#}\pi$ is
 a coupling of $g_{\#}\Sigma$ and $g_{\#}\Sigma'$, and
@@ -2214,19 +2449,22 @@ The statistical term of \cref{eq:decomp} decays at the rate of the data
 law, which on the benchmark tables is slow. \citet{hundrieser2024} show
 that the empirical transport cost between two different measures converges
 at the rate of the less complex one, here the model's output law, whose
-complexity is set by the latent dimension. A finite-sample upper
-confidence bound for $\Wtwo(\Ups, g_{\#}\Sigma)$ that inherits that rate
-would avoid the statistical term altogether; the upper confidence bound of
-\cref{prop:equiv} is of this kind, since its bias is governed by the less
-complex law, but it bounds the distance between the data law and the
-model's law only through a comparison of samples, without a guarantee
-uniform over the model class. Deriving such bounds is the open problem
-this section leaves.
+complexity is set by the latent dimension. An upper confidence bound for
+$\Wtwo(\Ups, g_{\#}\Sigma)$ that inherits that rate would avoid the
+statistical term altogether. The upper confidence bound of
+\cref{prop:equiv} goes part of the way: its excess over the distance is
+governed by the less complex law, but parts (i) and (ii) are asymptotic
+for a fixed pair of laws, and part (iii), which holds at every sample size
+for laws on a bounded set, pays for that with a margin set by the diameter
+rather than by the spread (\cref{sec:tests-equivalence}). None of the three is uniform
+over the model class. A bound that holds at every sample size, adapts to
+the less complex law and is uniform over a class of generators is the open
+problem this section leaves.
 
 % ==========================================================================
 \section{Implementation and Formal Verification}\label{sec:implementation}
 
-\paragraph{Software.} \certgen{} (version 5.0.0) implements every
+\paragraph{Software.} \certgen{} (version 5.1.0) implements every
 procedure of this paper in Python, with exact assignment from SciPy
 \citep{virtanen2020} and no other numerical dependency than NumPy
 \citep{harris2020}. Its interface consists of
@@ -2256,7 +2494,7 @@ to measurements, are proved in Lean~4 \citep{demoura2021}. The core
 development has no dependencies and is parametric in an abstract ordered
 field, an expectation functional with four laws and a symmetric
 distribution function with explicit quantile; a separate bridge of
-14 modules instantiates every interface over the real
+15 modules instantiates every interface over the real
 numbers of Mathlib \citep{mathlib2020} and proves the statements that need
 real analysis, inner product spaces, measure theory or the theorem of
 Birkhoff and von Neumann. Every proposition, corollary and lemma of this
@@ -2273,11 +2511,15 @@ use without proving them enter the Lean statements as hypotheses: the
 triangle inequality of $\Wtwo$ between general laws, in the lower bound of
 \cref{prop:bracket} and in \cref{prop:vacuity}; Theorem~3.3 of
 \citet{delbarioloubes2019} and the order of the floors, in
-\cref{lem:linear}; the central limit theorem for the linear part of
-\cref{ass:linear}, in \cref{prop:variance}; and the asymptotic normality
-that \cref{prop:equiv} assumes. The steps from these to the limits that the
-two propositions state are proved. One file names each of the
-70 formal statements after its number in this paper and
+\cref{lem:linear} and in the order of the minimum detectable shift;
+Theorem~4 of \citet{sommerfeld2018} with the delta method, in
+\cref{lem:linear}~(iii); the central limit theorem for the linear part of
+\cref{ass:linear}, in \cref{prop:variance}; the asymptotic normality that
+\cref{prop:equiv} assumes; and the inequalities of McDiarmid and of Efron
+and Stein for bounded differences, in \cref{prop:equiv}~(iii) and
+\cref{lem:linear}~(iv). The steps from these to the statements are proved,
+the bounded differences of the transport cost included. One file names each of the
+88 formal statements after its number in this paper and
 pins its axioms at compile time, so that a proof that acquired a gap or a
 new axiom would fail the build; none depends on an axiom beyond the three
 standard ones of Lean. \Cref{app:formal} maps each statement to its Lean
@@ -2305,10 +2547,16 @@ of encoding should not be drawn.
 
 \paragraph{Limitations.} The variance-based rule rests on a linearisation
 that holds for laws with densities and moments of order $4+\delta$
-(\cref{lem:linear}); without fourth moments it fails, and for laws with
-atoms, such as categorical tables, it is a heuristic. The tail diagnostic
-flags the cells where this is in doubt. The minimum detectable shift is
-exact only for translations.
+(\cref{lem:linear}); without fourth moments it fails. For laws on finitely
+many points, such as categorical tables, the spread still decays as
+$n^{-1/2}$, but the limit law is normal only when the potentials are
+unique, which the rule assumes and does not check; for laws on a bounded
+set the bound on the variance holds at every size but is far above the
+spread observed. The tail diagnostic flags the cells where the normal
+factor is in doubt. The minimum detectable shift is exact only for
+translations. The upper confidence bound that holds at every size
+(\cref{prop:equiv}) was, in median by table, 2.35 to
+6.39 times the asymptotic one on the trained generators.
 A prescription extrapolates as far as the rows that larger samples bring in
 resemble those of the pool, and beyond the grid only the specification
 envelope covered the sizes measured there (\cref{sec:empirical-validation}).
@@ -2334,7 +2582,8 @@ does not see, is measured there but not predicted. The leakage test cannot
 by itself distinguish copying from concentration, and its supplementary
 ratios are descriptive. The formalisation proves the statements under the
 stated interfaces, with the triangle inequality of $\Wtwo$ between general
-laws and the cited limit theorems as hypotheses; it does not prove the
+laws, the cited limit theorems and the cited concentration inequalities
+as hypotheses; it does not prove the
 measurements.
 
 \paragraph{Open problems.} Five questions are left open. The order of the
@@ -2352,13 +2601,30 @@ part of the curvature that the specification test detects on such tables;
 smooth laws with unequal variances bend as well (\cref{app:details-spec}),
 and a floor model indexed by the directions that a sample of size $n$
 resolves would cover both. The fluctuation of the plug-in distance on a
-finite space is not normal in general \citep{sommerfeld2018}, and a rule
-for comparisons on categorical tables needs its limit for two generators
-sharing a reference. Finally, \cref{lem:linear} extends to $K$ generators
+finite space is not normal in general \citep{sommerfeld2018}; part (iii)
+of \cref{lem:linear} gives its limit for two generators sharing a
+reference, and a rule for categorical tables that does not assume unique
+potentials would use the quantiles of that limit, for instance through
+the bootstrap of the directional derivative. Finally, \cref{lem:linear} extends to $K$ generators
 sharing one reference, which gives a joint normal limit for all
 $K(K-1)/2$ comparisons and a rule for multiple comparisons; how many
 training runs a comparison of training procedures needs, which the design
 step cannot see (\cref{sec:trained}), is open.
+
+\acks{During the preparation of this work, in the last two quarters of
+2026, the author used Claude Opus 5 \& 5.5 (Anthropic) and GLM 5.2 \& 5.3
+(Z.ai) as AI assistants in all sections. Under the author's direction,
+they helped draft and revise the text, the proofs and the code, and
+supported the literature search, the experiments, their analysis and the
+figures. After using these tools, the author reviewed and edited the
+content as needed and takes full responsibility for the content of the
+publication.
+
+This work is an independent research project of the author, funded
+entirely from the author's personal resources. It received no grant or
+other financial support, either from Istanbul Technical University, with
+which the author is affiliated, or from any other organisation. The
+author declares no competing interests.}
 
 \appendix
 \crefalias{section}{appendix}
@@ -2458,7 +2724,13 @@ $\E\Dsq(X, TY) = \lambda\varphi_{2,P} + ((1-\lambda) + \lambda(\lambda -
 $Q$ is $\lambda^2\varphi_{2,P}(n)$. Hence
 $(\varphi_{2,P}\varphi_{2,Q})^{1/2} = \lambda\varphi_{2,P}$, which is the
 bias, and $(\varphi_{2,P} + \varphi_{2,Q})/2 - \lambda\varphi_{2,P} =
-(1-\lambda)^2\varphi_{2,P}/2$. \hfill$\square$
+(1-\lambda)^2\varphi_{2,P}/2$. The one-sided biases are
+$\lambda\varphi_{2,P} - \varphi_{2,P} = (\lambda - 1)\varphi_{2,P}$ and
+$\lambda\varphi_{2,P} - \lambda^2\varphi_{2,P} =
+\lambda(1-\lambda)\varphi_{2,P}$. For $\lambda \le 1$ the first is at most
+zero and the second, $|1-\lambda|\,\lambda\,\varphi_{2,P}$, at least zero;
+for $\lambda \ge 1$ the roles are exchanged and the larger is
+$|1-\lambda|\,\varphi_{2,P}$. \hfill$\square$
 
 \subsection*{Proof of \cref{cor:underdispersion}}
 
@@ -2548,27 +2820,65 @@ on $[k_\alpha\sigma_0, \infty)$ is $u \ge \MDS(n)^2$. \hfill$\square$
 
 \subsection*{Proof of \cref{prop:equiv}}
 
-Under the hypothesis, $\E\Dsq \ge \Wtwo^2(P,Q) \ge \delta_0^2$ by
+(i) Under the hypothesis, $\E\Dsq \ge \Wtwo^2(P,Q) \ge \delta_0^2$ by
 \cref{prop:bracket}, so the rejection probability is at most
 $\Prob((\Dsq - \E\Dsq)/\sigma \le -z_{1-\alpha}\hat\sigma/\sigma)$, which
 tends to $\alpha$ by the assumed normality and Slutsky's lemma. For the
 confidence bound, $\Prob(\Wtwo^2(P,Q) > \Dsq + z_{1-\alpha}\hat\sigma) \le
 \Prob(\E\Dsq > \Dsq + z_{1-\alpha}\hat\sigma)$, which tends to $\alpha$ in
-the same way. \hfill$\square$
+the same way.
+
+(ii) On the family $\E\Dsq - g_n = \Wtwo^2(P,Q) \ge \delta_0^2$ by
+\cref{cor:affine}, so a declaration implies
+$(\Dsq - \E\Dsq)/\sigma \le -z_{1-\alpha}\hat\sigma/\sigma +
+(\hat g - g_n)/\sigma$, whose right-hand side tends to $-z_{1-\alpha}$ in
+probability; the level follows as in (i). If $n\,\E(\hat g - g_n)^2 \to 0$
+and $n\sigma^2 \to s > 0$, Markov's inequality gives
+$\Prob(|\hat g - g_n| > \varepsilon\sigma) \le n\,\E(\hat g - g_n)^2/
+(\varepsilon^2 n\sigma^2) \to 0$ for every $\varepsilon > 0$.
+
+(iii) Let the $2n$ points lie in a set $K$ of diameter $R$, and replace one
+point of $X$ by another point of $K$. An optimal assignment of the old
+samples is an assignment of the new ones, and its cost changes in one term,
+which lies in $[0, R^2]$; so the optimal cost rises by at most $R^2$, and by
+the same argument from the new samples it falls by at most $R^2$. The same
+holds for a point of $Y$, so $\Dsq$ changes by at most $R^2/n$ when any one
+of the $2n$ independent points is replaced. McDiarmid's inequality
+\citep{mcdiarmid1989}, \citep[Theorem~6.2]{boucheron2013} gives
+$\Prob(\Dsq - \E\Dsq \le -t) \le \exp(-2t^2/(2n\cdot R^4/n^2)) =
+\exp(-nt^2/R^4)$, which equals $\alpha$ at $t = t_n$. Under the
+hypothesis, a declaration implies $\Dsq - \E\Dsq \le -t_n$, and a miss of
+the bound implies $\Dsq - \E\Dsq < -t_n$, as in (i). \hfill$\square$
 
 \subsection*{Proof of \cref{prop:variance}}
 
-With the floors of the correction treated as constants, \cref{ass:linear}
+(i) With the floors of the correction treated as constants, \cref{ass:linear}
 writes $n^{1/2}(\tilde\Delta - \E\tilde\Delta)$ as a sum of three
 normalised sums of independent and identically distributed terms, over
 the shared reference with summand $(u_A - u_B)(x_i)$ and over the two
 generated samples with summands $v_A(y_{A,j})$ and $-v_B(y_{B,j})$, plus
 a term that vanishes in probability. The three samples are independent,
 so the central limit theorem gives the normal limit with variance
-$\sigma_{AB}^2$. When the remainder is $o(n^{-1/2})$ in $L^2$, as under
-\cref{lem:linear}, $\sd(\tilde\Delta) = \sigma_{AB}n^{-1/2}(1 +
-o(1))$, the minimum detectable difference scales as stated, and solving
-$\MDD(n^*) = \Delta$ gives \cref{eq:nstar}. \hfill$\square$
+$\sigma_{AB}^2$.
+
+(ii) Write $\tilde\Delta - \E\tilde\Delta = L_n + R_n$ with $L_n$ the linear
+part, for which $n\,\E L_n^2 = \sigma_{AB}^2$ at every $n$, and
+$n\,\E R_n^2 \to 0$. By Minkowski's inequality
+$|\sd(\tilde\Delta) - (\E L_n^2)^{1/2}| \le (\E R_n^2)^{1/2}$, so
+$n^{1/2}\sd(\tilde\Delta) \to \sigma_{AB}$. Since
+$\MDD(n)/(\MDD(n_0)(n_0/n)^{1/2}) = n^{1/2}\sd(\tilde\Delta(n))/
+(n_0^{1/2}\sd(\tilde\Delta(n_0)))$, the ratio tends to
+$\sigma_{AB}/\sigma_{AB} = 1$ as both sizes grow, and to $r(n_0)$ for a
+fixed $n_0$. For the size, let $b(n) = n\MDD(n)^2$, which tends to
+$c^2 = (z_{1-\alpha/2} + z_{1-\beta})^2\sigma_{AB}^2 > 0$. By the
+definition of $n^* = n^*(\Delta)$, $b(n^*) \le n^*\Delta^2$ and, when
+$n^* > 1$, $(n^* - 1)\Delta^2 < b(n^* - 1)$. As $\Delta \to 0$,
+$n^* \to \infty$, because $\MDD$ is positive at each of the finitely many
+sizes below any bound; so $n^*\Delta^2$ is squeezed between $b(n^*)$ and
+$b(n^* - 1) + \Delta^2$, and tends to $c^2$. Dividing by
+$n_0(\MDD(n_0)/\Delta)^2\,\Delta^2 = b(n_0)$, which tends to $c^2$ as
+$n_0 \to \infty$ and equals $c^2/r(n_0)^2$ for a fixed $n_0$, gives
+\cref{eq:nstar} and its fixed-pilot form. \hfill$\square$
 
 \subsection*{Proof of \cref{lem:linear}}
 
@@ -2613,7 +2923,45 @@ are independent,
 which is $o(1/n)$ because the ratios are bounded. The same holds for the
 difference of the corrections of $A$ and $B$, and the conclusions of
 \cref{prop:variance} follow by Slutsky's lemma and Minkowski's
-inequality. \hfill$\square$
+inequality.
+
+(iii) Let the three laws live on a finite set of diameter $R$, and write
+the samples through their empirical frequencies $\hat r$ (reference) and
+$\hat s_A$, $\hat s_B$, so that $\Dsq(X, Y_g) = \Wtwo^2(\hat r, \hat s_g)$
+(repeated points allowed). By the multivariate central limit theorem,
+$n^{1/2}(\hat r - r, \hat s_A - s_A, \hat s_B - s_B)$ converges to a
+centred Gaussian vector $(G, H_A, H_B)$ with independent blocks. By
+Theorem~4 of \citet{sommerfeld2018}, $(r, s) \mapsto \Wtwo^2(r, s)$ is
+directionally Hadamard differentiable, with derivative at $(r, s_g)$ the
+maximum of $\langle u, h\rangle + \langle v, h'\rangle$ over the set
+$\Phi_g$ of optimal dual solutions (a sign convention does not matter here,
+since the Gaussian vector and its negative have the same law). The delta
+method for such maps \citep{romisch2004}, applied to the joint frequencies,
+gives $n^{1/2}(\tilde\Delta - \Delta) \to M_A - M_B$ in law, where
+$\Delta$ is the value at the population frequencies and
+$M_g = \max_{(u,v) \in \Phi_g}(\langle u, G\rangle + \langle v,
+H_g\rangle)$, jointly in $g$ because $G$ is shared. Moving a mass $m$ of
+either marginal changes the transport cost by at most $mR^2$, so
+$|\tilde\Delta - \Delta|$ is at most $2R^2$ times the sum of the total
+variation distances of the three empirical frequencies from their means,
+whose $n^{1/2}$-multiples have moments of every order bounded in $n$.
+Hence $n(\tilde\Delta - \Delta)^2$ is uniformly integrable,
+$n^{1/2}(\E\tilde\Delta - \Delta) \to \E(M_A - M_B)$, and
+$n^{1/2}(\tilde\Delta - \E\tilde\Delta)$ converges to
+$M_A - M_B - \E(M_A - M_B)$ with $n\Var\tilde\Delta \to v_{AB}$. The rest
+of the proof of \cref{prop:variance} (ii) uses only this limit. When each
+$\Phi_g$ is one potential up to constants, $M_A - M_B$ is linear in the
+Gaussian vector, and its variance is $\sigma_{AB}^2$.
+
+(iv) Replacing one point of $X$ by a point of the set changes each of
+$\Dsq(X, Y_A)$ and $\Dsq(X, Y_B)$ by at most $R^2/n$ (proof of
+\cref{prop:equiv} (iii)), so $\tilde\Delta$ by at most $2R^2/n$; replacing
+one point of $Y_A$ or of $Y_B$ changes it by at most $R^2/n$. The $3n$
+points are independent, and the Efron--Stein inequality for functions with
+bounded differences $c_i$, $\Var \le \tfrac14\sum_i c_i^2$
+\citep[Corollary~3.2]{boucheron2013}, gives $\Var\tilde\Delta \le
+\tfrac14\bigl(n(2R^2/n)^2 + 2n(R^2/n)^2\bigr) = 3R^4/(2n)$.
+\hfill$\square$
 
 \subsection*{Proof of \cref{prop:inversion}}
 
@@ -2623,8 +2971,9 @@ $\log n^\dagger = \deff(\log C - \log f)$; differentiate. \hfill$\square$
 
 All terms of \cref{eq:decomp} are non-negative, so its right-hand side is
 at least $S$. The bound $\E S^2 \le \varphi_{2,\Ups}(N)$ is the one-sample
-statement of \cref{prop:bracket}; and $D(X_N, X'_N) \le \Wtwo(\mu_N,
-\Ups) + \Wtwo(\Ups, \mu'_N)$ gives $\varphi_\Ups(N) \le 2\,\E S$.
+statement of \cref{prop:bracket}; and $D(X_N, X'_N) \le \Wtwo(\UpsN,
+\Ups) + \Wtwo(\Ups, \UpsN')$, with $\UpsN'$ the empirical measure of
+$X'_N$, gives $\varphi_\Ups(N) \le 2\,\E S$.
 \hfill$\square$
 
 \subsection*{Proof of \cref{lem:pushforward,prop:ppc}}
@@ -2683,6 +3032,23 @@ the slope is the least-squares slope of the mean of $\Dsq$ on $g_n$ over
 the five sizes, and the drift the difference of the corrected distances at
 $n = 1\,000$ and 4\,000.
 
+\emph{Centred estimators.} For the comparison with \citet{papp2025}, every
+replicate draws two samples $X, \tilde X$ of the data law and two samples
+$Y, \tilde Y$ of the generator's law, all of size $n$, and computes the
+four distances $\Dsq(\tilde X, Y)$, $\Dsq(\tilde X, X)$, $\Dsq(\tilde Y,
+X)$ and $\Dsq(\tilde Y, Y)$. From them come the centred estimators $U_P =
+\Dsq(\tilde X, Y) - \Dsq(\tilde X, X)$ and $U_Q = \Dsq(\tilde Y, X) -
+\Dsq(\tilde Y, Y)$, the hedged $V = \max(U_P, U_Q)$, the lower estimators
+$L_P = \operatorname{sgn}(\ell)\,\ell^2$ with $\ell = D(\tilde X, Y) -
+D(\tilde X, X)$, $L_Q$ likewise and the hedged $\max(L_P, L_Q)$, as defined
+by those authors, and, from the same draws, the plug-in $\Dsq(\tilde X,
+Y)$ and the geometric correction $\Dsq(\tilde X, Y) - (\Dsq(\tilde X,
+X)\,\Dsq(\tilde Y, Y))^{1/2}$. The cases and sizes are those above, with
+100 replicates per size. Errors are means over replicates in
+percent of $\Wtwo^2$, with their Monte Carlo standard errors, and the
+share of replicates on the intended side counts $V$ at or above $\Wtwo^2$
+and the lower estimators at or below it.
+
 \subsection{Calibration of the Same-Law Tests}\label{app:details-calibration}
 
 A generator drawing fresh samples from the data law was evaluated against
@@ -2734,8 +3100,12 @@ permutations, level $0.05$): the exact $\Dsq$, the unbiased energy
 distance, the unbiased squared maximum mean discrepancy with a Gaussian
 kernel at the median pairwise distance of the data law, sliced $\Wtwo$ over
 $512$ directions, and the Sinkhorn divergence with regularisation
-$0.05$ times the mean squared distance of the observed pair, held fixed
-across permutations. The synthetic law is the Gaussian of
+$0.05$ times the mean squared distance over the distinct pairs of the
+pooled rows of the two samples. That regularisation is the same for every
+relabelling of the pooled rows, so holding it fixed across permutations
+keeps the test exact by \cref{prop:perm}; the mean over the cross pairs of
+the observed labelling would exceed it by about
+$\|\bar x - \bar y\|^2/2$ and change with the labels. The synthetic law is the Gaussian of
 \cref{tab:skill}; alternatives in three families, a translation along the
 leading eigenvector of the covariance, a contraction towards the mean and a
 shrinkage of the correlation towards the identity, are placed at population
@@ -2795,6 +3165,21 @@ a wild bootstrap of $2\,000 + 2\,000$ draws; its level is its own,
 non-asymptotic calibration. Both run on exactly the draws of the five
 statistics, which was checked by recomputing the power of $\Dsq$ on two
 rows.
+
+The figures for sliced $\Wtwo$ in \cref{sec:background} come from two
+further computations, both with $512$ random directions. The ratio of
+sliced to exact $\Wtwo$ is the mean over five seeds between
+two independent samples of 1\,000 points of the standard normal law
+in dimension 64. Both distances estimate zero there, so the
+ratio shows how much smaller the sliced statistic is, not which of the two
+has more power; \cref{tab:statistics} answers that. The exponents are those
+of the floor laws of sliced and exact $\Wtwo$ fitted, with the default
+grid of \certgen{} (six sizes from $N/64$ to $N/2$, the median of
+$20$ replicates at each), to one sample of $N = 4\,000$
+points of the Gaussian copula of \certgen{} in dimension six with
+correlation $0.8^{|i-j|}$, whose even coordinates are
+$\exp(2U_j)$ and odd coordinates $\tan(0.6\pi(U_j - 1/2))$ for uniform
+$U_j$.
 
 \subsection{The Variance Rule in High Dimension}\label{app:details-highdim}
 
@@ -2949,6 +3334,72 @@ standard deviation that the bootstrap null assumes; and the ratio of its
 standard deviation across pools to the null's.}
 \label{tab:specsmooth}
 \end{table}
+
+\emph{Heavy-tailed, discrete and mixed laws.} The same protocol, with
+100 independent pools per law, was applied to independent
+Student-$t_3$ and lognormal columns in dimension six and to three binary
+and three Gaussian columns, laws of \cref{app:details-calibration}, and to
+the four integer-coded columns of five levels each ($625$ atoms) of
+\cref{app:details-regimes} (\cref{tab:spectails}). On the discrete and
+the mixed law the spread of the curvature coefficient matched the null's
+on both grids (ratio 0.89--1.00), so the null is calibrated there;
+the rejections, 9--17\% on the grid of the study and
+20--41\% on the grid ending at $N/8$, follow a mean curvature
+of up to 1.7 null standard deviations, because the floors
+of such laws bend (\cref{sec:discussion}). On the heavy-tailed laws the
+null understated the spread on the grid of the study (ratio
+1.34--1.63), and the quadratic test rejected a single exponent in
+17--19\% of pools at the nominal $5\%$; on the grid ending at
+$N/8$, where re-splits of the pool are nearly independent, the ratio was
+0.82--0.85 and the rate 5--7\%. The
+bootstrap errors are errors given the pool, and with heavy tails the pool
+itself moves the profile near $N/2$, where the re-splits share most of
+their rows. On such data a rejection on the full grid is weak evidence of
+curvature; the cells that the tail diagnostic flags are excluded from the
+qualifying set in any case (\cref{sec:empirical-floor}).
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+law & $\deff$ & quad. & sd ratio & mean $q$ & quad.\ $N/8$ & sd ratio $N/8$ & mean $q$ $N/8$ \\
+\midrule
+Student-$t_3$, $d = 6$ & 6.45 & 0.19 & 1.63 & $-$0.59 & 0.07 & 0.85 & $-$0.29 \\
+lognormal, $d = 6$ & 4.69 & 0.17 & 1.34 & $-$0.63 & 0.05 & 0.82 & $-$0.43 \\
+four columns of five levels & 3.97 & 0.09 & 0.89 & 0.31 & 0.20 & 1.00 & 0.97 \\
+three binary, three Gaussian & 3.82 & 0.17 & 0.97 & $-$0.99 & 0.41 & 0.95 & $-$1.65 \\
+\bottomrule
+\end{tabular}
+\caption{The bootstrap null of the specification tests on heavy-tailed,
+discrete and mixed laws ($N = 8\,000$, 100 pools
+per law): the median exponent, the rejection rate of the quadratic test at
+the nominal $5\%$, the ratio of the standard deviation of the curvature
+coefficient across pools to the null's, and its mean in units of the
+null's standard deviation, on the grid of the study and on the grid ending
+at $N/8$.}
+\label{tab:spectails}
+\end{table}
+
+\emph{Weights and the level statistic.} Every benchmark cell was refitted
+from the re-split distances stored by the study three times: with equal
+weights on the log-log axes, without the largest size of the grid, and
+with the mean of $D$ at each size in place of its median, with the
+bootstrap standard error of the log-mean. Each refit changes one choice and
+keeps the others; the published fit was first reproduced exactly from the
+stored profile. A cell qualifies under a refit when its floor decreases,
+the quadratic test does not reject at $5\%$ and the tail diagnostic of the
+study did not flag it. The changes of the
+exponent on the qualifying cells are those of \cref{sec:empirical-floor}.
+Qualification moved more. With equal weights \texttt{higgs:E1r} entered the
+qualifying set and \texttt{MagicTelescope:E1} and \texttt{letter:E1} left it; without the largest size
+\texttt{higgs:E1r} entered and \texttt{letter:E1} left; with the mean
+\texttt{adult:E1} and \texttt{adult:E2} entered and \texttt{MagicTelescope:E1} and \texttt{MiniBooNE:E1} left, \texttt{MiniBooNE:E1}
+because its profile of means no longer decreases over the grid. The
+$p$-value of the quadratic test moved by more than a factor of ten on some
+of these cells, in both directions: the test weighs the curvature of the
+profile against its bootstrap spread, and each of the three choices
+changes both.
 
 \subsection{The Prescription Interval}\label{app:details-interval}
 
@@ -3139,6 +3590,25 @@ $n = 1\,000$ rows per side and 99
 permutations; its copying test, run against pool rows that no generator
 saw, is the negative control of \cref{sec:trained-results}.
 
+\emph{The bound of \cref{prop:equiv} (iii).} The generators return values
+observed in their training split and every reference row is a row of the
+pool, so on each table both laws lie in the box spanned by the pool and the
+training rows, whose squared diameter is the sum of the squared ranges of
+the columns. For each of the twenty models at $n = 4\,000$,
+the mean and the standard deviation of $\Dsq$ over its replicates, stored
+by the study, give the asymptotic bound $(\Dsq + z_{1-\alpha}\sd)^{1/2}$
+of part (i) and the bound $(\Dsq + t_n)^{1/2}$ of part (iii) at
+$\alpha = 0.05$; no distance is recomputed. On \texttt{letter} the bound of
+(iii) was 1.99--2.75 times the asymptotic one across models
+(median 2.35); its margin $t_n$ was 242
+times $z_{1-\alpha}\sd$ in median, so that it would fall to the asymptotic
+margin only at about $2 \times 10^{8}$ rows per side. On the other two
+tables the median ratio of the bounds was 4.36 on
+\texttt{adult} and 6.39 on \texttt{census-income}: the margin of
+(iii) grows with the squared diameter, which is largest on
+\texttt{census-income}, and weighs more where the distances themselves are
+small, as on \texttt{adult}.
+
 % ==========================================================================
 \section{Formal Statements and Their Lean Theorems}\label{app:formal}
 
@@ -3152,92 +3622,107 @@ prefix \texttt{Certgen} are theorems of the core. The core
 (\texttt{formal/bridge}) instantiates its interfaces over the real numbers
 of Mathlib and proves the statements that need more
 (\cref{sec:implementation}). The axioms of each of the
-70 names are pinned at compile time:
-64 depend on the three standard axioms of
-Lean (propositional extensionality, choice and quotient soundness), the
-other six on fewer of them, and none on any other.
+88 names of \texttt{BridgePaper.lean} are pinned at
+compile time: 82 depend on the three standard
+axioms of Lean (propositional extensionality, choice and quotient
+soundness), the other six on fewer of them, and none
+on any other. The names with the prefix \texttt{Certgen} are pinned in the
+core in the same way: \texttt{formal/CertgenFormal/Boundary.lean} pins the
+axioms of 61 theorems of the core, these among them, and
+none of them depends on an axiom beyond the three standard ones.
 The last column gives the hypotheses beyond those of the statement in the
 paper, including the theorems of the literature that a proof takes as
 hypotheses.
 
-\begin{table}[htbp]
-\centering\scriptsize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}
+{\scriptsize
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}
   >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm}}
 \toprule
 Statement & Lean names & Further hypotheses; cited theorems \\
 \midrule
-$\Dsq = \Wtwo^2(\mu_n, \nu_n)$ (\cref{sec:notation,sec:floor-computation}) &
-\texttt{notation\_\allowbreak{}D2\_\allowbreak{}eq\_\allowbreak{}w2sq}, \texttt{section\_\allowbreak{}3\_\allowbreak{}8\_\allowbreak{}assignment}, \texttt{section\_\allowbreak{}3\_\allowbreak{}8\_\allowbreak{}couplings} &
-none; Birkhoff's theorem from Mathlib; repeated points allowed \\
-\Cref{prop:floor} &
-\texttt{proposition\_\allowbreak{}1\_\allowbreak{}floor}, \texttt{proposition\_\allowbreak{}1\_\allowbreak{}sq\_\allowbreak{}floor}, \texttt{proposition\_\allowbreak{}1\_\allowbreak{}self}, \texttt{proposition\_\allowbreak{}1\_\allowbreak{}unbiased}, \texttt{proposition\_\allowbreak{}1\_\allowbreak{}unbiased\_\allowbreak{}finite} &
-measures of Mathlib on a normed space with a countable base, such as $\R^p$; floors as Lebesgue integrals; an integrable $\hat D$ \\
-\Cref{prop:affine} &
-\texttt{proposition\_\allowbreak{}2\_\allowbreak{}identity}, \texttt{proposition\_\allowbreak{}2\_\allowbreak{}assignments}, \texttt{proposition\_\allowbreak{}2\_\allowbreak{}minimum} &
-none; every real inner product space \\
-\Cref{prop:assignment} &
-\texttt{proposition\_\allowbreak{}3}, \texttt{proposition\_\allowbreak{}3\_\allowbreak{}general}, \texttt{proposition\_\allowbreak{}3\_\allowbreak{}size\_\allowbreak{}two}, \texttt{proposition\_\allowbreak{}3\_\allowbreak{}dim\_\allowbreak{}one}, \texttt{proposition\_\allowbreak{}3\_\allowbreak{}dim\_\allowbreak{}one\_\allowbreak{}cube}, \texttt{proposition\_\allowbreak{}3\_\allowbreak{}dim\_\allowbreak{}one\_\allowbreak{}cost} &
-none; every real inner product space of dimension at least two \\
-\Cref{cor:affine} &
-\texttt{corollary\_\allowbreak{}1\_\allowbreak{}distance}, \texttt{corollary\_\allowbreak{}1\_\allowbreak{}plugin}, \texttt{corollary\_\allowbreak{}1\_\allowbreak{}floor}, \texttt{corollary\_\allowbreak{}1\_\allowbreak{}geometric}, \texttt{corollary\_\allowbreak{}1\_\allowbreak{}arithmetic} &
-only the means and total variances of the sample points; no appeal to Brenier's theorem \\
-\Cref{cor:underdispersion} &
-\texttt{corollary\_\allowbreak{}2}, \texttt{corollary\_\allowbreak{}2\_\allowbreak{}reversal}, \texttt{corollary\_\allowbreak{}2\_\allowbreak{}mew} &
-$\tau_P^2 > 0$ \\
-\Cref{prop:translation} &
-\texttt{proposition\_\allowbreak{}4}, \texttt{proposition\_\allowbreak{}4\_\allowbreak{}antisymmetry} &
-the exchange of the two samples preserves their law; the projections on $v$ of distinct points are uncorrelated \\
-\Cref{prop:bracket} &
-\texttt{proposition\_\allowbreak{}5\_\allowbreak{}upper}, \texttt{proposition\_\allowbreak{}5\_\allowbreak{}one\_\allowbreak{}sample}, \texttt{proposition\_\allowbreak{}5\_\allowbreak{}lower} &
-lower bound: the triangle inequality of $\Wtwo$ between general laws (cited) \\
-\Cref{prop:offfamily} &
-\texttt{proposition\_\allowbreak{}6\_\allowbreak{}i}, \texttt{proposition\_\allowbreak{}6\_\allowbreak{}i\_\allowbreak{}limit}, \texttt{proposition\_\allowbreak{}6\_\allowbreak{}ii}, \texttt{proposition\_\allowbreak{}6\_\allowbreak{}iii} &
-the bracket of \cref{prop:bracket} \\
-\Cref{prop:perm} &
-\texttt{proposition\_\allowbreak{}7}, \texttt{proposition\_\allowbreak{}7\_\allowbreak{}lower} &
-permutations uniform on a finite group that preserves the law of the data; the argument of \citet{hemerik2018} is formalised \\
-Monte Carlo $p$-values (\cref{sec:tests-perm}) &
-\texttt{Certgen.\allowbreak{}MC.\allowbreak{}mc\_\allowbreak{}upper\_\allowbreak{}valid}, \texttt{Certgen.\allowbreak{}MC.\allowbreak{}pUpCode\_\allowbreak{}min}, \texttt{Certgen.\allowbreak{}MC.\allowbreak{}n\_\allowbreak{}rep\_\allowbreak{}floor\_\allowbreak{}19} &
-ordered field with division \\
-\Cref{prop:mds} &
-\texttt{proposition\_\allowbreak{}8\_\allowbreak{}level}, \texttt{proposition\_\allowbreak{}8\_\allowbreak{}power} &
-the variance bound of \cref{prop:translation} \\
-\Cref{prop:equiv} &
-\texttt{proposition\_\allowbreak{}9}, \texttt{proposition\_\allowbreak{}9\_\allowbreak{}coverage}, \texttt{proposition\_\allowbreak{}9\_\allowbreak{}finite\_\allowbreak{}step} &
-the asymptotic normality and the consistency of $\hat\sigma$ assumed in the statement \\
-$\MDD$ and severity (\cref{sec:compare-paired,sec:compare-floor}) &
-\texttt{section\_\allowbreak{}5\_\allowbreak{}1\_\allowbreak{}gaussian\_\allowbreak{}power}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}mdd\_\allowbreak{}power}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}severity\_\allowbreak{}lower}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}severity\_\allowbreak{}upper} &
-a symmetric distribution function with a quantile monotone on $(0, 1)$; the standard Gaussian law is a model \\
-\Cref{lem:linear} &
-\texttt{lemma\_\allowbreak{}1\_\allowbreak{}i}, \texttt{lemma\_\allowbreak{}1\_\allowbreak{}ii}, \texttt{lemma\_\allowbreak{}1\_\allowbreak{}ii\_\allowbreak{}mean\_\allowbreak{}square} &
-Theorem~3.3 of \citet{delbarioloubes2019} and the order of the floors \citep{fournier2015} (cited) \\
-\Cref{prop:variance} &
-\texttt{proposition\_\allowbreak{}10\_\allowbreak{}variance}, \texttt{proposition\_\allowbreak{}10\_\allowbreak{}limit}, \texttt{proposition\_\allowbreak{}10\_\allowbreak{}size} &
-the central limit theorem for the linear part of \cref{ass:linear} (cited) \\
-\Cref{prop:inversion} &
-\texttt{proposition\_\allowbreak{}11}, \texttt{proposition\_\allowbreak{}11\_\allowbreak{}exponent}, \texttt{proposition\_\allowbreak{}11\_\allowbreak{}elasticity}, \texttt{proposition\_\allowbreak{}11\_\allowbreak{}log\_\allowbreak{}identities} &
-$0 < f < C$ \\
-Admissibility and interval (\cref{sec:compare-floor}) &
-\texttt{Certgen.\allowbreak{}Gate.\allowbreak{}gate\_\allowbreak{}nan\_\allowbreak{}not\_\allowbreak{}pass}, \texttt{Certgen.\allowbreak{}Gate.\allowbreak{}gate\_\allowbreak{}not\_\allowbreak{}decreasing\_\allowbreak{}not\_\allowbreak{}pass}, \texttt{Certgen.\allowbreak{}Sizing.\allowbreak{}requiredLogN\_\allowbreak{}eq\_\allowbreak{}none}, \texttt{Certgen.\allowbreak{}Interval.\allowbreak{}logn\_\allowbreak{}bounds} &
-ordered field; the levels are measured \\
-\Cref{def:skill} &
-\texttt{definition\_\allowbreak{}3\_\allowbreak{}reference}, \texttt{definition\_\allowbreak{}3\_\allowbreak{}exact}, \texttt{definition\_\allowbreak{}3\_\allowbreak{}zero\_\allowbreak{}floor}, \texttt{definition\_\allowbreak{}3\_\allowbreak{}family}, \texttt{definition\_\allowbreak{}3\_\allowbreak{}skill\_\allowbreak{}family}, \texttt{definition\_\allowbreak{}3\_\allowbreak{}skill\_\allowbreak{}limit}, \texttt{section\_\allowbreak{}6\_\allowbreak{}1\_\allowbreak{}one\_\allowbreak{}sided}, \texttt{section\_\allowbreak{}6\_\allowbreak{}1\_\allowbreak{}beyond} &
-off the family: the bracket of \cref{prop:bracket} and vanishing floors \\
-\Cref{prop:vacuity} &
-\texttt{proposition\_\allowbreak{}12\_\allowbreak{}baseline}, \texttt{proposition\_\allowbreak{}12\_\allowbreak{}second\_\allowbreak{}moment}, \texttt{proposition\_\allowbreak{}12\_\allowbreak{}half}, \texttt{constant\_\allowbreak{}generator} &
-$\E S \ge \varphi(N)/2$: the triangle inequality of the distance \\
-\Cref{lem:pushforward} &
-\texttt{lemma\_\allowbreak{}2}, \texttt{lemma\_\allowbreak{}2\_\allowbreak{}coupling}, \texttt{lemma\_\allowbreak{}2\_\allowbreak{}finite} &
-none \\
-\Cref{prop:ppc} &
-\texttt{proposition\_\allowbreak{}13}, \texttt{proposition\_\allowbreak{}13\_\allowbreak{}direct}, \texttt{proposition\_\allowbreak{}13\_\allowbreak{}general\_\allowbreak{}cost} &
-none; every bijection of the latent points \\
+\endfirsthead
+\multicolumn{3}{l}{\Cref{tab:formal}, continued} \\
+\toprule
+Statement & Lean names & Further hypotheses; cited theorems \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{continued on the next page} \\
+\endfoot
 \bottomrule
-\end{tabularx}
 \caption{Formal statements and their Lean theorems.}
 \label{tab:formal}
-\end{table}
+\endlastfoot
+$\Dsq = \Wtwo^2(\mu_n, \nu_n)$ (\cref{sec:notation,sec:floor-computation}) &
+\texttt{notation\_D2\_eq\_w2sq}, \texttt{section\_3\_8\_assignment}, \texttt{section\_3\_8\_couplings} &
+none; Birkhoff's theorem from Mathlib; repeated points allowed \\
+\Cref{prop:floor} &
+\texttt{proposition\_1\_floor}, \texttt{proposition\_1\_sq\_floor}, \texttt{proposition\_1\_self}, \texttt{proposition\_1\_unbiased}, \texttt{proposition\_1\_unbiased\_finite} &
+measures of Mathlib on a normed space with a countable base, such as $\R^p$; floors as Lebesgue integrals; an integrable $\hat D$ \\
+\Cref{prop:affine} &
+\texttt{proposition\_2\_identity}, \texttt{proposition\_2\_assignments}, \texttt{proposition\_2\_minimum} &
+none; every real inner product space \\
+\Cref{prop:assignment} &
+\texttt{proposition\_3}, \texttt{proposition\_3\_general}, \texttt{proposition\_3\_size\_two}, \texttt{proposition\_3\_dim\_one}, \texttt{proposition\_3\_dim\_one\_cube}, \texttt{proposition\_3\_dim\_one\_cost} &
+none; every real inner product space of dimension at least two \\
+\Cref{cor:affine} &
+\texttt{corollary\_1\_distance}, \texttt{corollary\_1\_plugin}, \texttt{corollary\_1\_floor}, \texttt{corollary\_1\_geometric}, \texttt{corollary\_1\_arithmetic}, \texttt{corollary\_1\_one\_sided}, \texttt{corollary\_1\_hedged} &
+only the means and total variances of the sample points; no appeal to Brenier's theorem \\
+\Cref{cor:underdispersion} &
+\texttt{corollary\_2}, \texttt{corollary\_2\_reversal}, \texttt{corollary\_2\_mew} &
+$\tau_P^2 > 0$ \\
+\Cref{prop:translation} &
+\texttt{proposition\_4}, \texttt{proposition\_4\_antisymmetry} &
+the exchange of the two samples preserves their law; the projections on $v$ of distinct points are uncorrelated \\
+\Cref{prop:bracket} &
+\texttt{proposition\_5\_upper}, \texttt{proposition\_5\_one\_sample}, \texttt{proposition\_5\_lower} &
+lower bound: the triangle inequality of $\Wtwo$ between general laws (cited) \\
+\Cref{prop:offfamily} &
+\texttt{proposition\_6\_i}, \texttt{proposition\_6\_i\_limit}, \texttt{proposition\_6\_ii}, \texttt{proposition\_6\_iii} &
+the bracket of \cref{prop:bracket} \\
+\Cref{prop:perm} &
+\texttt{proposition\_7}, \texttt{proposition\_7\_lower} &
+permutations uniform on a finite group that preserves the law of the data; the argument of \citet{hemerik2018} is formalised \\
+Monte Carlo $p$-values (\cref{sec:tests-perm}) &
+\texttt{Certgen.\allowbreak{}MC.\allowbreak{}mc\_upper\_valid}, \texttt{Certgen.\allowbreak{}MC.\allowbreak{}pUpCode\_min}, \texttt{Certgen.\allowbreak{}MC.\allowbreak{}n\_rep\_floor\_19} &
+ordered field with division \\
+\Cref{prop:mds} &
+\texttt{proposition\_8\_level}, \texttt{proposition\_8\_power} &
+the variance bound of \cref{prop:translation} \\
+$\MDS = o(n^{-1/4})$ (\cref{sec:tests-mds}) &
+\texttt{section\_4\_2\_mds\_order} &
+$\sigma_0 = o(n^{-1/2})$, from the second part of Theorem~3.3 of \citet{delbarioloubes2019} with $Q = P$ (cited) \\
+\Cref{prop:equiv} &
+\texttt{proposition\_9}, \texttt{proposition\_9\_coverage}, \texttt{proposition\_9\_finite\_step}, \texttt{proposition\_9\_ii}, \texttt{proposition\_9\_ii\_family}, \texttt{proposition\_9\_ii\_floor\_error}, \texttt{proposition\_9\_iii}, \texttt{proposition\_9\_iii\_coverage}, \texttt{proposition\_9\_iii\_differences} &
+(i), (ii): the asymptotic normality and the consistency of $\hat\sigma$ assumed in the statement; (iii): McDiarmid's inequality \citep{mcdiarmid1989} (cited) \\
+$\MDD$ and severity (\cref{sec:compare-paired,sec:compare-floor}) &
+\texttt{section\_5\_1\_gaussian\_power}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}mdd\_power}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}severity\_lower}, \texttt{Certgen.\allowbreak{}Power.\allowbreak{}severity\_upper} &
+a symmetric distribution function with a quantile monotone on $(0, 1)$; the standard Gaussian law is a model \\
+\Cref{lem:linear} &
+\texttt{lemma\_1\_i}, \texttt{lemma\_1\_ii}, \texttt{lemma\_1\_ii\_mean\_square}, \texttt{lemma\_1\_iii}, \texttt{lemma\_1\_iv}, \texttt{lemma\_1\_iv\_differences} &
+(i), (ii): Theorem~3.3 of \citet{delbarioloubes2019} and the order of the floors \citep{fournier2015} (cited); (iii): the limit in law and of $n\Var\tilde\Delta$ from Theorem~4 of \citet{sommerfeld2018} and the delta method (cited), only the step to the spread formalised; (iv): the Efron--Stein inequality for bounded differences \citep{boucheron2013} (cited) \\
+\Cref{prop:variance} &
+\texttt{proposition\_10\_variance}, \texttt{proposition\_10\_limit}, \texttt{proposition\_10\_size}, \texttt{proposition\_10\_sd}, \texttt{proposition\_10\_extrapolation}, \texttt{proposition\_10\_extrapolation\_fixed}, \texttt{proposition\_10\_size\_limit}, \texttt{proposition\_10\_size\_ratio}, \texttt{proposition\_10\_size\_ratio\_fixed} &
+(i): the central limit theorem for the linear part of \cref{ass:linear} (cited); (ii): none beyond the statement \\
+\Cref{prop:inversion} &
+\texttt{proposition\_11}, \texttt{proposition\_11\_exponent}, \texttt{proposition\_11\_elasticity}, \texttt{proposition\_11\_log\_identities} &
+$0 < f < C$ \\
+Admissibility and interval (\cref{sec:compare-floor}) &
+\texttt{Certgen.\allowbreak{}Gate.\allowbreak{}gate\_nan\_not\_pass}, \texttt{Certgen.\allowbreak{}Gate.\allowbreak{}gate\_not\_decreasing\_not\_pass}, \texttt{Certgen.\allowbreak{}Sizing.\allowbreak{}requiredLogN\_eq\_none}, \texttt{Certgen.\allowbreak{}Interval.\allowbreak{}logn\_bounds} &
+ordered field; the levels are measured \\
+\Cref{def:skill} &
+\texttt{definition\_3\_reference}, \texttt{definition\_3\_exact}, \texttt{definition\_3\_zero\_floor}, \texttt{definition\_3\_family}, \texttt{definition\_3\_skill\_family}, \texttt{definition\_3\_skill\_limit}, \texttt{section\_6\_1\_one\_sided}, \texttt{section\_6\_1\_beyond} &
+off the family: the bracket of \cref{prop:bracket} and vanishing floors \\
+\Cref{prop:vacuity} &
+\texttt{proposition\_12\_baseline}, \texttt{proposition\_12\_second\_moment}, \texttt{proposition\_12\_half}, \texttt{constant\_generator} &
+$\E S \ge \varphi(N)/2$: the triangle inequality of the distance \\
+\Cref{lem:pushforward} &
+\texttt{lemma\_2}, \texttt{lemma\_2\_coupling}, \texttt{lemma\_2\_finite} &
+none \\
+\Cref{prop:ppc} &
+\texttt{proposition\_13}, \texttt{proposition\_13\_direct}, \texttt{proposition\_13\_general\_cost} &
+none; every bijection of the latent points \\
+\end{xltabular}}
 \clearpage
 
 \vskip 0.2in

@@ -1,18 +1,18 @@
 {
  "_definition": "every experiment run in a copy of the project and every regenerated artifact compared with the stored one (relative tolerance 1e-06)",
  "summary": {
-  "scripts": 13,
-  "ok": 13,
+  "scripts": 14,
+  "ok": 14,
   "failed": [],
-  "artifacts_regenerated": 13,
-  "artifacts_identical_or_reproduced": 13,
+  "artifacts_regenerated": 14,
+  "artifacts_identical_or_reproduced": 14,
   "artifacts_differing": [],
   "artifacts_platform_dependent": [],
-  "wall_seconds": 363.0,
+  "wall_seconds": 269.7,
   "mode": {
    "quick": true,
    "network": false,
-   "jobs": 2,
+   "jobs": 6,
    "fresh": false,
    "only": null
   },
@@ -23,7 +23,7 @@
    "script": "experiments/inference_checks.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 152.1,
+   "seconds": 174.6,
    "tail": [
     "Var(drift) shared/independent = 0.809",
     "exponent interval coverage: z 0.8615, t 0.9022",
@@ -34,10 +34,10 @@
    "script": "experiments/ot_cost.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 78.5,
+   "seconds": 99.0,
    "tail": [
-    "d= 32 n= 4096      2.78 s",
-    "d= 32 n= 8192     16.19 s",
+    "d= 32 n= 4096      3.66 s",
+    "d= 32 n= 8192     19.68 s",
     "wrote results/ot_cost.json"
    ]
   },
@@ -45,7 +45,7 @@
    "script": "experiments/plan_pullback_vae.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 64.8,
+   "seconds": 49.9,
    "tail": [
     " \"all_direct_valid\": true,",
     " \"cells\": 12",
@@ -56,7 +56,7 @@
    "script": "experiments/reference_tables.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 1.8,
+   "seconds": 1.4,
    "tail": [
     "crossing N= 8192: nominal 49.6 [49.6, 49.6]  measured 32.3 [32.1, 32.5]",
     "crossing N=16384: nominal 54.0 [54.0, 54.1]  measured 35.2 [35.0, 35.4]",
@@ -67,7 +67,7 @@
    "script": "experiments/reporting_endpoints.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 41.0,
+   "seconds": 66.3,
    "tail": [
     "  }",
     " }",
@@ -78,7 +78,7 @@
    "script": "experiments/slope_estimator_bias.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 56.2,
+   "seconds": 84.6,
    "tail": [
     "         8     7.701   0.364    -3.7%",
     "        12    10.775   0.194   -10.2%",
@@ -89,7 +89,7 @@
    "script": "experiments/stress_tests.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 37.9,
+   "seconds": 55.4,
    "tail": [
     "  T2 gaussian   E[D]=0.9963  sd(D_A-D_B)=0.02971  floor-level proxy 1.14x  level-scaled proxy 1.42x",
     "  T1 marginals  E[D]=1.7824  sd(D_A-D_B)=0.04310  floor-level proxy 0.79x  level-scaled proxy 1.75x",
@@ -100,7 +100,7 @@
    "script": "experiments/transfer_probe.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 5.6,
+   "seconds": 10.9,
    "tail": [
     "factor_k20_mixed_h1.0        256   16.43   0.9416   0.9841    -4.3%",
     "factor_k20_mixed_h1.0       1024   17.97   0.8693   0.9147    -5.0%",
@@ -111,7 +111,7 @@
    "script": "experiments/transfer_smooth_laws.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 6.1,
+   "seconds": 10.6,
    "tail": [
     "curved_m32              1024   19.76   0.9108   0.9508    -4.2%",
     "band (12.0, 28.0): 15 cells, median residual -0.4%, range [-9.9%, +7.2%]",
@@ -122,7 +122,7 @@
    "script": "experiments/two_sample_vs_one_sample.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 133.7,
+   "seconds": 182.1,
    "tail": [
     "  d=8   N=1024  M=2000   two=1.6190  one=1.5789  ratio=1.025  2^(1/d)=1.091",
     "  d=32  N=1024  M=2000   two=5.5830  one=5.5437  ratio=1.007  2^(1/d)=1.022",
@@ -133,11 +133,22 @@
    "script": "experiments/direct_floor_ratios.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 4.2,
+   "seconds": 4.3,
    "tail": [
     "shuttle:E1             N= 8000 r=0.464 (table 0.705, residual -34.2%)",
     "shuttle:E1r            N= 8000 r=0.217 (table 0.169, residual +28.4%)",
     "wrote results/direct_floor_ratios.json"
+   ]
+  },
+  {
+   "script": "experiments/floor_law_sensitivity.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 26.8,
+   "tail": [
+    "  mean    median |change| 0.004, max 0.542; qualification changes: ['adult:E1', 'adult:E2', 'MagicTelescope:E1', 'MiniBooNE:E1']",
+    "  median / mean of the replicates: 0.222 to 1.456",
+    "wrote results/floor_law_sensitivity.json"
    ]
   },
   {
@@ -155,7 +166,7 @@
    "script": "experiments/reference_tables_large_n.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tail": [
     "16 r cells, 14 d_hat cells; match reference_tables.json: True; calibration max rel diff 0.00e+00"
    ]
@@ -180,6 +191,14 @@
   },
   {
    "artifact": "bibliography_registry.json",
+   "status": "not-regenerated"
+  },
+  {
+   "artifact": "bounded_bound.json",
+   "status": "not-regenerated"
+  },
+  {
+   "artifact": "centred_estimators.json",
    "status": "not-regenerated"
   },
   {
@@ -217,6 +236,14 @@
   {
    "artifact": "figures_manifest.json",
    "status": "not-regenerated"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 272,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "floor_law_sensitivity.json"
   },
   {
    "status": "identical",
@@ -337,6 +364,10 @@
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "slope_estimator_bias.json"
+  },
+  {
+   "artifact": "specification_null_tails.json",
+   "status": "not-regenerated"
   },
   {
    "artifact": "statistic_baselines.json",

@@ -28,8 +28,9 @@ reading of such a measurement:
 - **What does a distance mean?** The floor is the bias, and for generators
   that rescale or shift the data law it is exactly λ times the squared floor:
   the plug-in distance rewards under-dispersed generators. `certgen` reports a
-  debiased squared distance, skill against reference generators, an
-  assumption-free upper confidence bound and a two-sided interval for W₂.
+  debiased squared distance, skill against reference generators, an upper
+  confidence bound for W₂ that needs no model of the bias (asymptotic, or
+  finite-sample for laws on a set of known diameter) and a two-sided interval.
   Off that family the debiased distance estimates a target that can move with
   n; the report gives the relative floor and the scale ratio, which agree on
   the family, and `corrected_distance_profile` measures the drift.

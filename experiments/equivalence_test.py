@@ -11,7 +11,7 @@ identity, and an anisotropic scaling of the first coordinate; and at Q = P
 and at interior points W2 = delta0 / 2.
 
 For each of 400 trials the statistic D^2(X, Y) is computed with three
-corrections (none: the assumption-free test; geometric and arithmetic: the
+corrections (none: the plug-in test; geometric and arithmetic: the
 debiased tests, with phi2_Q estimated from four pairs of generator samples)
 and three standard deviations (boundary: sqrt(s0^2 + 8 delta0^2 lam_max / n);
 observed: sqrt(clt + s0^2) from optimal potentials; clt alone). Reported:

@@ -39,7 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIB = os.path.join(ROOT, "paper", "references.bib")
 OUT = os.path.join(ROOT, "results", "bibliography_registry.json")
 LOG = os.path.join(ROOT, "docs", "bibliography.md")
-UA = {"User-Agent": "certgen-bibliography-verifier/5.0"}
+UA = {"User-Agent": "certgen-bibliography-verifier/5.1"}
 try:
     import ssl as _ssl
     import certifi as _certifi
@@ -85,6 +85,12 @@ MANUAL = {
                     "Westlake as joint authors and the title 'Bioequivalence "
                     "Testing -- A Need to Rethink'; the cited form is "
                     "Westlake's response",
+    "boucheron2013": "book (Oxford University Press, 2013); Crossref DOI "
+                     "10.1093/acprof:oso/9780199535255.001.0001 carries the "
+                     "title 'Concentration Inequalities' without the subtitle "
+                     "'A Nonasymptotic Theory of Independence' and agrees on "
+                     "the three authors and the year; OpenAlex W4245577611 "
+                     "agrees on the full title, first author and year",
     "villani2009": "book (Springer, Grundlehren 338); Crossref DOI "
                    "10.1007/978-3-540-71050-9 carries the title 'Optimal "
                    "Transport' without the subtitle 'Old and New'",

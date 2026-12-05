@@ -1,0 +1,1166 @@
+{
+  "_definition": "refits of the benchmark floor laws from their stored profiles with equal weights, without the largest size, and with the mean instead of the median of the re-split distances",
+  "seed": 0,
+  "drift_boot": 2000,
+  "cells": [
+    {
+      "cell": "adult:E1",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 3.89816902754772,
+          "quad_p": 0.004497751124437781,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 3.9762120014616142,
+          "quad_p": 0.006496751624187906,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 4.080874321839677,
+          "quad_p": 0.012993503248375811,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 3.8455475099932617,
+          "quad_p": 0.09895052473763119,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "adult:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.018393589990773,
+          "quad_p": 0.7201399300349826,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.021616000022829,
+          "quad_p": 0.6151924037981009,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.022214898239227,
+          "quad_p": 0.632183908045977,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 4.026490369463341,
+          "quad_p": 0.3498250874562719,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "adult:E2",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 5.804993992537709,
+          "quad_p": 0.03498250874562719,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 5.940258724229165,
+          "quad_p": 0.011494252873563218,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 5.877257644162996,
+          "quad_p": 0.01649175412293853,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 5.82252857970385,
+          "quad_p": 0.12293853073463268,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "adult:E2oh",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 7.235100584618439,
+          "quad_p": 0.035982008995502246,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 7.464138805420293,
+          "quad_p": 0.043478260869565216,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 7.392946877061899,
+          "quad_p": 0.044977511244377814,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 7.175402888272303,
+          "quad_p": 0.5092453773113443,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "bank-marketing:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 8.377712410809979,
+          "quad_p": 0.03398300849575212,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 25.749306662859325,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": Infinity,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 5.007908616394067,
+          "quad_p": 0.7376311844077961,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "bank-marketing:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.957799370776536,
+          "quad_p": 0.904047976011994,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.966437576539291,
+          "quad_p": 0.7811094452773614,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.949626531206255,
+          "quad_p": 0.6761619190404797,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 5.000143066005453,
+          "quad_p": 0.6741629185407296,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "bank-marketing:E2",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 7.279308491845494,
+          "quad_p": 0.0559720139930035,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 8.897718691517612,
+          "quad_p": 0.7566216891554223,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 16.377276207800854,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 5.58451562174239,
+          "quad_p": 0.7331334332833583,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "bank-marketing:E2oh",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 9.201832796931571,
+          "quad_p": 0.014992503748125937,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 16.033139835165745,
+          "quad_p": 0.7126436781609196,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": Infinity,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 6.340369827450321,
+          "quad_p": 0.743128435782109,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "census-income:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 4.244008145428611,
+          "quad_p": 0.8650674662668666,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 4.447925811992979,
+          "quad_p": 0.2303848075962019,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 4.202343350758091,
+          "quad_p": 0.5582208895552224,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.108125350839093,
+          "quad_p": 0.7401299350324838,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "census-income:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.692696055156124,
+          "quad_p": 0.9170414792603698,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.719881115434325,
+          "quad_p": 0.5557221389305347,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.672909357835496,
+          "quad_p": 0.4757621189405297,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 4.7230194909385,
+          "quad_p": 0.41329335332333833,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "census-income:E2",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 7.251746566962259,
+          "quad_p": 0.4027986006996502,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 7.473681644945529,
+          "quad_p": 0.10044977511244378,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 7.346453841814961,
+          "quad_p": 0.5262368815592204,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 7.261463283843965,
+          "quad_p": 0.8050974512743628,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "census-income:E2oh",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 8.141093361784916,
+          "quad_p": 0.41579210394802596,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 8.108592335812155,
+          "quad_p": 0.3843078460769615,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 7.747493405823452,
+          "quad_p": 0.8365817091454273,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 7.858875744626787,
+          "quad_p": 0.04997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "covertype:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 4.753699203289704,
+          "quad_p": 0.006496751624187906,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 5.0978499949231,
+          "quad_p": 0.012993503248375811,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 5.363514288874574,
+          "quad_p": 0.4257871064467766,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.685661450273012,
+          "quad_p": 0.0029985007496251873,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "covertype:E1r",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 5.102208867419774,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 5.245135668752491,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 5.393831287859761,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 5.113461991716065,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "electricity:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 10.088705940759786,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 27.53439654342715,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": Infinity,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.998890304122205,
+          "quad_p": 0.10394802598700649,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "electricity:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.050596447934245,
+          "quad_p": 0.6306846576711644,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.050568603807772,
+          "quad_p": 0.7956021989005497,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.0733184145281465,
+          "quad_p": 0.9270364817591205,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 4.037890024638954,
+          "quad_p": 0.791104447776112,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "electricity:E2",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 8.384396763835687,
+          "quad_p": 0.1664167916041979,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 13.567363525930848,
+          "quad_p": 0.4062968515742129,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 32.97421497406283,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.837077326938963,
+          "quad_p": 0.10494752623688156,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "electricity:E2oh",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 8.340320687854296,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 14.006230007053347,
+          "quad_p": 0.33183408295852074,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 32.95922253274153,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.85506845904554,
+          "quad_p": 0.08245877061469266,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "eeg-eye-state:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": Infinity,
+          "quad_p": 0.013993003498250875,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": Infinity,
+          "quad_p": 0.5872063968015993,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": Infinity,
+          "quad_p": 0.21139430284857572,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": Infinity,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "eeg-eye-state:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 6.00341169172248,
+          "quad_p": 0.8730634682658671,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 5.992161927510944,
+          "quad_p": 0.8810594702648675,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 5.978028300480394,
+          "quad_p": 0.7661169415292354,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 6.012330206433399,
+          "quad_p": 0.591704147926037,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "higgs:E1",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 13.736557123646438,
+          "quad_p": 0.3353323338330835,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 13.650279208241102,
+          "quad_p": 0.6921539230384808,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 13.575857758242622,
+          "quad_p": 0.7576211894052973,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 13.673142951811004,
+          "quad_p": 0.08745627186406797,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "higgs:E1r",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 16.95811381341627,
+          "quad_p": 0.00399800099950025,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 16.666110597193455,
+          "quad_p": 0.4427786106946527,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 16.619419483908274,
+          "quad_p": 0.2703648175912044,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 16.883378394660394,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "MagicTelescope:E1",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 5.958572388906573,
+          "quad_p": 0.07446276861569215,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 5.7337056729173606,
+          "quad_p": 0.02148925537231384,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 5.831534195307184,
+          "quad_p": 0.21389305347326337,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 5.8794123401847465,
+          "quad_p": 0.030984507746126936,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "MagicTelescope:E1r",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 6.227945894242313,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 5.951816509974735,
+          "quad_p": 0.0029985007496251873,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 6.013260418039327,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 6.208798026123054,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "MiniBooNE:E1",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 3.5792651216239193,
+          "quad_p": 0.9525237381309345,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 3.5453022825731586,
+          "quad_p": 0.8620689655172413,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.191673090611144,
+          "quad_p": 0.5492253873063468,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 5.518502531090544,
+          "quad_p": 0.5942028985507246,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "MiniBooNE:E1r",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 13.43484358138562,
+          "quad_p": 0.00399800099950025,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 12.736616668799426,
+          "quad_p": 0.025487256371814093,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 12.852798177397707,
+          "quad_p": 0.00849575212393803,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 13.650192247871706,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "letter:E1",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 5.389787021718454,
+          "quad_p": 0.2063968015992004,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 5.358321795843481,
+          "quad_p": 0.03398300849575212,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 5.3940722183438705,
+          "quad_p": 0.0074962518740629685,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 5.372135064417687,
+          "quad_p": 0.5702148925537232,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "letter:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 5.508818511335523,
+          "quad_p": 0.8710644677661169,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 5.510253956901603,
+          "quad_p": 0.6761619190404797,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 5.552719073430267,
+          "quad_p": 0.12543728135932034,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 5.50472592946158,
+          "quad_p": 0.9500249875062469,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "pendigits:E1",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.604714979769013,
+          "quad_p": 0.09995002498750624,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.529241648242334,
+          "quad_p": 0.050974512743628186,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.550609757678526,
+          "quad_p": 0.2288855572213893,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 4.600941026908697,
+          "quad_p": 0.06046976511744128,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "pendigits:E1r",
+      "tail_dominated": false,
+      "qualifies_published": true,
+      "variants": {
+        "published": {
+          "d_eff": 4.730519737011981,
+          "quad_p": 0.3888055972013993,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "equal": {
+          "d_eff": 4.675089214365496,
+          "quad_p": 0.2518740629685157,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "no top": {
+          "d_eff": 4.711235347032806,
+          "quad_p": 0.4147926036981509,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        },
+        "mean": {
+          "d_eff": 4.772602901896725,
+          "quad_p": 0.11794102948525736,
+          "decreasing": true,
+          "admissible": true,
+          "qualifies": true
+        }
+      }
+    },
+    {
+      "cell": "shuttle:E1",
+      "tail_dominated": true,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 5.451528640835592,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": Infinity,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 42.04616998572066,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 7.41542240867142,
+          "quad_p": NaN,
+          "decreasing": false,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    },
+    {
+      "cell": "shuttle:E1r",
+      "tail_dominated": false,
+      "qualifies_published": false,
+      "variants": {
+        "published": {
+          "d_eff": 4.094197617703673,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "equal": {
+          "d_eff": 4.156597648906342,
+          "quad_p": 0.00399800099950025,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "no top": {
+          "d_eff": 4.190705468213602,
+          "quad_p": 0.017491254372813594,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        },
+        "mean": {
+          "d_eff": 4.109483941068446,
+          "quad_p": 0.0004997501249375312,
+          "decreasing": true,
+          "admissible": false,
+          "qualifies": false
+        }
+      }
+    }
+  ],
+  "summary": {
+    "equal": {
+      "qualifying_cells": 12,
+      "median_abs_rel_change": 0.005832636475645086,
+      "max_abs_rel_change": 0.03921839187723738,
+      "qualification_changes": [
+        "higgs:E1r",
+        "MagicTelescope:E1",
+        "letter:E1"
+      ],
+      "qualifying_after": 11
+    },
+    "no top": {
+      "qualifying_cells": 12,
+      "median_abs_rel_change": 0.004927593906683018,
+      "max_abs_rel_change": 0.17109880050164425,
+      "qualification_changes": [
+        "higgs:E1r",
+        "letter:E1"
+      ],
+      "qualifying_after": 12
+    },
+    "mean": {
+      "qualifying_cells": 12,
+      "median_abs_rel_change": 0.003961622432257293,
+      "max_abs_rel_change": 0.5417976438098524,
+      "qualification_changes": [
+        "adult:E1",
+        "adult:E2",
+        "MagicTelescope:E1",
+        "MiniBooNE:E1"
+      ],
+      "qualifying_after": 12
+    },
+    "median_over_mean": {
+      "min": 0.22186121282590432,
+      "max": 1.4558972883957586
+    }
+  }
+}

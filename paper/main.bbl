@@ -1,4 +1,4 @@
-\begin{thebibliography}{124}
+\begin{thebibliography}{129}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -130,6 +130,13 @@ N.~Bonneel, J.~Rabin, G.~Peyr{\'e}, and H.~Pfister.
 V.~Borisov, K.~Se{\ss}ler, T.~Leemann, M.~Pawelczyk, and G.~Kasneci.
 \newblock Language models are realistic tabular data generators.
 \newblock In \emph{International Conference on Learning Representations}, 2023.
+
+\bibitem[Boucheron et~al.(2013)Boucheron, Lugosi, and Massart]{boucheron2013}
+S.~Boucheron, G.~Lugosi, and P.~Massart.
+\newblock \emph{Concentration Inequalities: A Nonasymptotic Theory of
+  Independence}.
+\newblock Oxford University Press, Oxford, 2013.
+\newblock \doi{10.1093/acprof:oso/9780199535255.001.0001}.
 
 \bibitem[Bounliphone et~al.(2016)Bounliphone, Belilovsky, Blaschko, Antonoglou,
   and Gretton]{bounliphone2016}
@@ -277,6 +284,13 @@ B.~Efron.
 \newblock \emph{The Annals of Statistics}, 7\penalty0 (1):\penalty0 1--26,
   1979.
 \newblock \doi{10.1214/aos/1176344552}.
+
+\bibitem[Efron and Stein(1981)]{efronstein1981}
+B.~Efron and C.~Stein.
+\newblock The jackknife estimate of variance.
+\newblock \emph{The Annals of Statistics}, 9\penalty0 (3):\penalty0 586--596,
+  1981.
+\newblock \doi{10.1214/aos/1176345462}.
 
 \bibitem[Esteban et~al.(2017)Esteban, Hyland, and R{\"a}tsch]{esteban2017}
 C.~Esteban, S.~L. Hyland, and G.~R{\"a}tsch.
@@ -580,6 +594,14 @@ S.~D. Mbacke, F.~Clerc, and P.~Germain.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~36, 2023.
 
+\bibitem[McDiarmid(1989)]{mcdiarmid1989}
+C.~McDiarmid.
+\newblock On the method of bounded differences.
+\newblock In \emph{Surveys in Combinatorics, 1989}, volume 141 of \emph{London
+  Mathematical Society Lecture Note Series}, pages 148--188. Cambridge
+  University Press, Cambridge, 1989.
+\newblock \doi{10.1017/CBO9781107359949.008}.
+
 \bibitem[Meehan et~al.(2020)Meehan, Chaudhuri, and Dasgupta]{meehan2020}
 C.~Meehan, K.~Chaudhuri, and S.~Dasgupta.
 \newblock A non-parametric test to detect data-copying in generative models.
@@ -647,6 +669,11 @@ J.~Niles-Weed and J.~Shkrob.
 \newblock Nearly sharp comparison results for sliced and max-sliced
   {W}asserstein distances.
 \newblock arXiv:2608.13374, 2026.
+
+\bibitem[Papp and Sherlock(2025)]{papp2025}
+T.~Papp and C.~Sherlock.
+\newblock Centered plug-in estimation of {W}asserstein distances.
+\newblock arXiv:2203.11627, 2025.
 
 \bibitem[Park et~al.(2018)Park, Mohammadi, Gorde, Jajodia, Park, and
   Kim]{park2018}
@@ -728,6 +755,13 @@ B.~P. Roe, H.-J. Yang, J.~Zhu, Y.~Liu, I.~Stancu, and G.~McGregor.
 \newblock \emph{Nuclear Instruments and Methods in Physics Research Section A},
   543\penalty0 (2--3):\penalty0 577--584, 2005.
 \newblock \doi{10.1016/j.nima.2004.12.018}.
+
+\bibitem[R{\"o}misch(2004)]{romisch2004}
+W.~R{\"o}misch.
+\newblock Delta method, infinite dimensional.
+\newblock In \emph{Encyclopedia of Statistical Sciences}. Wiley, New York,
+  2004.
+\newblock \doi{10.1002/0471667196.ess3139}.
 
 \bibitem[Sajjadi et~al.(2018)Sajjadi, Bachem, Lucic, Bousquet, and
   Gelly]{sajjadi2018}

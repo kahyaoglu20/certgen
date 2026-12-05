@@ -17,16 +17,17 @@
     "BridgePermutation",
     "BridgeSkill",
     "BridgeEmpirical",
+    "BridgeConcentration",
     "BridgePaper"
   ],
   "paper_statements": {
-    "names": 70,
-    "pinned": 70,
+    "names": 88,
+    "pinned": 88,
     "axioms": {
       "none": 5,
-      "propext, Classical.choice, Quot.sound": 64,
+      "propext, Classical.choice, Quot.sound": 82,
       "propext, Quot.sound": 1
     }
   },
-  "code_sha256": "7459f5bf7a6492ac7dd746503ee035a78cb1e81e106835f5ee952814e6ffca2b"
+  "code_sha256": "f72c734a58c0cf7124cb4425f6ae5ae0b1657c069180877057d77687c1f58387"
 }

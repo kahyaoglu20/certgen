@@ -1,0 +1,136 @@
+{
+  "_definition": "calibration of the bootstrap null of the specification tests on heavy-tailed, discrete and mixed laws: rejection rates at nominal 0.05 and the spread of the curvature coefficient across independent pools against the spread the null assumes, on the benchmark grid and on the grid ending at N/8",
+  "N": 8000,
+  "n_rep": 20,
+  "drift_boot": 2000,
+  "trials_per_law": 100,
+  "laws": [
+    "t3_d6",
+    "lognormal_d6",
+    "discrete_4x5",
+    "mixed_3b3g"
+  ],
+  "cells": [
+    {
+      "law": "t3_d6",
+      "pools": 100,
+      "full": {
+        "trials": 99,
+        "decreasing_rate": 0.78,
+        "d_eff_median": 6.451327607267467,
+        "reject_drift": 0.12121212121212122,
+        "reject_quadratic": 0.1919191919191919,
+        "se_quadratic": 0.03957938139025311,
+        "q_mean": -0.007433609886397058,
+        "q_sd_across_pools": 0.02046347322035462,
+        "q_sd_null": 0.012567842400139823,
+        "sd_ratio": 1.6282407567528818,
+        "q_mean_over_null_sd": -0.5914786046580561
+      },
+      "eighth": {
+        "trials": 99,
+        "decreasing_rate": 0.9,
+        "d_eff_median": 7.0570986425015345,
+        "reject_drift": 0.020202020202020204,
+        "reject_quadratic": 0.0707070707070707,
+        "se_quadratic": 0.025762626767677762,
+        "q_mean": -0.004195612619309876,
+        "q_sd_across_pools": 0.012233165550485403,
+        "q_sd_null": 0.014468189401180555,
+        "sd_ratio": 0.8455215238948433,
+        "q_mean_over_null_sd": -0.2899887818006812
+      }
+    },
+    {
+      "law": "lognormal_d6",
+      "pools": 100,
+      "full": {
+        "trials": 100,
+        "decreasing_rate": 0.93,
+        "d_eff_median": 4.693899577274664,
+        "reject_drift": 0.14,
+        "reject_quadratic": 0.17,
+        "se_quadratic": 0.0375632799419859,
+        "q_mean": -0.006873188633153105,
+        "q_sd_across_pools": 0.014714078898387786,
+        "q_sd_null": 0.010959702905596556,
+        "sd_ratio": 1.342561839963204,
+        "q_mean_over_null_sd": -0.6271327509839086
+      },
+      "eighth": {
+        "trials": 100,
+        "decreasing_rate": 0.87,
+        "d_eff_median": 5.143336573659443,
+        "reject_drift": 0.05,
+        "reject_quadratic": 0.05,
+        "se_quadratic": 0.021794494717703367,
+        "q_mean": -0.007109358073203968,
+        "q_sd_across_pools": 0.013455133547754433,
+        "q_sd_null": 0.01641642646974393,
+        "sd_ratio": 0.8196140355242801,
+        "q_mean_over_null_sd": -0.4330636808386267
+      }
+    },
+    {
+      "law": "discrete_4x5",
+      "pools": 100,
+      "full": {
+        "trials": 100,
+        "decreasing_rate": 1.0,
+        "d_eff_median": 3.9692317820414553,
+        "reject_drift": 0.09,
+        "reject_quadratic": 0.09,
+        "se_quadratic": 0.02861817604250837,
+        "q_mean": 0.0009244720884702495,
+        "q_sd_across_pools": 0.0026232326889388683,
+        "q_sd_null": 0.0029355029562458507,
+        "sd_ratio": 0.893622908250674,
+        "q_mean_over_null_sd": 0.31492800458717174
+      },
+      "eighth": {
+        "trials": 100,
+        "decreasing_rate": 1.0,
+        "d_eff_median": 3.8800793238714193,
+        "reject_drift": 0.14,
+        "reject_quadratic": 0.2,
+        "se_quadratic": 0.04,
+        "q_mean": 0.003957738689799995,
+        "q_sd_across_pools": 0.004085720011329617,
+        "q_sd_null": 0.004073359062835127,
+        "sd_ratio": 1.0030345835718903,
+        "q_mean_over_null_sd": 0.9716154723284672
+      }
+    },
+    {
+      "law": "mixed_3b3g",
+      "pools": 100,
+      "full": {
+        "trials": 100,
+        "decreasing_rate": 1.0,
+        "d_eff_median": 3.8243985440001085,
+        "reject_drift": 0.13,
+        "reject_quadratic": 0.17,
+        "se_quadratic": 0.0375632799419859,
+        "q_mean": -0.004270855113444948,
+        "q_sd_across_pools": 0.004152078412637329,
+        "q_sd_null": 0.004301620253734619,
+        "sd_ratio": 0.9652359268655898,
+        "q_mean_over_null_sd": -0.9928480111039646
+      },
+      "eighth": {
+        "trials": 100,
+        "decreasing_rate": 1.0,
+        "d_eff_median": 4.07685118552793,
+        "reject_drift": 0.39,
+        "reject_quadratic": 0.41,
+        "se_quadratic": 0.04918333050943175,
+        "q_mean": -0.007625647009471647,
+        "q_sd_across_pools": 0.0043874702870278824,
+        "q_sd_null": 0.0046184741889216995,
+        "sd_ratio": 0.9499826365928548,
+        "q_mean_over_null_sd": -1.6511182476158968
+      }
+    }
+  ],
+  "elapsed_s": 2929.4
+}

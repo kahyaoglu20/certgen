@@ -19,7 +19,7 @@ import CertgenFormal.Kantorovich
 
 This file is the point of the development. It states, and where possible
 machine-checks, **what has been formally verified and what has not**, for
-release 5.0.0 of the paper *How Many Samples Does a Generative Evaluation
+release 5.1.0 of the paper *How Many Samples Does a Generative Evaluation
 Need?*.
 
 A formalisation that does not say where it stops invites the reader to
@@ -91,9 +91,13 @@ atomless laws (Mathlib product measures and Bochner integral); the identity
 Propositions 2 and 3 in every real inner product space, including the
 characterisation of the scalar-affine maps and the counterexample in
 dimension one; Corollaries 1 and 2 (including `W₂²(P, T#P)`, without
-Brenier's theorem); Propositions 4 to 13 and Lemmas 1 and 2 under the
-hypotheses stated in each theorem; the properties of the debiased skill of
-Definition 3; and the Gaussian law as a model of the quantile interface.
+Brenier's theorem), with the one-sided and hedged corrections; Propositions
+4 to 13 and Lemmas 1 and 2 under the hypotheses stated in each theorem,
+including the bounded differences of the plug-in distance and the bounds
+for every `n` on a bounded set (Proposition 9 (iii), Lemma 1 (iv)) and the
+limits of the variance-based rule (Proposition 10 (ii)); the properties of
+the debiased skill of Definition 3; and the Gaussian law as a model of the
+quantile interface.
 
 Each `#print axioms` is checked at compile time by `#guard_msgs`. If any
 proof were to acquire a `sorry`, `sorryAx` would appear in its axiom list
@@ -147,10 +151,18 @@ named in its statement:
 * the rates of the floor (Fournier and Guillin, Weed and Bach) and the
   orders of the remainders in Lemma 1;
 * the central limit theorems: the expansion of del Barrio and Loubes
-  behind Assumption A2, the central limit theorem for its linear part in
-  Proposition 10, and the asymptotic normality that Proposition 9 assumes.
-  The steps from these to the stated limits (Slutsky's step, the asymptotic
-  level and coverage) are proved.
+  behind Assumption A2 and its case `P = Q` (the order of the minimum
+  detectable shift, §4.2), the central limit theorem for its linear part in
+  Proposition 10, and the asymptotic normality that Proposition 9 (i)-(ii)
+  assumes;
+* on a finite space, the limit in law of Sommerfeld and Munk (Theorem 4)
+  with the delta method, and the convergence of `n Var Δ̃` (Lemma 1 (iii));
+* the inequalities of McDiarmid (Proposition 9 (iii)) and of Efron and
+  Stein with bounded differences (Lemma 1 (iv)), as properties of a sample
+  with independent coordinates.
+  The steps from these to the stated limits and bounds (Slutsky's step, the
+  asymptotic level and coverage, the limits of the sample-size rule, the
+  level, coverage and variance for every `n`) are proved.
 
 ## What is NOT formalised, and cannot be
 
@@ -167,7 +179,11 @@ an empirical claim:
 * the size and power of the specification tests and the severity
   thresholds `δ₅₀` (§5.3, Appendix B.9);
 * the level and power of the permutation, copying and equivalence tests as
-  measured (§4, Appendices B.3 to B.6);
+  measured (§4, Appendices B.3 to B.6), and the bias and spread of the
+  centred and hedged estimators where the truth is known;
+* the calibration of the specification tests on heavy-tailed, discrete and
+  mixed laws, and the sensitivity of the fitted floor laws to their
+  weights;
 * the resolution atlas (§7.3), the out-of-sample checks of the two rules
   (§7.4) and the results on trained generators (§8);
 * the statistical term against its bracket, the direct ratios and the

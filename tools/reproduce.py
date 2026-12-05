@@ -35,13 +35,14 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 # experiments that download data from OpenML (or read the encoded pools that
 # experiments/_benchmarks.py caches from it)
-NETWORK = {"benchmark_diagnostics.py", "benchmark_floor_laws.py",
+NETWORK = {"benchmark_diagnostics.py", "benchmark_floor_laws.py", "bounded_bound.py",
            "benchmark_sources.py", "prescription_validation.py",
            "resolution_atlas.py", "statistic_baselines.py",
            "statistic_comparison.py", "tail_index.py", "trained_generators.py",
            "variance_rule.py"}
 # experiments that take five minutes or more of processor time
-SLOW = {"affine_moments.py", "copula_examples.py", "curvature_test_power.py",
+SLOW = {"affine_moments.py", "centred_estimators.py", "copula_examples.py",
+        "curvature_test_power.py", "specification_null_tails.py",
         "curvature_test_size.py", "debiasing_known_truth.py", "detectability.py",
         "equivalence_test.py",
         "interval_coverage.py", "leakage_test.py", "matching_constants.py", "ot_cost_laws.py",
@@ -62,9 +63,10 @@ RESUMABLE = {"reference_tables.py": "reference_tables.json",
 STAGE = {"half_fit_ranges.py": 1, "severity.py": 1, "interval_coverage.py": 1,
          "direct_floor_ratios.py": 1, "resolution_atlas.py": 1,
          "reference_tables_large_n.py": 1, "statistical_term.py": 1,
-         "statistic_baselines.py": 1,
+         "statistic_baselines.py": 1, "floor_law_sensitivity.py": 1,
          "variance_rule.py": 2, "trained_generators.py": 2,
-         "prescription_validation.py": 2}
+         "prescription_validation.py": 2,
+         "bounded_bound.py": 3}
 # experiments whose artifact records wall times: they run last and alone,
 # since their times describe an otherwise idle machine
 TIMED = {"plan_pullback_cost.py", "ot_cost_laws.py"}
@@ -242,7 +244,7 @@ def main(argv=None):
         runs.append(r)
         print(f"  {r['status']:<8} {r['seconds']:>8.1f}s  {r['script']}", flush=True)
 
-    for stage in (0, 1, 2):
+    for stage in sorted(set(STAGE.values()) | {0}):
         batch = [s for s in scripts if STAGE.get(s, 0) == stage and s not in TIMED]
         with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
             for r in ex.map(lambda s: run_one(wroot, s, a.timeout), batch):

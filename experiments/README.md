@@ -18,6 +18,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | --- | --- | --- | --- |
 | `affine_moments.py` | `affine_moments.json` | the scalar-affine identity, the exact bias on the family, the errors of the two debiasing corrections, the translation variance and the optimal dilation | 15 min |
 | `debiasing_known_truth.py` | `debiasing_known_truth.json` | on Gaussian laws with exact W₂, on and off the scalar-affine family: the bias of the plug-in distance, the geometric and the arithmetic corrections, the target of the corrected distance, the relative floor, the scale ratio and the slope of D² on the correction | 11 h |
+| `centred_estimators.py` | `centred_estimators.json` | on the same Gaussian cases, the centred and hedged estimators of Papp and Sherlock against the geometric and arithmetic corrections and the plug-in distance, from the same four distances per replicate; Corollary 1's one-sided biases on the dilation | 12 h |
 | `same_law_calibration.py` | `same_law_calibration.json` | the finite-pool factor κ, and the size of the replicate test of release 3.3 and of the permutation test, by ratio of pool size to n | 3 h |
 | `regime_laws.py` | `regime_laws.json` | floor laws, exponent intervals, specification tests and two-term fits on sixteen synthetic laws | 2 h |
 | `matching_constants.py` | `matching_constants.json` | the constant of the random matching problem on the unit square, a check of the exact solver | 30 min |
@@ -31,7 +32,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
 | `detectability.py` | `detectability.json` | the minimum detectable shift against the measured power of the oracle and the permutation tests | 4 h |
-| `equivalence_test.py` | `equivalence_test.json` | level of the assumption-free and the debiased equivalence tests on boundary laws; coverage of the upper confidence bound | 20 min |
+| `equivalence_test.py` | `equivalence_test.json` | level of the plug-in and the debiased equivalence tests on boundary laws; coverage of the upper confidence bound | 20 min |
 | `leakage_test.py` | `leakage_test.json` | level and power of the copying test, and its reading under concentration and over-density | 1.5 h |
 | `statistic_comparison.py` | `statistic_comparison.json` | power of the permutation test with W₂, energy, MMD, sliced W₂ and the Sinkhorn divergence | 3 h |
 | `statistic_baselines.py` | `statistic_baselines.json` | power of a classifier two-sample test and of MMDAgg on exactly the draws of `statistic_comparison.py` (network) | 12 h |
@@ -44,6 +45,8 @@ tables from OpenML on first use (scikit-learn caches them, and
 | --- | --- | --- | --- |
 | `variance_rule.py` | `variance_rule.json` | scaling of the paired spread with n on the atlas and beyond it on the large tables; accuracy of the n^(-1/2) rule (network) | 2 h |
 | `variance_rule_high_dim.py` | `variance_rule_high_dim.json` | the paired spread against n for Gaussian laws in dimensions 8 to 512 and on the `digits` images | 6 h |
+| `specification_null_tails.py` | `specification_null_tails.json` | the same calibration as `curvature_test_size.py` on heavy-tailed (Student-t₃, lognormal), discrete (625 atoms) and mixed laws | 16 h |
+| `floor_law_sensitivity.py` | `floor_law_sensitivity.json` | refits of every benchmark floor law from its stored replicates with equal weights, without the largest size and with the mean of D: changes of the exponent and of qualification | seconds |
 | `curvature_test_power.py` | `curvature_test_power.json` | power of the drift and quadratic specification tests, and the pre-specified choice between them | 10 min |
 | `curvature_test_size.py` | `curvature_test_size.json` | rejection rates of both specification tests on smooth laws in the regime of the benchmark study (sizes only where the floor is a power law over the grid), and the spread of the curvature coefficient across pools against the bootstrap null | 10 h |
 | `interval_coverage.py` | `interval_coverage.json` | coverage and level calibration of the prescription interval, under misspecification with the envelope, and on the benchmark cells | 1.5 h |
@@ -73,6 +76,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
 | `trained_generators.py` | `trained_generators.json`, `trained_generators_raw.json` | predicted against observed spread, size and power of comparisons of trained tabular generators; training against sampling variance (network) | 12 h |
+| `bounded_bound.py` | `bounded_bound.json` | the upper confidence bound of Proposition 9 (iii) for laws on a bounded set against the asymptotic one, on the trained generators at n = 4000 (network) | seconds |
 
 ## Certificates (Section 9)
 
@@ -92,8 +96,9 @@ tables from OpenML on first use (scikit-learn caches them, and
 
 `severity.py`, `half_fit_ranges.py`, `direct_floor_ratios.py`,
 `interval_coverage.py`, `prescription_validation.py` and `variance_rule.py`
-read `benchmark_floor_laws.json`; `variance_rule.py` and
-`trained_generators.py` read `resolution_atlas.json`;
+read `benchmark_floor_laws.json`, and so does `floor_law_sensitivity.py`;
+`variance_rule.py` and `trained_generators.py` read `resolution_atlas.json`;
+`bounded_bound.py` reads `trained_generators.json`;
 `prescription_validation.py` reads `severity.json`; `statistic_baselines.py`
 reads `statistic_comparison.json`. The helper modules are
 `_benchmarks.py` (tables, encodings, pools and the pre-specified protocol),

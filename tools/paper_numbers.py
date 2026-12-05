@@ -206,6 +206,43 @@ def knowntruth_section():
     }
 
 
+def centred_section():
+    """The centred and hedged estimators of Papp and Sherlock against the
+    geometric correction, where W2^2 is exact (Section 3.5, Appendix B.2)."""
+    r = load("centred_estimators.json")
+    C = {c["case"]: c for c in r["cases"]}
+    full = [x for k in ("independent", "reverse", "dilation") for x in C[k]["rows"]]
+    low = C["low rank"]["rows"]
+
+    def err(rows, est):
+        return [x["estimators"][est]["error_pct"] / 100 for x in rows]
+
+    def share(rows, est):
+        return [x["estimators"][est]["share_bound_holds"] for x in rows]
+
+    sd_ratio = [x["estimators"]["V"]["sd_pct"] / x["estimators"]["geometric"]["sd_pct"]
+                for c in C.values() for x in c["rows"]]
+    fam = [abs(x["family_check"][f"{u}_bias"] - x["family_check"][f"{u}_predicted"])
+           / x["family_check"][f"{u}_bias_se"]
+           for x in C["dilation"]["rows"] for u in ("U_P", "U_Q")]
+    assert min(err(full, "V")) > 0 and max(err(full, "hedged L")) < 0
+    assert max(err(low, "V")) < 0
+    return {
+        "cs_reps": str(r["replicates"]),
+        "cs_geo_err": pct1(max(abs(v) for v in err(full, "geometric"))),
+        "cs_geo_err_big": pct1(max(abs(v) for x, v in zip(full, err(full, "geometric"))
+                                   if x["n"] >= 1000)),
+        "cs_V_err": pct1_span(err(full, "V")),
+        "cs_V_cover": pct_span(share(full, "V")),
+        "cs_L_err": pct1_span([-v for v in err(full, "hedged L")]),
+        "cs_lr_V_err": pct1_span([-v for v in err(low, "V")]),
+        "cs_lr_V_cover": pct_span(share(low, "V")),
+        "cs_lr_plug": pct1_span(err(low, "plug-in")),
+        "cs_sd_ratio": span(sd_ratio, f2),
+        "cs_fam_z": f1(max(fam)),
+    }
+
+
 # --------------------------------------------------------------------------
 # Section 4: tests
 
@@ -813,6 +850,7 @@ def copula_section():
         "cop_sl_deff": f2(sl["d_eff_sliced"]),
         "cop_sl_n": thousands(ss["n"]),
         "cop_sl_d": str(ss["d"]),
+        "cop_sl_seeds": word(ss["seeds"]),
         "cop_sl_smaller": pct0(ss["smaller_by"]),
         "cop_clip": pct_span(c["unbiased_statistics"]["range_all"]),
     }
@@ -925,7 +963,7 @@ def equivalence_section():
                      f3(r["p_equiv|geometric|observed"]),
                      f3(r["p_equiv|geometric|boundary"]),
                      f3(r["ucb_cover|observed"])])
-    body = tabular("lrcccc", ["family", "margin", "free", "debiased",
+    body = tabular("lrcccc", ["family", "margin", "plug-in", "debiased",
                               "debiased, boundary sd", "UCB covers"], rows).split("\n")
     # the test on the statistic's scale has its own block: its rates are not
     # those of either test above
@@ -1055,6 +1093,44 @@ def benchmark_section():
     }
 
 
+def _cells_tt(cells):
+    return _list_words([f"\\texttt{{{c}}}" for c in cells])
+
+
+def wls_section():
+    """Sensitivity of the benchmark floor laws to the weights and the level
+    statistic (Section 3.7, Appendix B.9)."""
+    d = load("floor_law_sensitivity.json")
+    S = d["summary"]
+    pub = {c["cell"]: c["qualifies_published"] for c in d["cells"]}
+    q = [c for c, v in pub.items() if v]
+    b = {r["dataset"]: r for r in load("benchmark_floor_laws.json")["records"]}
+
+    def mm(cell):
+        r = b[cell]
+        return [float(np.median(v) / np.mean(v)) for v in
+                (np.asarray(r["replicates"][str(int(n))], float) for n in r["n_grid"])]
+
+    def flips(name, gained):
+        return [c for c in S[name]["qualification_changes"] if pub[c] != gained]
+
+    out = {"wls_n_qual": word(len(q))}
+    for key, name in (("equal", "equal"), ("notop", "no top"), ("mean", "mean")):
+        assert S[name]["qualifying_cells"] == len(q)
+        out[f"wls_{key}_med"] = pct1(S[name]["median_abs_rel_change"])
+        out[f"wls_{key}_max"] = pct1(S[name]["max_abs_rel_change"])
+        out[f"wls_{key}_in"] = _cells_tt(flips(name, True))
+        out[f"wls_{key}_out"] = _cells_tt(flips(name, False))
+    worst = max((c for c in d["cells"] if c["qualifies_published"]),
+                key=lambda c: abs(np.log(c["variants"]["mean"]["d_eff"]
+                                         / c["variants"]["published"]["d_eff"])))["cell"]
+    rest = [x for c in q if c != worst for x in mm(c)]
+    out["wls_worst"] = f"\\texttt{{{worst}}}"
+    out["wls_mm"] = span(rest, f3)
+    out["wls_mm_worst"] = span(mm(worst), f2)
+    return out
+
+
 def atlas_section():
     a = load("resolution_atlas.json")
     sm = a["summary"]
@@ -1119,6 +1195,47 @@ def spec_smooth_section():
         "spec_q_ratio": span(ratio, f2),
         "spec_shift": span(shift, f1),
         "table_spec_smooth": table,
+    }
+
+
+TAIL_LAWS = {"t3_d6": "Student-$t_3$, $d = 6$", "lognormal_d6": "lognormal, $d = 6$",
+             "discrete_4x5": "four columns of five levels",
+             "mixed_3b3g": "three binary, three Gaussian"}
+
+
+def spec_tails_section():
+    """The bootstrap null of the specification tests on heavy-tailed, discrete
+    and mixed laws (Section 5.3, App. B.9)."""
+    s = load("specification_null_tails.json")
+    smooth = load("curvature_test_size.json")
+    assert (s["N"], s["n_rep"], s["drift_boot"]) == \
+        (smooth["N"], smooth["n_rep"], smooth["drift_boot"])     # "the same protocol"
+    c = {x["law"]: x for x in s["cells"]}
+    heavy = [c["t3_d6"], c["lognormal_d6"]]
+    dm = [c["discrete_4x5"], c["mixed_3b3g"]]
+    # the text: on heavy tails the null understates the spread on the full grid
+    # only, and on the discrete and mixed laws the spread matches on both grids
+    assert all(x["full"]["sd_ratio"] > 1.25 and x["eighth"]["sd_ratio"] < 1 for x in heavy)
+    assert all(0.85 < x[g]["sd_ratio"] < 1.1 for x in dm for g in ("full", "eighth"))
+    rows = [[TAIL_LAWS[x["law"]], f2(x["full"]["d_eff_median"]),
+             f2(x["full"]["reject_quadratic"]), f2(x["full"]["sd_ratio"]),
+             signed(x["full"]["q_mean_over_null_sd"], 2),
+             f2(x["eighth"]["reject_quadratic"]), f2(x["eighth"]["sd_ratio"]),
+             signed(x["eighth"]["q_mean_over_null_sd"], 2)] for x in s["cells"]]
+    table = tabular("lccccccc", ["law", "$\\deff$", "quad.", "sd ratio", "mean $q$",
+                                 "quad.\\ $N/8$", "sd ratio $N/8$", "mean $q$ $N/8$"], rows)
+    shift = [abs(x[g]["q_mean_over_null_sd"]) for x in dm for g in ("full", "eighth")]
+    return {
+        "tails_pools": str(s["trials_per_law"]),
+        "tails_heavy_full": pct_span([x["full"]["reject_quadratic"] for x in heavy]),
+        "tails_heavy_sd": span([x["full"]["sd_ratio"] for x in heavy], f2),
+        "tails_heavy_eighth": pct_span([x["eighth"]["reject_quadratic"] for x in heavy]),
+        "tails_heavy_sd_eighth": span([x["eighth"]["sd_ratio"] for x in heavy], f2),
+        "tails_dm_sd": span([x[g]["sd_ratio"] for x in dm for g in ("full", "eighth")], f2),
+        "tails_dm_full": pct_span([x["full"]["reject_quadratic"] for x in dm]),
+        "tails_dm_eighth": pct_span([x["eighth"]["reject_quadratic"] for x in dm]),
+        "tails_dm_shift": f1(max(shift)),
+        "table_spec_tails": table,
     }
 
 
@@ -1299,6 +1416,35 @@ def trained_section():
         "trained_ends_pairs": str(ss["pairs_resolvable_at_ends"]),
         "trained_two_pairs": thousands(ss["pairs_resolvable_at_two_sizes"]),
     }
+    # release 5.1.0: dependence of the size tests, the finite pool, the pilot
+    # by pair of classes, and the uncertainty of the training ratios
+    sz = S["size_identical_pairs"]
+    byc = S["sd_obs_over_pred_by_class_pair"]
+    cv = [r for r in byc if r["classes"] == "copula-vae"]
+    above = [r for r in byc if r["median"] > 1]
+    assert {r["classes"] for r in above} <= {"copula-vae", "copula-ddpm", "gmm-vae"}
+    ci = {tag: C[tag]["classes"]["vae"][top]["train_over_sampling_ci90"] for tag in cells}
+    dfs = {C[tag]["classes"]["vae"][top]["df_seed"] for tag in cells}
+    assert len(dfs) == 1
+    new.update({
+        "trained_size_blocks": str(sz["blocks"]),
+        "trained_size_per_block": str(sz["tests_per_block"]),
+        "trained_size_boot_lo": pct1(sz["ci95_cluster_bootstrap"][0]),
+        "trained_size_boot_hi": pct1(sz["ci95_cluster_bootstrap"][1]),
+        "trained_size_deff": f2(sz["design_effect"]),
+        "trained_sd_fpc_med": f2(S["sd_obs_fpc_over_pred"]["median"]),
+        "trained_clt_fpc_med": f2(S["se_clt_over_sd_obs_fpc"]["median"]),
+        "trained_ref_share": f2(S["reference_share"]["median"]),
+        "trained_pilot_cv_adult": f2(next(r["median"] for r in cv if r["cell"] == "adult:E1")),
+        "trained_pilot_cv_census": f2(next(r["median"] for r in cv
+                                           if r["cell"] == "census-income:E1")),
+        "trained_pilot_cv_max": f2(max(r["max"] for r in cv)),
+        "trained_pilot_above": word(len(above)),
+        "trained_pilot_groups": word(len(byc)),
+        "trained_df_seed": word(dfs.pop()),
+        "trained_vae_ci_letter": f"{f1(ci['letter:E1'][0])}--{f1(ci['letter:E1'][1])}",
+        "trained_vae_ci_adult": f"{f1(ci['adult:E1'][0])}--{f1(ci['adult:E1'][1])}",
+    })
     V, D = P["generators"]["vae"], P["generators"]["ddpm"]
     return {
         "n_trained_cells": word(len(cells)),
@@ -1337,10 +1483,18 @@ def trained_section():
         "trained_high_obs": pct1(high["mean_observed"]),
         "trained_high_pred": pct1(high["mean_predicted"]),
         "trained_mid_bins": mid_text,
-        "trained_declared": thousands(S["declared_resolvable"]["pairs"]),
-        "trained_declared_power": f3(S["declared_resolvable"]["mean_observed_power"]),
-        "trained_undeclared": thousands(S["declared_unresolvable"]["pairs"]),
-        "trained_undeclared_power": f3(S["declared_unresolvable"]["mean_observed_power"]),
+        # release 5.1.0: declared on one half of the replicates, power on the
+        # other (cross-fitted), in place of the in-sample classification
+        "trained_declared": thousands(S["declared_resolvable_cross_fitted"]["half_evaluations"]),
+        "trained_declared_power": f3(
+            S["declared_resolvable_cross_fitted"]["mean_observed_power"]),
+        "trained_undeclared": thousands(
+            S["declared_unresolvable_cross_fitted"]["half_evaluations"]),
+        "trained_undeclared_power": f3(
+            S["declared_unresolvable_cross_fitted"]["mean_observed_power"]),
+        "trained_halves_total": thousands(
+            S["declared_resolvable_cross_fitted"]["half_evaluations"]
+            + S["declared_unresolvable_cross_fitted"]["half_evaluations"]),
         # training against sampling variance
         "trained_vae_ratio": span(vae_hi, f1),
         "trained_vae_ratio_max": f1(max(ratio["vae"])),
@@ -1377,6 +1531,28 @@ def trained_section():
 # --------------------------------------------------------------------------
 # Section 9: what finite samples allow one to certify
 
+def bounded_section():
+    """The finite-sample bound of Proposition 9 (iii) against the asymptotic
+    one on the trained generators (Section 4.3, Appendix B.14)."""
+    b = load("bounded_bound.json")
+    P = load("trained_generators.json")["protocol"]
+    assert b["n"] == max(P["n_grid"])         # the text: at n = trained_top_n
+    assert all(len(c["models"]) == 20 for c in b["cells"].values())   # "twenty models"
+    S = {t: c["summary"] for t, c in b["cells"].items()}
+    others = [t for t in S if not t.startswith("letter")]
+    # the text names the tables: the smaller ratio on adult, the larger on census-income
+    assert min(others, key=lambda t: S[t]["ucb_ratio_median"]) == "adult:E1"
+    assert max(others, key=lambda t: S[t]["ucb_ratio_median"]) == "census-income:E1"
+    return {
+        "bnd_letter": f2(S["letter:E1"]["ucb_ratio_median"]),
+        "bnd_letter_range": span(S["letter:E1"]["ucb_ratio_range"], f2),
+        "bnd_letter_margin": rnd(S["letter:E1"]["margin_ratio_median"], 0),
+        "bnd_max": f2(max(S[t]["ucb_ratio_median"] for t in others)),
+        "bnd_min_other": f2(min(S[t]["ucb_ratio_median"] for t in others)),
+        "bnd_n_equal": sci(S["letter:E1"]["n_equal_margin_median"], 0),
+    }
+
+
 def certify_section():
     d = load("direct_floor_ratios.json")
     q = [r for r in d["rows"] if r["qualifies"]]
@@ -1401,7 +1577,10 @@ def formal_section():
     ps = br["paper_statements"]
     assert ps["names"] == ps["pinned"]
     classical = ps["axioms"]["propext, Classical.choice, Quot.sound"]
+    core = load("lean_build.json")
+    assert core["status"] == "clean" and core["warnings"] == 0
     return {
+        "lean_core_pinned": str(core["pinned_results"]),
         "lean_bridge_modules": str(len(br["modules"])),
         "lean_statements": str(ps["pinned"]),
         "lean_statements_classical": str(classical),
@@ -1409,13 +1588,14 @@ def formal_section():
     }
 
 
-SECTIONS = (floor_section, knowntruth_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
+SECTIONS = (floor_section, knowntruth_section, centred_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
             tables_section, ot_section, statterm_section, level_section, calibration_section, detectability_section, variance_section,
             statistics_section, highdim_section,
             equivalence_section, spec_section, skill_section,
-            spec_smooth_section, benchmark_section, halffit_section, atlas_section,
+            spec_smooth_section, spec_tails_section, benchmark_section, wls_section,
+            halffit_section, atlas_section,
             interval_section,
-            trained_section, certify_section, formal_section)
+            trained_section, bounded_section, certify_section, formal_section)
 
 
 def all_numbers() -> dict:
@@ -1437,7 +1617,8 @@ DESIGN_PARAMETERS = {
     "0.975": "normal quantile index", "0.5": "margin in floors; distance ratio",
     "1.5": "margin in floors", "0.25": "squared ratio", "0.6": "correlation",
     "0.159": "1/(2 pi), cited constant", "0.2": "exponent",
-    "4.0": "release 4.0.0, which added the Lean proofs", "5.0": "software version 5.0.0",
+    "4.0": "release 4.0.0, which added the Lean proofs", "5.1": "software version 5.1.0",
+    "0.8": "correlation of the copula of the sliced exponents (App. B.6)",
     "64": "first grid point N/64",
     "512": "projections of sliced W2",
     "0.95": "threshold on R^2 of the floor-law fit",
@@ -1446,6 +1627,10 @@ DESIGN_PARAMETERS = {
     "1.1": "scale of the second latent sample (App. B.13)",
     "0.81": "scale ratio below which the report warns (lambda = 0.9)",
     "0.9": "correlation of the laws of Table 1 (Section 3.5, App. B.2)",
+    "5.5": "version of an AI assistant named in the acknowledgments",
+    "5.2": "version of an AI assistant named in the acknowledgments",
+    "5.3": "version of an AI assistant named in the acknowledgments",
+    "2026": "year named in the acknowledgments",
 }
 
 # Figures quoted from cited works, with the citation key.

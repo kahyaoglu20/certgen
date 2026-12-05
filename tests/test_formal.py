@@ -53,7 +53,23 @@ def test_appendix_c_lists_every_statement_of_the_index():
     flat = appendix.replace(r"\allowbreak{}", "").replace(r"\_", "_")
     with open(build_lean.PAPER_INDEX, encoding="utf-8") as fh:
         names = set(re.findall(r"^alias (\w+) :=", fh.read(), re.M))
-    cited = {m for m in re.findall(r"\texttt\{([\w.]+)\}", flat)
+    cited = {m for m in re.findall(r"\\texttt\{([\w.]+)\}", flat)
              if not m.startswith("Certgen") and "." not in m}
+    assert cited, "no Lean name found in Appendix C"
     assert {n for n in names if n not in flat} == set()
     assert cited <= names
+    # the names of the core that Appendix C cites are pinned in Boundary.lean,
+    # with no axiom beyond the standard ones (the appendix says so)
+    core = {m for m in re.findall(r"\\texttt\{([\w.]+)\}", flat)
+            if m.startswith("Certgen.")}
+    with open(os.path.join(build_lean.FORMAL, "CertgenFormal", "Boundary.lean"),
+              encoding="utf-8") as fh:
+        boundary = fh.read()
+    assert core
+    for m in core:
+        assert f"#print axioms {m}\n" in boundary, m
+        pin = re.search(r"info: '" + re.escape(m) + r"' (depends on axioms: \[([^\]]*)\]"
+                        r"|does not depend on any axioms)", boundary)
+        assert pin, m
+        used = {a.strip() for a in (pin.group(2) or "").split(",") if a.strip()}
+        assert used <= STANDARD_AXIOMS, m

@@ -1,15 +1,15 @@
 # Manuscript
 
-*How Many Samples Does a Generative Evaluation Need? Intrinsic Dimension and
-the Design of Distributional Comparisons*, typeset with the official JMLR
-style.
+*How Many Samples Does a Generative Evaluation Need? Resolution Floors, Exact
+Tests and the Design of Wasserstein Comparisons*, typeset with the official
+JMLR style.
 
 | file | contents |
 |---|---|
 | `main.tex` | the manuscript (ASCII source) |
 | `references.bib` | the references; each entry is verified by `tools/verify_bibliography.py` |
 | `jmlr2e.sty` | the JMLR style file, so that the source compiles on its own |
-| `figures/` | the five figures, drawn from `results/` by `tools/make_figures.py` |
+| `figures/` | the eight figures, drawn from `results/` by `tools/make_figures.py` |
 | `main.pdf`, `main.bbl` | the compiled manuscript and its bibliography |
 
 ## Building

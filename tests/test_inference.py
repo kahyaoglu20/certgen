@@ -82,3 +82,59 @@ def test_equivalence_decision_rule_and_upper_bound():
     assert ub == pytest.approx(np.sqrt(0.5 + norm.ppf(0.95) * 0.2))
     with pytest.raises(ValueError):
         cg.equivalence_test(0.5, 1.0, 0.0)
+
+
+# ---- release 5.1.0 ---------------------------------------------------------
+
+def test_pooled_sinkhorn_eps_ignores_the_labels():
+    from scipy.spatial.distance import pdist
+    g = np.random.default_rng(3)
+    X, Y = g.normal(size=(40, 3)), g.normal(size=(40, 3)) + 0.5
+    Z = np.vstack([X, Y])
+    eps = cg.pooled_sinkhorn_eps(X, Y)
+    assert eps == pytest.approx(0.05 * np.mean(pdist(Z, "sqeuclidean")), rel=1e-12)
+    for s in range(5):
+        p = np.random.default_rng(s).permutation(len(Z))
+        assert cg.pooled_sinkhorn_eps(Z[p[:40]], Z[p[40:]]) == pytest.approx(eps, rel=1e-12)
+
+
+def test_permutation_test_holds_the_pooled_sinkhorn_eps_fixed():
+    g = np.random.default_rng(4)
+    X, Y = g.normal(size=(30, 2)), g.normal(size=(30, 2))
+    r = cg.permutation_test(X, Y, n_perm=4, statistic="sinkhorn", seed=0)
+    eps = cg.pooled_sinkhorn_eps(X, Y)
+    assert r.observed == pytest.approx(cg.sinkhorn_divergence(X, Y, eps=eps), rel=1e-9)
+
+
+def test_margin_mode_plugin_is_the_former_free_mode():
+    X = np.random.default_rng(5).normal(size=(2000, 3))
+    m = cg.null_moments(X, 100, n_draws=10, seed=0)
+    assert cg.minimum_establishable_margin(m, mode="plugin") == \
+        cg.minimum_establishable_margin(m, mode="free")
+
+
+def test_correction_se_is_added_in_quadrature():
+    a = cg.equivalence_test(1.0, 1.2, 0.3, correction=0.1)
+    b = cg.equivalence_test(1.0, 1.2, 0.3, correction=0.1, correction_se=0.4)
+    assert b["sd"] == pytest.approx(0.5) and a["sd"] == pytest.approx(0.3)
+    assert cg.correction_se_geometric(1.0, 0.2, 4.0, 0.0) == pytest.approx(0.2)
+
+
+def test_bounded_equivalence_rule_matches_its_p_value():
+    for d2 in np.linspace(0.0, 2.0, 41):
+        r = cg.bounded_equivalence_test(d2, n=400, delta0=1.2, diameter=1.5)
+        assert r["equivalent"] == (r["p_value"] <= 0.05 + 1e-12)
+    assert cg.bounded_margin(400, 1.5) == pytest.approx(1.5 ** 2 * np.sqrt(np.log(20) / 400))
+
+
+def test_bounded_upper_bound_covers_at_every_n():
+    # uniform law on the unit square against its translate by v: W2 = |v|,
+    # both on a set of diameter |(1, 1) + v|; the bound must cover always
+    g = np.random.default_rng(6)
+    v = np.array([0.3, 0.0])
+    R = float(np.linalg.norm(np.array([1.0, 1.0]) + v))
+    for n in (5, 20, 60):
+        cover = [np.linalg.norm(v) <= cg.bounded_upper_bound(
+                 cg.w2_squared(g.random((n, 2)), g.random((n, 2)) + v), n, R)
+                 for _ in range(200)]
+        assert np.mean(cover) >= 0.95

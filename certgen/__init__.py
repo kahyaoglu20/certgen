@@ -9,14 +9,17 @@ Testing a generator against data
   minimum_detectable_shift          what a test at size n can detect
   equivalence_test, plugin_upper_bound
                                     closeness on the scale of the laws
+  bounded_upper_bound, bounded_equivalence_test
+                                    finite-sample versions for laws on a
+                                    set of known diameter
   leakage_test                      exact rank test for copied rows
 Comparing generators
   paired_pilot, required_n_for_difference
                                     variance-based sample-size rule
 Reporting
   evaluate                          permutation test, debiased squared-scale
-                                    score against T0/T1/T2, assumption-free
-                                    interval for W2(P, Q), relative floor and
+                                    score against T0/T1/T2, interval for
+                                    W2(P, Q), relative floor and
                                     scale ratio, leakage
   corrected_distance_profile        the debiasing check: the corrected
                                     distance at several sizes, its drift
@@ -33,8 +36,8 @@ Command line: ``python -m certgen --help``.
 from .discrepancy import (DIMENSION_GOVERNED_RATE, DISCREPANCIES,
                           FLOOR_IS_POSITIVE, clt_variance, energy_distance,
                           energy_unbiased, get_discrepancy, mmd2_unbiased,
-                          mmd_rbf, sinkhorn_divergence, sliced_w2, w2_distance, w2_duals,
-                          w2_exact, w2_squared)
+                          mmd_rbf, pooled_sinkhorn_eps, sinkhorn_divergence, sliced_w2,
+                          w2_distance, w2_duals, w2_exact, w2_squared)
 from .baselines import (BASELINES, Standardizer, baseline_gaussian,
                         baseline_marginals, baseline_mean, baseline_self,
                         get_baseline)
@@ -42,10 +45,11 @@ from .encoding import NormalScoreTransformer, top_row_variance_share
 from .moments import (NullMoments, affine_d2, affine_statistics, affine_w2sq,
                       dilation_optimum, measurement_bracket, null_moments,
                       same_law_blocks)
-from .inference import (PermutationResult, boundary_sd, equivalence_test,
-                        minimum_detectable_shift, minimum_establishable_margin,
-                        observed_sd, permutation_test, plugin_upper_bound,
-                        same_law_test)
+from .inference import (PermutationResult, boundary_sd, bounded_equivalence_test,
+                        bounded_margin, bounded_upper_bound, correction_se_geometric,
+                        equivalence_test, minimum_detectable_shift,
+                        minimum_establishable_margin, observed_sd, permutation_test,
+                        plugin_upper_bound, same_law_test)
 from .comparison import (PairedPilot, mdd_at, paired_pilot,
                          required_n_for_difference, t1_sampler,
                          tail_diagnostic)
@@ -71,12 +75,12 @@ from .report import (COMPLEXITY_FLAG, SCALE_FLAG, CorrectedProfile,
                      evaluate, leakage_reading, total_variance)
 from . import data
 
-__version__ = "5.0.0"
+__version__ = "5.1.0"
 __all__ = [
     "DISCREPANCIES", "FLOOR_IS_POSITIVE", "DIMENSION_GOVERNED_RATE",
     "w2_exact", "w2_distance", "w2_squared", "w2_duals", "clt_variance", "energy_distance",
     "energy_unbiased", "mmd_rbf", "mmd2_unbiased", "sliced_w2",
-    "sinkhorn_divergence", "get_discrepancy",
+    "sinkhorn_divergence", "pooled_sinkhorn_eps", "get_discrepancy",
     "BASELINES", "Standardizer", "baseline_mean", "baseline_marginals",
     "baseline_gaussian", "baseline_self", "get_baseline",
     "NormalScoreTransformer", "top_row_variance_share",
@@ -84,7 +88,9 @@ __all__ = [
     "affine_d2", "affine_w2sq", "measurement_bracket", "dilation_optimum",
     "PermutationResult", "permutation_test", "same_law_test",
     "minimum_detectable_shift", "minimum_establishable_margin",
-    "equivalence_test", "boundary_sd", "observed_sd", "plugin_upper_bound",
+    "equivalence_test", "correction_se_geometric", "boundary_sd", "observed_sd",
+    "plugin_upper_bound", "bounded_margin", "bounded_upper_bound",
+    "bounded_equivalence_test",
     "PairedPilot", "paired_pilot", "mdd_at", "required_n_for_difference",
     "t1_sampler", "tail_diagnostic",
     "LeakageReport", "leakage_test", "leakage_check",

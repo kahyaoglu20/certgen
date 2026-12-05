@@ -5,8 +5,11 @@ permutations, alpha = 0.05), so the comparison is one of power at equal size.
 Statistics: the exact squared W2; the unbiased energy distance; the unbiased
 MMD^2 with a Gaussian kernel of fixed bandwidth (the median pairwise distance
 of the data law); sliced W2 over 512 directions; the Sinkhorn divergence
-with eps = 0.05 times the mean squared distance of the observed pair, held
-fixed across permutations.
+with eps = 0.05 times the mean squared distance over distinct pairs of the
+2n pooled rows, held fixed across permutations. That value is the same for
+every relabelling of the pooled rows, so every test is exact by Proposition 7
+(certgen.pooled_sinkhorn_eps; up to release 5.0.0 the mean over the cross
+block of the observed split was used, which depends on the labels).
 
   synthetic  P is a centred Gaussian in d = 8 with correlation 0.6^|i-j| and
              n = 500. Alternatives in three families -- a translation along
@@ -115,8 +118,7 @@ def power_block(task):
             if s == "mmd2_u":
                 kw = {"bandwidth": bw}
             elif s == "sinkhorn":
-                from scipy.spatial.distance import cdist
-                kw = {"eps": 0.05 * float(cdist(X, Y, "sqeuclidean").mean())}
+                kw = {"eps": cg.pooled_sinkhorn_eps(X, Y, 0.05)}
             elif s == "sliced_w2":
                 kw = {"seed": int(t)}
             r = cg.permutation_test(X, Y, n_perm=N_PERM, statistic=s, seed=t,
