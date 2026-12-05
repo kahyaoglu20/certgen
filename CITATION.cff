@@ -4,6 +4,15 @@ title: "certgen: exact tests, detectable differences and sample-size design for 
 type: software
 repository-code: "https://github.com/kahyaoglu20/certgen"
 version: 5.1.0
+date-released: "2026-12-05"
+doi: 10.5281/zenodo.24862007
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24862007
+    description: "The software, version 5.1.0, archived on Zenodo"
+  - type: doi
+    value: 10.5281/zenodo.24862006
+    description: "The software, all versions (Zenodo concept DOI)"
 license: MIT
 authors:
   - family-names: "Kahyaoğlu"
@@ -12,9 +21,15 @@ authors:
     affiliation: "Department of Mathematical Engineering, Faculty of Science and Letters, Istanbul Technical University"
 preferred-citation:
   type: article
+  status: preprint
   title: "How Many Samples Does a Generative Evaluation Need? Resolution Floors, Exact Tests and the Design of Wasserstein Comparisons"
   authors:
     - family-names: "Kahyaoğlu"
       given-names: "Ömer"
       affiliation: "Istanbul Technical University"
   year: 2026
+  version: 5.1.0
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.24861930
+  url: "https://doi.org/10.5281/zenodo.24861930"
