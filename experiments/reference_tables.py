@@ -1,5 +1,5 @@
 """Reference tables of the floor ratio and of the slope estimate
-(Section 9.2, Appendix B.11).
+(Appendix D.2, Appendix D.5).
 
 On isotropic Gaussian laws N(0, I_d), with 20 replicates per cell:
 

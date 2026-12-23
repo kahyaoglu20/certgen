@@ -23,6 +23,8 @@ equivalence_test       H0: W2(P, Q) >= delta0 against H1: W2(P, Q) < delta0
                        and more powerful.
 plugin_upper_bound     the inverted plug-in test: an upper confidence bound
                        for W2(P, Q) with asymptotic coverage.
+cantelli_upper_bound   the same with Cantelli's factor and a variance bound
+                       valid at every n (Theorem 1).
 bounded_upper_bound,   finite-sample versions for laws on a set of known
 bounded_equivalence_test
                        diameter R (Proposition 9 (iii), McDiarmid).
@@ -46,7 +48,7 @@ from .discrepancy import clt_variance, get_discrepancy, pooled_sinkhorn_eps
 __all__ = ["PermutationResult", "permutation_test", "same_law_test",
            "minimum_detectable_shift", "minimum_establishable_margin",
            "equivalence_test", "correction_se_geometric", "boundary_sd",
-           "observed_sd", "plugin_upper_bound", "bounded_margin",
+           "observed_sd", "plugin_upper_bound", "cantelli_upper_bound", "bounded_margin",
            "bounded_upper_bound", "bounded_equivalence_test"]
 
 
@@ -309,6 +311,22 @@ def plugin_upper_bound(d2_obs: float, sd: float, alpha: float = 0.05) -> float:
     bound for laws on a set of known diameter.
     """
     return float(np.sqrt(max(d2_obs + _z(1 - alpha) * sd, 0.0)))
+
+
+def cantelli_upper_bound(d2_obs: float, variance: float, alpha: float = 0.05) -> float:
+    """Upper confidence bound (d2_obs + k V^{1/2})^{1/2} for W2(P, Q) with
+    Cantelli's factor k = ((1 - alpha) / alpha)^{1/2}.
+
+    With V a bound of Var D^2, its coverage is at least 1 - alpha at every n
+    and for every pair of laws with finite fourth moments, without a normal
+    approximation (manuscript Theorem 1 (ii)); `potential_variance_bound`
+    estimates such a V without bias, and the average of several estimates
+    should be used, since the statement is about V itself. The margin is
+    k / z_{1-alpha} (2.65 at alpha = 0.05) times that of `plugin_upper_bound`
+    for the same variance, and far below `bounded_margin`."""
+    if variance < 0 or not np.isfinite(variance) or not 0 < alpha < 1:
+        raise ValueError("need a finite variance >= 0 and 0 < alpha < 1")
+    return float(np.sqrt(d2_obs + np.sqrt((1.0 - alpha) / alpha * variance)))
 
 
 def bounded_margin(n: int, diameter: float, alpha: float = 0.05) -> float:

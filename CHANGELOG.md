@@ -1,5 +1,45 @@
 # Changelog
 
+## 5.2.0 — 2026-12-24
+
+A bound on the variance of the plug-in distance that holds at every sample
+size, the case of more generated than real rows, and a second study of trained
+generators, with their Lean proofs. No interface is removed and no earlier
+measurement changed. The manuscript in `paper/` is still the preprint of
+release 5.1.0 and does not describe these additions.
+
+### Library
+
+- **`potential_variance_bound`** and **`cantelli_upper_bound`** (new): Theorem
+  1 (i) and (ii).
+- **`paired_pilot(..., potentials=True)`** (new): the spread from the optimal
+  potentials, for a short pilot on trained models.
+- **`w2_squared_multiple`** and **`real_rows_saving`** (new): the exact
+  distance between n and K n rows, and the saving in real rows of Theorem 2.
+
+### Evidence
+
+- `variance_bound.py`, `unbalanced_design.py`, `rows_needed.py`,
+  `trained_generators_more.py` with `_generators_mixed.py` and
+  `_fast_duals.py` (new); `_generators.py` treats a column constant in the
+  training rows as independent of the others (no stored model changes); `trained_generators.py`
+  adds `near_threshold`, `declared_far`, `declared_predicted_power` and
+  `second_stage` to its summary; every earlier field is unchanged.
+
+### Formal development
+
+- `BridgeUnequal.lean` (new): Theorem 2 for all sizes `n` and `m`, with the
+  joint convexity of W₂² and its transformation under scalar-affine maps for
+  general laws.
+- `BridgeVariance.lean` (new): Theorem 1 (i) and (ii) for all `n` and `m`.
+- `BridgeNullGeometry.lean`, `BridgeNullRate.lean` (new): Theorem 1 (iii) with
+  an explicit constant. Two elementary steps, volume computations and a
+  Chernoff bound, enter as hypotheses.
+- In the asymptotic statements of `BridgeBracket.lean` and `BridgeDesign.lean`
+  the probability space may change with the sample size; a single space is a
+  special case.
+- 106 named statements in 19 modules.
+
 ## 5.1.0 — 2026-12-05
 
 The equivalence test and the upper confidence bound are no longer called

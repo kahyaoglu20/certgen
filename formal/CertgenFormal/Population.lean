@@ -4,7 +4,7 @@ import CertgenFormal.Probability
 # The population pushforward-coupling lemma
 
 This file proves, at the level of expectation functionals, Lemma 2 of the
-paper (§9.3),
+paper (Appendix D.3),
 
     For any coupling π of the latent measures Σ and P and any measurable
     decoder g, the plan (g ⊗ g)#π is a coupling of g#Σ and g#P, and
@@ -108,7 +108,7 @@ structure IsPopW (α : Type u) [LinOrdField α] {M : Type w}
 
 /-- **The pushforward of a coupling is a coupling.** Composing a coupling's
 legs with any decoder preserves the marginal laws: pushforward commutes
-with taking laws. This is the coupling half of the paper's Lemma 2 (§9.3)
+with taking laws. This is the coupling half of the paper's Lemma 2 (Appendix D.3)
 -- `(g ⊗ g)#π` is a coupling of `g#Σ` and `g#P` -- proved here at
 the level of expectation functionals: the law of `g ∘ X'` is the law of
 `X'` read through the test functions `F ∘ g`, which is the law of `g ∘ X`

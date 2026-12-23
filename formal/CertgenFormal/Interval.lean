@@ -4,7 +4,7 @@ import CertgenFormal.DivField
 /-
 # Interval propagation and the extrapolation label
 
-`required_n_interval` (paper §5.3, Appendix B.10) propagates the
+`required_n_interval` (paper Appendix C.2, Appendix C.7) propagates the
 covariance of the weighted fit of `(log C, d_eff)` through the inversion
 `log n† = d_eff · (log C − log f)` with a Student-t distribution on `k − 2`
 degrees of freedom. The distribution theory of that construction is

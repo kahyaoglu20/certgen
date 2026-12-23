@@ -15,7 +15,7 @@ pip install -e ".[dev,figures,experiments]"
 
 The library needs only NumPy and SciPy. The extras add scikit-learn and
 pandas (benchmark tables from OpenML), PyTorch (the trained-decoder study),
-matplotlib (figures), and pytest, pyflakes and certifi (tests and the
+matplotlib (figures), numba (the compiled solver of the larger study of trained generators, which falls back to the library without it), and pytest, pyflakes and certifi (tests and the
 bibliography check). Building the manuscript needs a TeX distribution with
 `latexmk` or `pdflatex` and `bibtex`; building the proofs needs Lean 4.15.0
 through `elan`.
@@ -52,11 +52,11 @@ committed log is a `--quick` run of the released code (its `mode` field
 says so): every offline experiment that takes less than five minutes was
 regenerated and matched its stored artifact.
 
-Five experiments keep their measured cells in their artifacts and the copy
+Six experiments keep their measured cells in their artifacts and the copy
 reuses them unless `--fresh` is given: the reference tables, the benchmark
-floor laws, the resolution atlas, the out-of-sample prescriptions and the
-trained generators. From scratch they take about 1.5, 15, 6, 7 and 12
-processor hours. Every script with a `--workers` option spreads its tasks
+floor laws, the resolution atlas, the out-of-sample prescriptions and the two
+studies of trained generators. From scratch they take about 1.5, 15, 6, 7, 12
+and 15 processor hours. Every script with a `--workers` option spreads its tasks
 over that many processes (by default half the logical processors, or the
 value of the environment variable `CERTGEN_WORKERS`) and writes the same
 artifact for every number of workers.

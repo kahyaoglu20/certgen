@@ -315,8 +315,10 @@ open Filter Topology in
 linear parts `L n` converge to a continuous `F` (the central limit theorem,
 cited) and the remainders `R n` tend to zero in probability (the `o_P` term
 of Assumption A2), then the distribution functions of `L n + R n` converge
-to `F` at every point. -/
-theorem slutsky {L R : ℕ → Ω → ℝ} {F : ℝ → ℝ} (hF : Continuous F)
+to `F` at every point. Each size has a probability space `Ω n` of its own, so
+that finite spaces are models. -/
+theorem slutsky {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {L R : (n : ℕ) → Ω n → ℝ} {F : ℝ → ℝ} (hF : Continuous F)
     (hL : ∀ s, Tendsto (fun n => prb (fun ω => L n ω ≤ s)) atTop (𝓝 (F s)))
     (hR : ∀ ε > 0, Tendsto (fun n => prb (fun ω => ε < |R n ω|)) atTop (𝓝 0)) (t : ℝ) :
     Tendsto (fun n => prb (fun ω => L n ω + R n ω ≤ t)) atTop (𝓝 (F t)) := by
@@ -410,7 +412,8 @@ theorem abs_rms_add_sub_le (L R : Ω → ℝ) :
 difference at size `n` is `L n + R n`, with a linear part of variance
 `E (L n)² = σ² / n` (`linear_part_variance`) and a remainder that is
 `o(n^{-1/2})` in `L²`, then `n^{1/2} sd(Δ̃) → σ`. -/
-theorem rms_tendsto {σ : ℝ} (hσ : 0 ≤ σ) (L R : ℕ → Ω → ℝ)
+theorem rms_tendsto {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {σ : ℝ} (hσ : 0 ≤ σ) (L R : (n : ℕ) → Ω n → ℝ)
     (hL : ∀ᶠ n : ℕ in atTop, (n : ℝ) * Expect.E (fun ω => L n ω ^ 2) = σ ^ 2)
     (hR : Tendsto (fun n : ℕ => (n : ℝ) * Expect.E (fun ω => R n ω ^ 2)) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ => √(n : ℝ) * √(Expect.E (fun ω => (L n ω + R n ω) ^ 2))) atTop (𝓝 σ) := by
@@ -722,7 +725,8 @@ and the uniform integrability of `n (Δ̃ - E Δ̃)²` (on a finite space `W₂�
 Lipschitz in the frequencies). It gives `n^{1/2} sd(Δ̃) → v^{1/2}`, the
 hypothesis of `mdd_ratio_tendsto`, `nstar_mul_sq_tendsto` and
 `nstar_ratio_tendsto`, which then hold when `v > 0`. -/
-theorem sd_tendsto_of_var {v : ℝ} (D : ℕ → Ω → ℝ)
+theorem sd_tendsto_of_var {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {v : ℝ} (D : (n : ℕ) → Ω n → ℝ)
     (hv : Tendsto (fun n : ℕ => (n : ℝ) * var (D n)) atTop (𝓝 v)) :
     Tendsto (fun n : ℕ => √(n : ℝ) * √(var (D n))) atTop (𝓝 √v) := by
   refine ((Real.continuous_sqrt.tendsto v).comp hv).congr (fun n => ?_)

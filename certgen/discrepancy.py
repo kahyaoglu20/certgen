@@ -14,6 +14,10 @@ w2_squared           the same on the squared scale, for equal sample sizes.
 w2_duals             W2^2 together with optimal dual potentials of the
                      assignment problem (vectorised Bellman-Ford on the
                      reduced costs of the optimal assignment).
+w2_squared_multiple  W2^2 between samples of n and K n points.
+potential_variance_bound
+                     estimate of a bound of Var W2^2 that holds at every n and
+                     for every law with fourth moments (Theorem 1).
 clt_variance         (Var u + Var v) / n from those potentials: the variance
                      of the central limit theorem of del Barrio and Loubes
                      (Ann. Probab. 47(2), 2019) for the two-sample cost.
@@ -185,6 +189,55 @@ def w2_duals(X: np.ndarray, Y: np.ndarray,
     shift = 0.5 * (u.mean() - v.mean())          # balance the two means
     return DualResult(float(C[r, c].mean()), u - shift, v + shift, c, it,
                       max(viol, 0.0), converged)
+
+
+def w2_squared_multiple(X: np.ndarray, Y: np.ndarray) -> float:
+    """Exact W2^2 between the empirical measures of n and m = K n points.
+
+    Real rows are limited and generated rows are not: with K generated rows
+    per real row the bias of D^2 falls for every generator, and so does the
+    generated part of its variance (manuscript Theorem 2). An optimal plan
+    sends the mass 1/n of every point of the smaller sample to K points of
+    the larger one, so the problem is an assignment between the larger sample
+    and the smaller one repeated K times. The time is that of samples of
+    max(n, m) points.
+    """
+    X, Y = np.asarray(X, float), np.asarray(Y, float)
+    if X.ndim != 2 or Y.ndim != 2 or X.shape[1] != Y.shape[1]:
+        raise ValueError("expected two 2-D arrays with the same number of columns")
+    if len(X) > len(Y):
+        X, Y = Y, X
+    if len(X) == 0 or len(Y) % len(X):
+        raise ValueError(f"the larger size must be a multiple of the smaller "
+                         f"(got {len(X)} and {len(Y)})")
+    return w2_squared(np.repeat(X, len(Y) // len(X), axis=0), Y)
+
+
+def potential_variance_bound(X: np.ndarray, Y: np.ndarray, X_new: np.ndarray,
+                             Y_new: np.ndarray) -> float:
+    """Unbiased estimate of the bound V of Var D^2 (manuscript Theorem 1 (i)).
+
+    With optimal potentials (u, v) of the assignment problem between X and Y,
+    extended by u(x) = min_j |x - y_j|^2 - v_j and its mirror image,
+
+        V = E[ mean_i (u(x_i) - u(x'))_+^2 + mean_j (v(y_j) - v(y'))_+^2 ] / n
+
+    bounds Var D^2(X, Y) at every n and for all laws with finite fourth
+    moments, atoms included and Q = P included. X_new and Y_new are further
+    rows of the two laws, independent of X and Y; the expectation over x' and
+    y' is their average. `clt_variance` estimates the variance of the limit
+    theorem instead, whose conditions include densities.
+    """
+    r = w2_duals(X, Y)
+    X, Y = np.asarray(X, float), np.asarray(Y, float)
+    X_new, Y_new = np.asarray(X_new, float), np.asarray(Y_new, float)
+    if len(X_new) == 0 or len(Y_new) == 0:
+        raise ValueError("the bound needs fresh rows of both laws")
+    u_new = (cdist(X_new, Y, "sqeuclidean") - r.v).min(axis=1)
+    v_new = (cdist(Y_new, X, "sqeuclidean") - r.u).min(axis=1)
+    a = np.maximum(r.u[:, None] - u_new[None, :], 0.0) ** 2
+    b = np.maximum(r.v[:, None] - v_new[None, :], 0.0) ** 2
+    return float((a.mean() + b.mean()) / len(X))
 
 
 def clt_variance(X: np.ndarray, Y: np.ndarray) -> float:

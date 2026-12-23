@@ -1,5 +1,5 @@
 """Severity thresholds of the benchmark cells with their combined interval
-(Section 5.3; used by prescription_validation.py).
+(Appendix C.2; used by prescription_validation.py).
 
 For each cell of results/benchmark_floor_laws.json the fitted floor law is
 rebuilt from the stored profile, and FloorLaw.severity (the specification

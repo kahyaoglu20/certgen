@@ -3,7 +3,7 @@ import CertgenFormal.Sizing
 /-
 # The admissibility rule, fail-closed
 
-`FloorLaw.single_exponent_ok` (paper §5.3, Appendix B.9) decides whether a
+`FloorLaw.single_exponent_ok` (paper Appendix C.2, Appendix C.6) decides whether a
 single power law describes a measured floor profile well enough to be
 inverted for a sample size. A profile is **admissible** when
 
@@ -18,7 +18,7 @@ Admissibility means "not contradicted at the available precision". The
 coefficient of determination is not part of the rule: against a floor with
 no single exponent anywhere, such as `n^(−1/2) + 0.35 · n^(−1/8)`, the `R²`
 of a short grid stays high, so a high `R²` is no substitute for the test
-(§5.3).
+(Appendix C.2).
 
 **Fail-closed**: a missing p-value is *not* a pass, so a failed bootstrap
 cannot certify a single exponent, and an increasing or flat profile is never

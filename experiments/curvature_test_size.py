@@ -1,5 +1,5 @@
 """Rejection rates of the specification tests on smooth laws, in the regime
-of the benchmark study (Section 5.3, Appendix B.9).
+of the benchmark study (Appendix C.2, Appendix C.6).
 
 The rejection rates at nominal 0.05 of the drift and quadratic tests of
 certgen.fit_floor_law are measured end to end, from samples of the law

@@ -19,7 +19,7 @@ import CertgenFormal.Kantorovich
 
 This file is the point of the development. It states, and where possible
 machine-checks, **what has been formally verified and what has not**, for
-release 5.1.0 of the paper *How Many Samples Does a Generative Evaluation
+release 5.2.0 of the paper *How Many Samples Does a Generative Evaluation
 Need?*.
 
 A formalisation that does not say where it stops invites the reader to
@@ -36,7 +36,7 @@ statements of the paper that need real analysis, inner product spaces,
 measure theory or Birkhoff's theorem. `bridge/BridgePaper.lean` names every
 formal statement of the paper after its number (`proposition_3`,
 `corollary_1_distance`, `lemma_2`, ...) and pins the axioms of each name;
-`formal/README.md` and Appendix C of the paper give the same map with the
+`formal/README.md` and Appendix E of the paper give the same map with the
 hypotheses of each proof.
 
 ## What is proved
@@ -72,10 +72,10 @@ results):
   symmetric and the antisymmetric part of the translated distance vanishes;
 * the power algebra of the minimum detectable difference (§5.1), the
   fifty-percent power of the two-standard-deviation rule, the severity
-  bounds and the well-posedness of the severity alternative (§5.3);
+  bounds and the well-posedness of the severity alternative (Appendix C.2);
 * interval endpoint propagation, width growth with the log-gap and the
-  exactness of the extrapolation label (§5.3);
-* the admissibility rule's fail-closed discipline (§5.3): a missing
+  exactness of the extrapolation label (Appendix C.2);
+* the admissibility rule's fail-closed discipline (Appendix C.2): a missing
   p-value is not a pass, a profile that does not decrease is not
   admissible, and an inadmissible profile makes the sizing interface
   return nothing;
@@ -175,9 +175,9 @@ an empirical claim:
   given grid (what the specification test *tests*; where it rejects, the
   sizing interface returns nothing, which is itself a proved property);
 * the value of any fitted exponent, constant, or interval width;
-* the calibrated level of the prescription interval (§5.3, Appendix B.10);
+* the calibrated level of the prescription interval (Appendix C.2, Appendix C.7);
 * the size and power of the specification tests and the severity
-  thresholds `δ₅₀` (§5.3, Appendix B.9);
+  thresholds `δ₅₀` (Appendix C.2, Appendix C.6);
 * the level and power of the permutation, copying and equivalence tests as
   measured (§4, Appendices B.3 to B.6), and the bias and spread of the
   centred and hedged estimators where the truth is known;
@@ -185,11 +185,11 @@ an empirical claim:
   mixed laws, and the sensitivity of the fitted floor laws to their
   weights;
 * the resolution atlas (§7.3), the out-of-sample checks of the two rules
-  (§7.4) and the results on trained generators (§8);
+  (Appendix C.4) and the results on trained generators (§8);
 * the statistical term against its bracket, the direct ratios and the
-  reference tables (§9.2, Appendices B.11 and B.12);
+  reference tables (Appendix D.2, Appendix D.5 and D.6);
 * the measured tightness and cost of the plan-pullback bound against the
-  exact distance and the spectral-norm certificate (§9.3, Appendix B.13).
+  exact distance and the spectral-norm certificate (Appendix D.3, Appendix D.7).
 
 ## The analysis, population and Kantorovich layers
 

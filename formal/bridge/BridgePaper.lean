@@ -12,14 +12,18 @@ import BridgePermutation
 import BridgeSkill
 import BridgeEmpirical
 import BridgeConcentration
+import BridgeUnequal
+import BridgeVariance
+import BridgeNullGeometry
+import BridgeNullRate
 
 /-!
 # The statements of the paper and their Lean theorems
 
 One name per formal statement of *How Many Samples Does a Generative
-Evaluation Need?* (release 5.1.0), in the order of the paper, each an alias
+Evaluation Need?* (release 5.2.0), in the order of the paper, each an alias
 of the theorem that proves it; the statements and their hypotheses are those
-of the aliased theorems. Appendix C of the paper and `formal/README.md` give
+of the aliased theorems. Appendix E of the paper and `formal/README.md` give
 the same map with what each proof assumes. The axioms of every name below
 are pinned at the end of the file: a proof that acquired `sorry` or a new
 axiom would fail the build.
@@ -32,7 +36,8 @@ integral. Cited theorems enter as hypotheses, named in the statements: the
 central limit theorem and the theorem of del Barrio and Loubes as limits of
 probabilities, the limit of Sommerfeld and Munk as a limit of variances, and
 the inequalities of McDiarmid and of Efron and Stein as properties of a
-sample (`Concentration.McDiarmidLower`, `Concentration.EfronSteinBD`), which
+sample (`Concentration.McDiarmidLower`, `Concentration.EfronSteinBD`,
+`Variance.EfronStein`), which
 the cited theorems provide for independent coordinates. A coupling is a law on `S × S` with the given marginals and
 `W₂²` is the infimum of the transport cost over couplings; the identity
 `notation_D2_eq_w2sq` shows that the plug-in distance, defined by the
@@ -136,6 +141,29 @@ alias section_3_8_assignment := Kantorovich.empirical_w2_attained_by_assignment
 least the optimal assignment (Birkhoff's theorem). -/
 alias section_3_8_couplings := Empirical.D2_le_tcost
 
+/-- **Theorem 1 (i)**: for all `n` and `m`, the variance of `D²` is at most the
+expected spread of the empirical potentials between sampled and fresh points
+(Efron–Stein inequality cited). -/
+alias theorem_1_i := Variance.var_D2u_le_potentials
+/-- **Theorem 1 (i)**, the step proved without probability: moving one point
+lowers `D²` by at most the difference of its potentials over the size. -/
+alias theorem_1_i_moved_point := Variance.D2u_update_ge
+/-- **Theorem 1 (ii)**: the upper confidence bound for `W₂(P, Q)` with
+Cantelli's factor, for all `n` and `m`. -/
+alias theorem_1_ii := Variance.potential_upper_bound_coverage
+/-- **Theorem 1 (iii)** at every `n`, with an explicit constant:
+`Var D²(X, X') ≤ (1/n) (2 C₀ (φ₂(n) + l²) + 18 R⁴ P(Gᶜ))`. -/
+alias theorem_1_iii := NullRate.null_variance_le
+/-- **Theorem 1 (iii)**, the bound that holds at every scale: `18 R⁴ / n`. -/
+alias theorem_1_iii_bounded := NullRate.null_variance_le_trivial
+/-- **Theorem 1 (iii)**, the spread of the potential under `P`: a Poincaré
+inequality along segments. -/
+alias theorem_1_iii_spread := NullRate.E_E_increment_sq_le
+/-- **Theorem 1 (iii)**, the rate `(C / n) (φ₂(n) + (log n / n)^{2/p})`. -/
+alias theorem_1_iii_rate := NullRate.null_rate
+/-- **Theorem 1 (iii)**, the order of `σ₀`. -/
+alias theorem_1_iii_order := NullRate.null_sd_rate
+
 /-! ## Section 4: tests -/
 
 /-- **Proposition 7**: the upper-tail p-value is exact. -/
@@ -216,6 +244,29 @@ alias proposition_10_size_ratio := Design.nstar_ratio_tendsto
 /-- **Proposition 10 (ii)**: eq. (4) from a fixed pilot. -/
 alias proposition_10_size_ratio_fixed := Design.nstar_ratio_tendsto_fixed
 
+/-- Section 5.3: for `m = K n` the distance is an assignment problem on the real
+rows repeated `K` times. -/
+alias section_5_3_repeated_rows := Unequal.D2u_repeat
+/-- **Theorem 2 (i)**: bias, floor and the two unbiased corrections on the
+scalar-affine family, for all sizes `n` and `m`. -/
+alias theorem_2_i := Unequal.unequal_family
+/-- **Theorem 2 (i)**, the identity `W₂²(P, T#Q) = λ W₂²(P, Q) + const` for laws. -/
+alias theorem_2_i_identity := Unequal.w2sq_aff
+/-- **Theorem 2 (ii)**: `W₂²(P, Q) ≤ E D²_{n,m}`. -/
+alias theorem_2_ii_lower := Unequal.w2sq_le_E_D2u
+/-- **Theorem 2 (ii)**: `E D²_{n,m+1} ≤ E D²_{n,m}`. -/
+alias theorem_2_ii := Unequal.E_D2u_succ_le
+/-- **Theorem 2 (ii)**: `E D²_{n,m} → E W₂²(μ_n, Q)`. -/
+alias theorem_2_ii_limit := Unequal.E_D2u_tendsto
+/-- **Theorem 2 (iii)**: the variance `σ_AB²(K) / n` of the linear part. -/
+alias theorem_2_iii_variance := Unequal.linear_part_variance_mul
+/-- **Theorem 2 (iii)**: `n^{1/2} sd(Δ̃) → σ_AB(K)`. -/
+alias theorem_2_iii_sd := Unequal.sd_tendsto_unequal
+/-- **Theorem 2 (iii)**: the saving `S(K)` and its two bounds. -/
+alias theorem_2_iii_saving := Unequal.saving_eq
+/-- **Theorem 2 (iii)**: the ratio of the real rows needed tends to `S(K)`. -/
+alias theorem_2_iii_rows := Unequal.rows_ratio_tendsto
+
 /-- **Proposition 11**: `∂ log n† / ∂ log C = d_eff`. -/
 alias proposition_11 := Design.inversion_deriv_logC
 /-- **Proposition 11**: `∂ log n† / ∂ d_eff = log (C / f)`. -/
@@ -248,7 +299,7 @@ alias section_6_1_one_sided := Skill.one_sided_neg
 /-- Section 6.1: a negative score places a generator beyond the data law. -/
 alias section_6_1_beyond := Skill.skill_gt_one
 
-/-! ## Section 9: certificates -/
+/-! ## Appendix D: certificates -/
 
 /-- **Proposition 12**, first part (core). -/
 alias proposition_12_baseline := Certgen.Certificate.vacuous_of_statistical_exceeds
@@ -425,6 +476,38 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.section_3_8_couplings
 
+/-- info: 'CertgenBridge.Paper.theorem_1_i' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_i
+
+/-- info: 'CertgenBridge.Paper.theorem_1_i_moved_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_i_moved_point
+
+/-- info: 'CertgenBridge.Paper.theorem_1_ii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_ii
+
+/-- info: 'CertgenBridge.Paper.theorem_1_iii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_iii
+
+/-- info: 'CertgenBridge.Paper.theorem_1_iii_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_iii_bounded
+
+/-- info: 'CertgenBridge.Paper.theorem_1_iii_spread' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_iii_spread
+
+/-- info: 'CertgenBridge.Paper.theorem_1_iii_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_iii_rate
+
+/-- info: 'CertgenBridge.Paper.theorem_1_iii_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_1_iii_order
+
 /-- info: 'CertgenBridge.Paper.proposition_7' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_7
@@ -544,6 +627,46 @@ Lean (`propext`, `Classical.choice`, `Quot.sound`); none uses `sorry`. -/
 /-- info: 'CertgenBridge.Paper.proposition_10_size_ratio_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms CertgenBridge.Paper.proposition_10_size_ratio_fixed
+
+/-- info: 'CertgenBridge.Paper.section_5_3_repeated_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.section_5_3_repeated_rows
+
+/-- info: 'CertgenBridge.Paper.theorem_2_i' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_i
+
+/-- info: 'CertgenBridge.Paper.theorem_2_i_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_i_identity
+
+/-- info: 'CertgenBridge.Paper.theorem_2_ii_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_ii_lower
+
+/-- info: 'CertgenBridge.Paper.theorem_2_ii' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_ii
+
+/-- info: 'CertgenBridge.Paper.theorem_2_ii_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_ii_limit
+
+/-- info: 'CertgenBridge.Paper.theorem_2_iii_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_iii_variance
+
+/-- info: 'CertgenBridge.Paper.theorem_2_iii_sd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_iii_sd
+
+/-- info: 'CertgenBridge.Paper.theorem_2_iii_saving' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_iii_saving
+
+/-- info: 'CertgenBridge.Paper.theorem_2_iii_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CertgenBridge.Paper.theorem_2_iii_rows
 
 /-- info: 'CertgenBridge.Paper.proposition_11' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

@@ -138,3 +138,18 @@ def test_bounded_upper_bound_covers_at_every_n():
                  cg.w2_squared(g.random((n, 2)), g.random((n, 2)) + v), n, R)
                  for _ in range(200)]
         assert np.mean(cover) >= 0.95
+
+
+def test_cantelli_upper_bound():
+    """Release 5.2.0 (Theorem 1 (ii)): the formula, its order against the other
+    bounds, and Cantelli's inequality on a skewed statistic."""
+    assert cg.cantelli_upper_bound(1.0, 0.04, 0.05) == pytest.approx(
+        np.sqrt(1.0 + np.sqrt(19) * 0.2))
+    assert cg.cantelli_upper_bound(1.0, 0.0) == 1.0
+    assert cg.cantelli_upper_bound(1.0, 0.04) > cg.plugin_upper_bound(1.0, 0.2)
+    rng = np.random.default_rng(5)
+    x = -rng.exponential(size=200000) + 5.0              # long lower tail
+    miss = np.mean(x + np.sqrt(19.0 * 1.0) < 4.0)
+    assert miss <= 0.05
+    with pytest.raises(ValueError):
+        cg.cantelli_upper_bound(1.0, -1.0)

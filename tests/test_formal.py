@@ -42,9 +42,9 @@ def test_bridge_record_lists_the_built_modules():
     assert artifact("lean_bridge_build.json")["modules"] == build_lean.bridge_modules()
 
 
-def test_appendix_c_lists_every_statement_of_the_index():
-    """Every name of BridgePaper.lean appears in Appendix C of the paper,
-    and Appendix C names no statement that the index does not have."""
+def test_the_index_has_every_statement_the_manuscript_lists():
+    """Every Lean name in the last appendix of the paper is in BridgePaper.lean.
+    The index has more: the statements added after the preprint in paper/."""
     import os
     import re
     with open(os.path.join(build_lean.ROOT, "paper", "main.tex"), encoding="utf-8") as fh:
@@ -55,10 +55,9 @@ def test_appendix_c_lists_every_statement_of_the_index():
         names = set(re.findall(r"^alias (\w+) :=", fh.read(), re.M))
     cited = {m for m in re.findall(r"\\texttt\{([\w.]+)\}", flat)
              if not m.startswith("Certgen") and "." not in m}
-    assert cited, "no Lean name found in Appendix C"
-    assert {n for n in names if n not in flat} == set()
+    assert cited, "no Lean name found in the appendix"
     assert cited <= names
-    # the names of the core that Appendix C cites are pinned in Boundary.lean,
+    # the names of the core that the appendix cites are pinned in Boundary.lean,
     # with no axiom beyond the standard ones (the appendix says so)
     core = {m for m in re.findall(r"\\texttt\{([\w.]+)\}", flat)
             if m.startswith("Certgen.")}

@@ -5,7 +5,7 @@ memorisation (Section 4.4)
     certgen.evaluate for a generator that returns half of the real rows, an
     exact copy of them, and a fresh draw from the same six-dimensional
     copula.
-goodness_of_fit_power (Appendix B.9)
+goodness_of_fit_power (Appendix C.6)
     Against the two-scale floor n^(-1/2) + 0.35 n^(-1/8), with 3% noise on
     log f: the probability that R^2 < 0.95 and the power of the calibrated
     curvature test on grids of 4, 6 and 8 points; on the single power law

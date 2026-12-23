@@ -1,4 +1,4 @@
-"""Out-of-sample validation of the bias-based prescription (Section 7.4).
+"""Out-of-sample validation of the bias-based prescription (Appendix C.4).
 
 The floor law of every E1 and E1r cell is fitted on its analysis pool of
 16000 rows (results/benchmark_floor_laws.json, grid 250 ... 8000). On rows

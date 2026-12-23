@@ -24,6 +24,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | `matching_constants.py` | `matching_constants.json` | the constant of the random matching problem on the unit square, a check of the exact solver | 30 min |
 | `copula_examples.py` | `copula_examples.json` | the running copula example; unbiased statistics and sliced W₂ | 5 min |
 | `slope_estimator_bias.py` | `slope_estimator_bias.json` | bias of the slope dimension estimate on isotropic Gaussians | 3 min |
+| `variance_bound.py` | `variance_bound.json` | the variance bound of Theorem 1 over the variance of D² for ten pairs of laws, the same for the plug-in variance of the limit theorem, and the order of the null spread in n | 1.5 h |
 | `ot_cost.py` | `ot_cost.json` | wall time of one exact two-sample W₂ | 1 min |
 | `ot_cost_laws.py` | `ot_cost_laws.json` | wall time of one exact W₂ between samples of two different laws against samples of one law (run on an otherwise idle machine) | 3 min |
 
@@ -45,6 +46,7 @@ tables from OpenML on first use (scikit-learn caches them, and
 | --- | --- | --- | --- |
 | `variance_rule.py` | `variance_rule.json` | scaling of the paired spread with n on the atlas and beyond it on the large tables; accuracy of the n^(-1/2) rule (network) | 2 h |
 | `variance_rule_high_dim.py` | `variance_rule_high_dim.json` | the paired spread against n for Gaussian laws in dimensions 8 to 512 and on the `digits` images | 6 h |
+| `unbalanced_design.py` | `unbalanced_design.json` | the paired spread and the level of D² with one, two and four generated rows per real row for trained models, against the prediction of Theorem 2, and the saving in real rows from the stored potentials of the trained-generator study (network) | 2 h |
 | `specification_null_tails.py` | `specification_null_tails.json` | the same calibration as `curvature_test_size.py` on heavy-tailed (Student-t₃, lognormal), discrete (625 atoms) and mixed laws | 16 h |
 | `floor_law_sensitivity.py` | `floor_law_sensitivity.json` | refits of every benchmark floor law from its stored replicates with equal weights, without the largest size and with the mean of D: changes of the exponent and of qualification | seconds |
 | `curvature_test_power.py` | `curvature_test_power.json` | power of the drift and quadratic specification tests, and the pre-specified choice between them | 10 min |
@@ -70,15 +72,17 @@ tables from OpenML on first use (scikit-learn caches them, and
 | `tail_index.py` | `tail_index.json` | tail index and top-row variance share of every cell and of reference laws (network) | seconds |
 | `benchmark_floor_laws.py` | `benchmark_floor_laws.json` | floor laws, screening statistics and same-law moments of every candidate cell under the pre-specified protocol (network) | 15 h |
 | `resolution_atlas.py` | `resolution_atlas.json` | the resolution atlas on the squared scale (network) | 6 h |
+| `rows_needed.py` | `rows_needed.json` | the real rows per side that resolve half, a quarter and a tenth of the distance of T1 on every cell, the training runs that resolve the differences between trained classes, and the rows that a correction for multiple comparisons costs | seconds |
 
 ## Trained generators (Section 8)
 
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
 | `trained_generators.py` | `trained_generators.json`, `trained_generators_raw.json` | predicted against observed spread, size and power of comparisons of trained tabular generators; training against sampling variance (network) | 12 h |
+| `trained_generators_more.py` | `trained_generators_more.json`, `trained_generators_more_raw.json` | the same study on five further tables with numeric columns and on four tables with their categorical columns in two encodings, under a protocol whose digest was recorded before training (network) | 15 h |
 | `bounded_bound.py` | `bounded_bound.json` | the upper confidence bound of Proposition 9 (iii) for laws on a bounded set against the asymptotic one, on the trained generators at n = 4000 (network) | seconds |
 
-## Certificates (Section 9)
+## Certificates (Appendix D)
 
 | script | artifact | measures | runtime |
 | --- | --- | --- | --- |
@@ -98,11 +102,16 @@ tables from OpenML on first use (scikit-learn caches them, and
 `interval_coverage.py`, `prescription_validation.py` and `variance_rule.py`
 read `benchmark_floor_laws.json`, and so does `floor_law_sensitivity.py`;
 `variance_rule.py` and `trained_generators.py` read `resolution_atlas.json`;
+`rows_needed.py` reads `resolution_atlas.json` and `trained_generators.json`;
 `bounded_bound.py` reads `trained_generators.json`;
+`unbalanced_design.py` reads `trained_generators_raw.json` and the models that
+`trained_generators.py` stores;
 `prescription_validation.py` reads `severity.json`; `statistic_baselines.py`
 reads `statistic_comparison.json`. The helper modules are
 `_benchmarks.py` (tables, encodings, pools and the pre-specified protocol),
-`_generators.py` (the four trained generators), `_gaussian.py` (exact W₂
+`_generators.py` (the four trained generators), `_generators_mixed.py`
+(their counterparts for numeric and categorical columns), `_fast_duals.py`
+(the exact distance and the potentials of the library, compiled with numba), `_gaussian.py` (exact W₂
 between Gaussian laws), `_parallel.py` (deterministic parallel execution),
 `_artifacts.py` (reading and writing artifacts) and `_mmdagg_np.py` (the
 NumPy implementation of MMDAgg by its authors, vendored under its MIT licence).

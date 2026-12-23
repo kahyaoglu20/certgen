@@ -1,4 +1,4 @@
-"""Direct floor ratios of the benchmark cells (Section 9.2).
+"""Direct floor ratios of the benchmark cells (Appendix D.2).
 
 The statistical term S = W2(P, P_N) of a certificate built from N
 observations satisfies E S^2 <= E D^2(X_N, X'_N) (convexity), so the direct

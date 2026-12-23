@@ -61,3 +61,38 @@ def test_top_row_variance_share():
     x[0, 0] = 100.0
     share = cg.top_row_variance_share(x)
     assert share[0] > 0.999 and share[1] < 0.05
+
+
+def test_real_rows_saving():
+    """Release 5.2.0 (Theorem 2 (iii))."""
+    assert cg.real_rows_saving(1.0, 1.0, 1) == 1.0
+    assert cg.real_rows_saving(1.0, 1.0, 4) == pytest.approx(2 / 1.25)
+    assert cg.real_rows_saving(1.0, 1.0, 1e9) == pytest.approx(2.0)
+    assert cg.real_rows_saving(0.0, 2.0, 8) == pytest.approx(8.0)
+    with pytest.raises(ValueError):
+        cg.real_rows_saving(0.0, 0.0, 2)
+
+
+def test_pilot_from_the_potentials():
+    """Release 5.2.0: the spread from the potentials agrees with the spread over
+    many replicates, from the same draws of the distances."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(4000, 3))
+
+    def shifted(n, g):
+        return g.normal(size=(n, 3)) + np.array([1.0, 0.0, 0.0])
+
+    def scaled(n, g):
+        return 1.6 * g.normal(size=(n, 3))
+    plain = cg.paired_pilot(X, shifted, scaled, n=120, n_rep=120, seed=1)
+    pot = cg.paired_pilot(X, shifted, scaled, n=120, n_rep=120, seed=1, potentials=True)
+    assert plain.sd_potentials is None
+    assert np.allclose(plain.diffs, pot.diffs)
+    assert pot.sd_pair == pot.sd_potentials
+    assert 0.75 < pot.sd_pair / plain.sd_pair < 1.35
+    assert pot.mdd == pytest.approx(pot.multiplier * pot.sd_potentials)
+    assert pot.sd_pair_ci90() == plain.sd_pair_ci90()
+    # ten replicates of the potentials are steadier than ten differences
+    few = [cg.paired_pilot(X, shifted, scaled, n=120, n_rep=10, seed=s, potentials=True)
+           for s in range(12)]
+    assert np.std([p.sd_potentials for p in few]) < np.std([p.diffs.std(ddof=1) for p in few])

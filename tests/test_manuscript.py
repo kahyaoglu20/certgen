@@ -37,12 +37,18 @@ def test_source_is_ascii(tex):
     assert all(ord(c) < 128 for c in tex)
 
 
-def test_software_version_matches_the_package(tex):
+def test_versions_are_stated_consistently(tex):
+    # the manuscript in paper/ is the published preprint, which can be older
+    # than the software; CITATION.cff names the version of each
     import certgen
     with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
         pyproject = re.search(r'^version = "([^"]+)"', fh.read(), re.M).group(1)
-    stated = re.search(r"\(version (\d+\.\d+\.\d+)\)", tex).group(1)
-    assert stated == pyproject == certgen.__version__
+    with open(os.path.join(ROOT, "CITATION.cff"), encoding="utf-8") as fh:
+        cff = fh.read()
+    software = re.search(r"^version: (\S+)", cff, re.M).group(1)
+    preprint = re.search(r"^  version: (\S+)", cff, re.M).group(1)
+    assert software == pyproject == certgen.__version__
+    assert re.search(r"\(version (\d+\.\d+\.\d+)\)", tex).group(1) == preprint
 
 
 def _cited_keys(tex):

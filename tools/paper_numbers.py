@@ -1571,20 +1571,27 @@ def certify_section():
     }
 
 
+# added in 5.2.0, after the manuscript in paper/ (5.1.0): the statements of
+# Theorems 1 and 2 (theorem_1_*, theorem_2_* and section_5_3_repeated_rows,
+# each on the three standard axioms) and their four modules
+LATER_STATEMENTS, LATER_MODULES = 18, 4
+
+
 def formal_section():
     """The Lean developments (Section 10 and Appendix C)."""
     br = load("lean_bridge_build.json")
     ps = br["paper_statements"]
     assert ps["names"] == ps["pinned"]
-    classical = ps["axioms"]["propext, Classical.choice, Quot.sound"]
+    pinned = ps["pinned"] - LATER_STATEMENTS
+    classical = ps["axioms"]["propext, Classical.choice, Quot.sound"] - LATER_STATEMENTS
     core = load("lean_build.json")
     assert core["status"] == "clean" and core["warnings"] == 0
     return {
         "lean_core_pinned": str(core["pinned_results"]),
-        "lean_bridge_modules": str(len(br["modules"])),
-        "lean_statements": str(ps["pinned"]),
+        "lean_bridge_modules": str(len(br["modules"]) - LATER_MODULES),
+        "lean_statements": str(pinned),
         "lean_statements_classical": str(classical),
-        "lean_statements_fewer": word(ps["pinned"] - classical),
+        "lean_statements_fewer": word(pinned - classical),
     }
 
 

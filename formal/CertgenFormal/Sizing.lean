@@ -7,7 +7,7 @@ Two things are formalised here.
 
 **Proposition 11 (sensitivity of the prescription).** The certgen sizing
 rule inverts a fitted power law `floor(n) = C * n^(-1/d_eff)` to obtain
-`n*(phi) = (C/phi)^d_eff` (the paper's `n†(f)`, §5.3). The paper states
+`n*(phi) = (C/phi)^d_eff` (the paper's `n†(f)`, Appendix C.2). The paper states
 the sensitivity of `n*` to the fitted pair in derivative form (proved as
 such over the reals in `bridge/BridgeDesign.lean`). In *logarithmic
 coordinates* the same content is exact rather than first-order, and needs
@@ -146,7 +146,7 @@ This is the exact form of the elasticity statement: the elasticity of
 `log n*` itself, which is why a fixed relative error in the fitted exponent
 is more expensive the further the target lies from the fitted grid. It is
 the mechanism behind the growth of the interval widths with the distance
-of the target from the grid (§5.3). -/
+of the target from the grid (Appendix C.2). -/
 theorem log_required_perturb_exponent (f : FloorFit α) (delta : α) :
     ({ f with dEff := f.dEff * (1 + delta) } : FloorFit α).logRequiredRaw
       = f.logRequiredRaw * (1 + delta) := by

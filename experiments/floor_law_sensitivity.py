@@ -1,5 +1,5 @@
 """Sensitivity of the benchmark floor laws to their weights and to the level
-statistic (Section 3.7, Appendix B.9; release 5.1.0).
+statistic (Section 3.7, Appendix C.6; release 5.1.0).
 
 Definition 2 fits log f(n) on log n by weighted least squares with weights
 f(n)^2 / s(n)^2, where f(n) is the median and s(n) the standard deviation of

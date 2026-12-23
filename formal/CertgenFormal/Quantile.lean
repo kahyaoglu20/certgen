@@ -25,7 +25,7 @@ Results:
   `z_{1−α/2}` term alone, sits at fifty percent power up to the `α/2`
   slack of the far tail: `1/2 ≤ power ≤ 1/2 + α/2`.
 * `severity_lower` / `severity_upper` -- the deterministic core of the
-  severity statement of §5.3: below the critical effect the power stays
+  severity statement of Appendix C.2: below the critical effect the power stays
   essentially at one half; at it, it crosses one half. What the gate detects
   at a given drift is then a measurement, not a theorem.
 -/

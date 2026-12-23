@@ -39,7 +39,8 @@ NETWORK = {"benchmark_diagnostics.py", "benchmark_floor_laws.py", "bounded_bound
            "benchmark_sources.py", "prescription_validation.py",
            "resolution_atlas.py", "statistic_baselines.py",
            "statistic_comparison.py", "tail_index.py", "trained_generators.py",
-           "variance_rule.py"}
+           "trained_generators_more.py",
+           "unbalanced_design.py", "variance_rule.py"}
 # experiments that take five minutes or more of processor time
 SLOW = {"affine_moments.py", "centred_estimators.py", "copula_examples.py",
         "curvature_test_power.py", "specification_null_tails.py",
@@ -49,7 +50,9 @@ SLOW = {"affine_moments.py", "centred_estimators.py", "copula_examples.py",
         "plan_pullback_cost.py", "prescription_validation.py", "regime_laws.py",
         "same_law_calibration.py", "severity.py", "skill_scale.py",
         "statistic_baselines.py", "statistic_comparison.py", "statistical_term.py",
-        "trained_generators.py", "variance_rule.py", "variance_rule_high_dim.py"}
+        "trained_generators.py", "trained_generators_more.py",
+        "unbalanced_design.py", "variance_bound.py",
+        "variance_rule.py", "variance_rule_high_dim.py"}
 # experiments that keep their measured cells in their artifact; the copy
 # reuses them unless --fresh is given (from scratch the reference tables take
 # about 1.5 processor hours, the benchmark floor laws about 15, the
@@ -66,7 +69,8 @@ STAGE = {"half_fit_ranges.py": 1, "severity.py": 1, "interval_coverage.py": 1,
          "statistic_baselines.py": 1, "floor_law_sensitivity.py": 1,
          "variance_rule.py": 2, "trained_generators.py": 2,
          "prescription_validation.py": 2,
-         "bounded_bound.py": 3}
+         "bounded_bound.py": 3, "unbalanced_design.py": 3,
+         "rows_needed.py": 3, "trained_generators_more.py": 3}
 # experiments whose artifact records wall times: they run last and alone,
 # since their times describe an otherwise idle machine
 TIMED = {"plan_pullback_cost.py", "ot_cost_laws.py"}

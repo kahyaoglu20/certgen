@@ -18,16 +18,20 @@
     "BridgeSkill",
     "BridgeEmpirical",
     "BridgeConcentration",
+    "BridgeUnequal",
+    "BridgeVariance",
+    "BridgeNullGeometry",
+    "BridgeNullRate",
     "BridgePaper"
   ],
   "paper_statements": {
-    "names": 88,
-    "pinned": 88,
+    "names": 106,
+    "pinned": 106,
     "axioms": {
       "none": 5,
-      "propext, Classical.choice, Quot.sound": 82,
+      "propext, Classical.choice, Quot.sound": 100,
       "propext, Quot.sound": 1
     }
   },
-  "code_sha256": "f72c734a58c0cf7124cb4425f6ae5ae0b1657c069180877057d77687c1f58387"
+  "code_sha256": "bd9818db47cf5b6f1edc37f684236b7e76273ffdb9b9f47f1e03e8e6223b6ded"
 }

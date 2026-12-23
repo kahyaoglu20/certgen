@@ -1,5 +1,5 @@
 """Calibration of the bootstrap null of the specification tests on heavy-tailed,
-discrete and mixed laws (Section 3.7, Appendix B.9; release 5.1.0).
+discrete and mixed laws (Section 3.7, Appendix C.6; release 5.1.0).
 
 The parametric bootstrap of certgen.fit_floor_law draws independent normal
 errors on log f(n) at every grid size, with the standard error se_log(n) of
@@ -18,7 +18,7 @@ Laws (all with N = 8000 rows, standardised, the protocol of that experiment):
 independent Student-t(3) and lognormal marginals in d = 6 and three binary
 with three Gaussian columns (laws of the calibration study, Appendix B.3),
 and four five-level integer-coded columns (625 atoms; a law of the rate
-regimes, Appendix B.8). Reported per law:
+regimes, Appendix C.5). Reported per law:
 rejection rates of both tests at the nominal 5% on the full grid
 (125, ..., 4000) and on the grid ending at N/8, where kappa is close to one;
 the mean of q and its spread across pools against the null's, on both grids.

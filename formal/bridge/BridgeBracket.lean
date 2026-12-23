@@ -43,6 +43,10 @@ couplings.
   `o_P(σ)`; an error that is `o(n^{-1/2})` in `L²` (Lemma 1 (ii)) is.
   Proposition 9 (iii), for laws on a bounded set, is in
   `BridgeConcentration.lean`.
+
+In the asymptotic statements the statistic at size `n` lives on a probability
+space `Ω n` of its own, so that finite spaces that grow with `n` are models;
+a single space for all sizes is the special case of a constant sequence.
 -/
 
 open Filter Topology
@@ -480,8 +484,9 @@ for all large `n`, which holds when `Φ(-z) = α` because `Φ` is continuous.
 Then the probability of declaring `W₂(P, Q) < δ₀`, that is of
 `D ≤ δ₀² - z σ̂`, is at most `α + η` for all large `n`, for every `η > 0`:
 the test has asymptotic level `α`. -/
-theorem equivalence_asymptotic_level {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 : δ₀ ≤ W)
-    (hz : 0 ≤ z) (D σh : ℕ → Ω → ℝ) (σ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+theorem equivalence_asymptotic_level {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 : δ₀ ≤ W)
+    (hz : 0 ≤ z) (D σh : (n : ℕ) → Ω n → ℝ) (σ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
     (hup : ∀ n, W ^ 2 ≤ Expect.E (D n))
     (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
       prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
@@ -515,8 +520,9 @@ theorem equivalence_asymptotic_level {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (h
 hypotheses of `equivalence_asymptotic_level`, the probability that
 `(D + z σ̂)^{1/2}` falls below `W₂(P, Q)` is at most `α + η` for all large
 `n`, for every `η > 0`: the coverage is asymptotically at least `1 - α`. -/
-theorem upper_bound_asymptotic_coverage {W z α : ℝ} (hz : 0 ≤ z)
-    (D σh : ℕ → Ω → ℝ) (σ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+theorem upper_bound_asymptotic_coverage {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {W z α : ℝ} (hz : 0 ≤ z)
+    (D σh : (n : ℕ) → Ω n → ℝ) (σ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
     (hup : ∀ n, W ^ 2 ≤ Expect.E (D n))
     (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
       prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
@@ -559,8 +565,9 @@ hypotheses of `equivalence_asymptotic_level` and if `(ĝ - g)/σ → 0` in
 probability, the test that declares `W₂(P, Q) < δ₀` when
 `D² - ĝ ≤ δ₀² - z σ̂` does so with probability at most `α + η` for all large
 `n`, for every `η > 0`: it has asymptotic level `α`. -/
-theorem debiased_asymptotic_level {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 : δ₀ ≤ W) (hz : 0 ≤ z)
-    (D σh gh : ℕ → Ω → ℝ) (σ g : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+theorem debiased_asymptotic_level {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 : δ₀ ≤ W) (hz : 0 ≤ z)
+    (D σh gh : (n : ℕ) → Ω n → ℝ) (σ g : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
     (hexact : ∀ n, Expect.E (D n) - g n = W ^ 2)
     (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
       prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
@@ -618,8 +625,9 @@ theorem debiased_asymptotic_level {W δ₀ z α : ℝ} (hδ : 0 ≤ δ₀) (hH0 
 and the floors are `φ n` and `λ² φ n` (Corollary 1), the geometric correction
 `g n = (φ n · λ² φ n)^{1/2}` is exact, and the debiased test with estimated
 floors `ĝ` has asymptotic level `α` when `(ĝ - g)/σ → 0` in probability. -/
-theorem debiased_asymptotic_level_family {W δ₀ z α l : ℝ} (hl : 0 ≤ l) (hδ : 0 ≤ δ₀)
-    (hH0 : δ₀ ≤ W) (hz : 0 ≤ z) (D σh gh : ℕ → Ω → ℝ) (σ φ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
+theorem debiased_asymptotic_level_family {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    {W δ₀ z α l : ℝ} (hl : 0 ≤ l) (hδ : 0 ≤ δ₀)
+    (hH0 : δ₀ ≤ W) (hz : 0 ≤ z) (D σh gh : (n : ℕ) → Ω n → ℝ) (σ φ : ℕ → ℝ) (hσ : ∀ n, 0 < σ n)
     (hφ : ∀ n, 0 ≤ φ n) (hmean : ∀ n, Expect.E (D n) = W ^ 2 + l * φ n)
     (hnorm : ∀ η > 0, ∃ ε > 0, ∀ᶠ n in atTop,
       prb (fun ω => (D n ω - Expect.E (D n)) / σ n ≤ -z + ε) ≤ α + η)
@@ -640,7 +648,8 @@ theorem debiased_asymptotic_level_family {W δ₀ z α l : ℝ} (hl : 0 ≤ l) (
 standard deviation `σ n` of `D²` satisfies `n σ² → s > 0` and the estimated
 correction has `n E (ĝ - g)² → 0` (Lemma 1 (ii) for `p ≥ 5`), then
 `(ĝ - g)/σ → 0` in probability, the hypothesis `hfloor` above. -/
-theorem floor_error_of_L2 (gh : ℕ → Ω → ℝ) (g σ : ℕ → ℝ) {s : ℝ} (hs : 0 < s)
+theorem floor_error_of_L2 {Ω : ℕ → Type*} [∀ n, Expectation ℝ (Ω n)]
+    (gh : (n : ℕ) → Ω n → ℝ) (g σ : ℕ → ℝ) {s : ℝ} (hs : 0 < s)
     (hσ : ∀ n, 0 < σ n) (hσlim : Tendsto (fun n : ℕ => (n : ℝ) * σ n ^ 2) atTop (𝓝 s))
     (hL2 : Tendsto (fun n : ℕ => (n : ℝ) * Expect.E (fun ω => (gh n ω - g n) ^ 2)) atTop
       (𝓝 0)) :

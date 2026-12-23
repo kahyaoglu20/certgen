@@ -13,7 +13,7 @@ a guarantee larger than the quantity it bounds says nothing.
 Two results are proved here.
 
 * `vacuous_of_statistical_exceeds` is the first part of Proposition 12 of
-  the certgen paper (§9.2), with the trivial scale the exact distance `τ`
+  the certgen paper (Appendix D.2), with the trivial scale the exact distance `τ`
   of the constant generator T0. It is one line, and it is stated with the
   antecedent on the *statistical term*.
 

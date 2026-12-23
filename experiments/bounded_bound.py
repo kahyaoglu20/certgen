@@ -1,6 +1,6 @@
 """The finite-sample upper confidence bound of Proposition 9 (iii) against the
 asymptotic one of Proposition 9 (i), on the trained generators of Section 8
-(Appendix B.14; release 5.1.0).
+(Appendix B.8; release 5.1.0).
 
 For laws on a set of diameter R, (D^2 + R^2 (log(1/alpha)/n)^{1/2})^{1/2} is
 an upper confidence bound for W2(P, Q) with coverage at least 1 - alpha for

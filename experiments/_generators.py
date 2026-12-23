@@ -85,7 +85,10 @@ def fit(kind: str, X_train: np.ndarray, seed: int) -> dict:
     t0 = time.perf_counter()
     Z = normal_scores(X_train)
     if kind == "copula":
-        R = np.corrcoef(Z, rowvar=False)
+        # a column constant in the training rows has no correlation (release 5.2.0)
+        keep = Z.std(0) > 1e-12
+        R = np.eye(Z.shape[1])
+        R[np.ix_(keep, keep)] = np.corrcoef(Z[:, keep], rowvar=False)
         m = {"chol": np.linalg.cholesky(R + 1e-9 * np.eye(len(R)))}
     elif kind == "gmm":
         m = _fit_gmm(Z, seed)

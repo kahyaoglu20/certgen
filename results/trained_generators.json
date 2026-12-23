@@ -69833,8 +69833,56 @@
     "q90": 0.48810737851151953,
     "max": 0.5438856100878918
    }
-  ]
+  ],
+  "near_threshold": {
+   "window": [
+    0.8,
+    1.25
+   ],
+   "half_evaluations": 430,
+   "mean_predicted_power": 0.7876340018681353,
+   "mean_observed_power": 0.8060465116279071,
+   "by_cell": {
+    "letter:E1": {
+     "half_evaluations": 92,
+     "mean_predicted_power": 0.7786614179177087,
+     "mean_observed_power": 0.9853260869565218
+    },
+    "census-income:E1": {
+     "half_evaluations": 176,
+     "mean_predicted_power": 0.780802008529448,
+     "mean_observed_power": 0.7906249999999999
+    },
+    "adult:E1": {
+     "half_evaluations": 162,
+     "mean_predicted_power": 0.8001519558869509,
+     "mean_observed_power": 0.7209876543209875
+    }
+   }
+  },
+  "declared_far": {
+   "from_multiple": 2.0,
+   "half_evaluations": 1034,
+   "mean_predicted_power": 0.9999932668796129,
+   "mean_observed_power": 0.9983558994197291,
+   "share_of_declared": 0.5625680087051143
+  },
+  "declared_predicted_power": 0.980774650440562,
+  "second_stage": {
+   "sizes": [
+    1000,
+    2000,
+    4000
+   ],
+   "half_evaluations": 3240,
+   "mean_abs_power_error": {
+    "pilot_T1": 0.0632208015322637,
+    "potentials_1": 0.06781762705548822,
+    "potentials_10": 0.046495154310338835,
+    "sd_10": 0.05726937992640512
+   }
+  }
  },
  "elapsed_s": 339.1,
- "analysis_elapsed_s": 6.6
+ "analysis_elapsed_s": 12.5
 }

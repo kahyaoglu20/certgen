@@ -132,3 +132,73 @@ def test_unbiased_statistics_have_no_floor_law():
     X = cg.data.gaussian_copula(800, 4, seed=2)
     with pytest.raises(ValueError):
         cg.fit_floor_law(X, metric="mmd", n_rep=4)
+
+
+# ---------------------------------------------------------------- release 5.2.0
+
+def test_w2_squared_multiple_is_the_transport_cost():
+    """Against the linear program over couplings of n and m = K n points."""
+    from scipy.optimize import linprog
+    from scipy.spatial.distance import cdist
+    rng = np.random.default_rng(0)
+    for n, K in ((3, 1), (4, 2), (3, 4)):
+        X, Y = rng.normal(size=(n, 2)), rng.normal(size=(K * n, 2)) + 0.3
+        C, m = cdist(X, Y, "sqeuclidean"), K * n
+        A = np.vstack([np.kron(np.eye(n), np.ones(m)), np.kron(np.ones(n), np.eye(m))])
+        lp = linprog(C.ravel(), A_eq=A, b_eq=np.r_[np.full(n, 1 / n), np.full(m, 1 / m)])
+        assert lp.fun == pytest.approx(cg.w2_squared_multiple(X, Y), rel=1e-8)
+        assert cg.w2_squared_multiple(Y, X) == cg.w2_squared_multiple(X, Y)
+    with pytest.raises(ValueError):
+        cg.w2_squared_multiple(np.zeros((4, 2)), np.zeros((6, 2)))
+
+
+def test_more_generated_rows_lower_the_distance_on_average():
+    """Theorem 2 (ii), exactly: the mean over the K blocks of the larger
+    sample is at least the distance to the whole of it."""
+    rng = np.random.default_rng(1)
+    X, Y = rng.normal(size=(40, 3)), 1.3 * rng.normal(size=(160, 3))
+    blocks = [cg.w2_squared(X, Y[k * 40:(k + 1) * 40]) for k in range(4)]
+    assert cg.w2_squared_multiple(X, Y) <= np.mean(blocks) + 1e-12
+
+
+def test_affine_identity_for_unequal_sizes():
+    """Theorem 2 (i): the identity of Proposition 2 for n against K n points."""
+    rng = np.random.default_rng(2)
+    X, Y, c = rng.normal(size=(30, 3)), rng.normal(size=(90, 3)), rng.normal(size=3)
+    v, lam = np.array([0.3, -0.2, 0.5]), 0.7
+    A, B = ((X - c) ** 2).sum(1).mean(), ((Y - c) ** 2).sum(1).mean()
+    want = (lam * cg.w2_squared_multiple(X, Y) + (1 - lam) * A + lam * (lam - 1) * B + v @ v
+            - 2 * v @ ((X.mean(0) - c) - lam * (Y.mean(0) - c)))
+    got = cg.w2_squared_multiple(X, c + v + lam * (Y - c))
+    assert got == pytest.approx(want, rel=1e-10)
+
+
+def test_one_moved_point_lowers_the_distance_by_at_most_the_potential():
+    """The inequality behind Theorem 1 (i), for every point and fresh row."""
+    from scipy.spatial.distance import cdist
+    rng = np.random.default_rng(3)
+    X, Y, new = rng.normal(size=(25, 2)), rng.normal(size=(25, 2)) + 0.5, rng.normal(size=(5, 2))
+    r = cg.w2_duals(X, Y)
+    u_new = (cdist(new, Y, "sqeuclidean") - r.v).min(1)
+    for i in range(25):
+        for k in range(5):
+            Xi = X.copy()
+            Xi[i] = new[k]
+            assert r.d2 - cg.w2_squared(Xi, Y) <= (r.u[i] - u_new[k]) / 25 + 1e-10
+
+
+def test_potential_variance_bound_dominates_the_variance():
+    """On a law with atoms, equal and different laws (Theorem 1 (i)); the
+    margin of three standard errors is that of the Monte Carlo ratio."""
+    rng = np.random.default_rng(4)
+    for q in (0.5, 0.25):
+        d2, V = [], []
+        for _ in range(250):
+            X, X2 = (rng.random((2, 40, 3)) < 0.5).astype(float)
+            Y, Y2 = (rng.random((2, 40, 3)) < q).astype(float)
+            d2.append(cg.w2_squared(X, Y))
+            V.append(cg.potential_variance_bound(X, Y, X2, Y2))
+        ratio = np.mean(V) / np.var(d2, ddof=1)
+        assert ratio > 1 - 3 * np.sqrt(2 / 250)
+    with pytest.raises(ValueError):
+        cg.potential_variance_bound(X, Y, X[:0], Y2)

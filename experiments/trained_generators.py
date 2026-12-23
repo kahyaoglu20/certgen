@@ -1,4 +1,4 @@
-"""Validation of the design step on trained generators (Section 8, Appendix B.14).
+"""Validation of the design step on trained generators (Section 8, Appendix B.8).
 
 The design step states, before any model is trained, which differences
 between two generators a comparison with n rows per side resolves. This study
@@ -106,6 +106,7 @@ SCALE_ROWS = 20000
 EVAL_N = 1000
 EVAL_PERM = 99
 BOOT_DRAWS = 20000              # cluster bootstrap of the size (release 5.1.0)
+NEAR = (0.8, 1.25)              # window about the MDD (release 5.2.0)
 ALPHA, POWER = 0.05, 0.80
 Z_A = float(norm.ppf(1 - ALPHA / 2))
 MULT = float(Z_A + norm.ppf(POWER))
@@ -326,7 +327,10 @@ def analyse(raw, cells, selection):
                  # release 5.1.0: cross-fitted classification, replicate blocks
                  # of the size test, finite-pool corrected spreads
                  "declared_cf": [], "undeclared_cf": [], "size_blocks": [],
-                 "ratio_fpc": [], "clt_fpc": [], "ref_share": [], "by_class_pair": {}}
+                 "ratio_fpc": [], "clt_fpc": [], "ref_share": [], "by_class_pair": {},
+                 # release 5.2.0: (cell, |mean| / MDD, predicted, observed power)
+                 # of every half-evaluation
+                 "halves": []}
     for tag in cells:
         ms_groups = identity_groups(models(tag))
         cell = {"design": {}, "models": [], "pairs": [], "classes": {}, "evaluate": []}
@@ -412,6 +416,9 @@ def analyse(raw, cells, selection):
                     for h in (0, 1):
                         (pool_rows["declared_cf"] if decl[h]
                          else pool_rows["undeclared_cf"]).append(obs[h])
+                        q = abs(e[half[h]].mean()) / (MULT * s_pred)
+                        pool_rows["halves"].append((tag, float(q), float(pred[h]),
+                                                    float(obs[h])))
                     pool_rows["ratio_fpc"].append(sd_fpc / s_pred)
                     pool_rows["clt_fpc"].append(float(se.mean() / sd_fpc))
                     pool_rows["ref_share"].append(row["reference_share"])
@@ -534,7 +541,72 @@ def analyse(raw, cells, selection):
         {"cell": tag, "classes": cp, "pairs": len(v), "median": float(np.median(v)),
          "q90": float(np.quantile(v, 0.9)), "max": float(np.max(v))}
         for (tag, cp), v in sorted(pool_rows["by_class_pair"].items())]
+    # release 5.2.0. The mean power of the declared comparisons is dominated by
+    # differences far above the MDD, whose power is one under any reasonable
+    # rule. The rule is tested where |mean| is close to the MDD: predicted and
+    # observed power there, over all cells and by cell.
+    H = pool_rows["halves"]
+    q, pw, ob = (np.array([h[k] for h in H], float) for k in (1, 2, 3))
+    tg = np.array([h[0] for h in H])
+
+    def window(sel):
+        return {"half_evaluations": int(sel.sum()),
+                "mean_predicted_power": float(pw[sel].mean()),
+                "mean_observed_power": float(ob[sel].mean())}
+    near = (q >= NEAR[0]) & (q < NEAR[1])
+    S["near_threshold"] = {"window": list(NEAR), **window(near),
+                           "by_cell": {t: window(near & (tg == t)) for t in cells}}
+    S["declared_far"] = {"from_multiple": 2.0, **window(q >= 2.0),
+                         "share_of_declared": float((q >= 2.0).sum() / (q >= 1.0).sum())}
+    S["declared_predicted_power"] = float(pw[q >= 1.0].mean())
+    S["second_stage"] = second_stage(raw, cells, out)
     return out
+
+
+def second_stage(raw, cells, out):
+    """Exploratory (release 5.2.0): the spread extrapolated from n0 = 500 by
+    n^{-1/2}, taken from the trained models instead of the T1 pilot.
+
+    Three variants, all reported: the potentials of the first replicate, the
+    potentials averaged over the first ten, and the standard deviation of the
+    paired difference over the first ten. Each gives a predicted power for
+    every pair of distinct models at the larger sizes from the mean difference
+    on one half of the replicates; the error is against the rejection rate on
+    the other half. The replicates at n0 and at the larger sizes have
+    independent seeds."""
+    pairs = list(itertools.combinations(range(len(MODELS)), 2))
+    err = {k: [] for k in ("pilot_T1", "potentials_1", "potentials_10", "sd_10")}
+    for tag in cells:
+        c = out["cells"][tag]
+        same = {(p["a"], p["b"]) for p in c["pairs"] if p["type"] == "identical"}
+        data = {}
+        for n in N_GRID:
+            reps = sorted([r for r in raw["reps"] if r["tag"] == tag and r["n"] == n],
+                          key=lambda r: r["rep"])
+            data[n] = [np.array([r[k] for r in reps]) for k in ("d2", "var_v", "var_udiff")]
+        D0, V0, U0 = data[N0]
+        for n in N_GRID[1:]:
+            D2, Vv, Vud = data[n]
+            dz = c["design"][str(n)]
+            corr = np.sqrt(dz["phi2_P"] * np.array(
+                [m["by_n"][str(n)]["phi2_Q"] for m in c["models"]]))
+            for p, (a, b) in enumerate(pairs):
+                if (a, b) in same:
+                    continue
+                e = D2[:, a] - D2[:, b] - (corr[a] - corr[b])
+                rej = np.abs(e) > Z_A * np.sqrt((Vud[:, p] + Vv[:, a] + Vv[:, b]) / n)
+                w = U0[:, p] + V0[:, a] + V0[:, b]
+                s = {"pilot_T1": dz["s_pred"], "potentials_1": np.sqrt(w[0] / n),
+                     "potentials_10": np.sqrt(w[:10].mean() / n),
+                     "sd_10": (D0[:10, a] - D0[:10, b]).std(ddof=1) * np.sqrt(N0 / n)}
+                for h in (0, 1):
+                    fit = np.arange(REPS) % 2 == h
+                    m = abs(e[fit].mean())
+                    for k, sk in s.items():
+                        pr = norm.cdf(m / sk - Z_A) + norm.cdf(-m / sk - Z_A)
+                        err[k].append(abs(pr - rej[~fit].mean()))
+    return {"sizes": list(N_GRID[1:]), "half_evaluations": len(err["sd_10"]),
+            "mean_abs_power_error": {k: float(np.mean(v)) for k, v in err.items()}}
 
 
 def corrected_across_sizes(raw, tag, cell):
