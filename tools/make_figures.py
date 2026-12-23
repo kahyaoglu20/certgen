@@ -455,34 +455,36 @@ def _g_close(gx):
     gx.set_xlabel("$W_2(P, Q)$", fontsize=G_PT, labelpad=2.0)
 
 
-def _g_cert(gx):
-    lo, hi, s = 0.30, 0.82, 0.70
-    gx.plot([0.04, 1.0], [0.48, 0.48], color=GLYPH, lw=0.6)
-    gx.plot([lo, hi], [0.48, 0.48], color=BLUE, lw=3.0, alpha=0.30, solid_capstyle="butt")
-    for x in (lo, hi):
-        gx.plot([x, x], [0.34, 0.62], color=BLUE, lw=1.1)
-    gx.plot([s], [0.48], marker="D", color=INK, ms=3.4, mew=0)
-    gx.set_xlim(0, 1.05)
-    gx.set_ylim(0, 1.62)
-    gx.text(lo, 0.84, r"$\varphi/2$", color=BLUE, fontsize=G_PT, ha="center", va="bottom")
-    gx.text(hi, 0.84, r"$\varphi_2^{1/2}$", color=BLUE, fontsize=G_PT, ha="center", va="bottom")
-    gx.set_xlabel("$S$", fontsize=G_PT, labelpad=2.0)
+def _g_rows(gx):
+    """Real rows needed at K = 1, 2, 4 and 8 generated rows per real row, for a
+    reference share of 0.45 (schematic): 1 / S(K) of Theorem 2."""
+    rho, Ks = 0.45, (1, 2, 4, 8)
+    h = [rho + (1 - rho) / K for K in Ks]
+    gx.bar(range(4), h, width=0.62, color=[GRAY, BLUE, BLUE, BLUE],
+           alpha=0.85, linewidth=0)
+    gx.axhline(rho, color=INK, lw=0.7, ls=(0, (3, 2)))
+    gx.set_xlim(-0.6, 3.6)
+    gx.set_ylim(0, 1.25)
+    gx.set_xlabel("$K$", fontsize=G_PT, labelpad=2.0)
 
 
 def fig_overview():
     """The system of the paper: a design step on real data alone, the
-    evaluation of generated samples, and the certification of latent
-    generative models, over the evidence that supports them."""
+    evaluation of generated samples, and the gain from more generated than
+    real rows, over the evidence that supports them."""
     b, hb = _load("benchmark_floor_laws.json")
     t, ht = _load("trained_generators.json")
-    if b is None or t is None:
+    m, hm = _load("trained_generators_more.json")
+    if b is None or t is None or m is None:
         return None
     recs = b["records"]
     n_tables = len({r["source"] for r in recs})
     n_enc = len({r["dataset"].split(":")[1] for r in recs})
     P = t["protocol"]
     n_classes, n_seeds = len(P["generators"]["list"]), len(P["seeds"])
-    n_models = n_classes * n_seeds * len(P["cells"])
+    more = len({x["tag"].split(":")[0] + (":E1" if x["tag"].endswith(":E1") else ":mixed")
+                for x in m["training"]})             # one set of models per mixed table
+    n_models = n_classes * n_seeds * (len(P["cells"]) + more)
 
     W, H = TEXTWIDTH, 3.43
     fig = plt.figure(figsize=(W, H))
@@ -512,8 +514,8 @@ def fig_overview():
              ["permutation test", "of equality of laws;", "copying test"]),
             ("Closeness and skill", _g_close,
              [r"equivalence at $\delta_0$,", r"upper bound for $W_2$;", "skill against T0–T2"]),
-            ("Certification", _g_cert,
-             ["bracket for the", "statistical term,", "computed directly"]),
+            ("More generated rows", _g_rows,
+             ["$K$ per real row:", "lower bias, fewer", "real rows needed"]),
         ]),
     ]
     inside = []          # (text, card left, card right, card bottom, card top)
@@ -551,7 +553,7 @@ def fig_overview():
                 arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=0.8, mutation_scale=7.5,
                                 shrinkA=0, shrinkB=0))
     ax.text(xa + 0.10, (y_eval + ch + y_design) / 2,
-            r"fixes $n$, $\alpha$, $1-\beta$ and $\delta_0$ before any model is trained",
+            r"fixes $\alpha$, $1-\beta$, $\delta_0$ and a first $n$ before any model is trained",
             fontsize=7.3, color=MUTED, va="center", style="italic")
     # the evidence
     ax.plot([0.335, 0.335], [y_evid + 0.06, y_evid + h_evid - 0.06], color=AQUA, lw=2.2,
@@ -582,7 +584,8 @@ def fig_overview():
         if a0 < left + 0.06 or a1 > right - 0.06 or b0 < bottom + 0.04 or b1 > top - 0.04:
             raise ValueError(f"overview: {txt.get_text()!r} overflows its card")
     _save(fig, "fig_overview.pdf")
-    return {"benchmark_floor_laws.json": hb, "trained_generators.json": ht}
+    return {"benchmark_floor_laws.json": hb, "trained_generators.json": ht,
+            "trained_generators_more.json": hm}
 
 
 # --------------------------------------------------------------------------
@@ -756,7 +759,7 @@ def fig_resolution_atlas():
 
 
 def fig_prescription():
-    """The floor law beyond its fitting grid (Section 7.4), on the qualifying
+    """The floor law beyond its fitting grid (Appendix C.4), on the qualifying
     cells with rows outside their pools: (a) the law fitted on the grid and
     its extension, against the floor measured on the grid and, replicate by
     replicate, on rows outside the pool; (b) the calibrated 90% prescription
@@ -988,7 +991,7 @@ def fig_trained_generators():
 
 
 def fig_statistical_term():
-    """The statistical term against its bracket (Section 9.2)."""
+    """The statistical term against its bracket (Appendix D.2)."""
     a, h = _load("statistical_term.json")
     if a is None:
         return None
@@ -1041,7 +1044,7 @@ def fig_statistical_term():
 
 def fig_ppc_cost():
     """Where the time goes: each step of the exact output-space distance and
-    of the plan-pullback bound at the largest N (Appendix B.13)."""
+    of the plan-pullback bound at the largest N (Appendix D.7)."""
     a, h = _load("plan_pullback_cost.json")
     if a is None:
         return None

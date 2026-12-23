@@ -16,7 +16,7 @@ JMLR style.
 
 ```bash
 python tools/make_figures.py      # after a change to an artifact
-python tools/build_paper.py       # latexmk, or pdflatex + bibtex
+python tools/build_paper.py       # needs latexmk, or pdflatex and bibtex
 ```
 
 ## Numbers, references and figures

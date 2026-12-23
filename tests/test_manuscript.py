@@ -37,18 +37,12 @@ def test_source_is_ascii(tex):
     assert all(ord(c) < 128 for c in tex)
 
 
-def test_versions_are_stated_consistently(tex):
-    # the manuscript in paper/ is the published preprint, which can be older
-    # than the software; CITATION.cff names the version of each
+def test_software_version_matches_the_package(tex):
     import certgen
     with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
         pyproject = re.search(r'^version = "([^"]+)"', fh.read(), re.M).group(1)
-    with open(os.path.join(ROOT, "CITATION.cff"), encoding="utf-8") as fh:
-        cff = fh.read()
-    software = re.search(r"^version: (\S+)", cff, re.M).group(1)
-    preprint = re.search(r"^  version: (\S+)", cff, re.M).group(1)
-    assert software == pyproject == certgen.__version__
-    assert re.search(r"\(version (\d+\.\d+\.\d+)\)", tex).group(1) == preprint
+    stated = re.search(r"\(version (\d+\.\d+\.\d+)\)", tex).group(1)
+    assert stated == pyproject == certgen.__version__
 
 
 def _cited_keys(tex):
@@ -107,9 +101,10 @@ def test_section_structure(tex):
                         "Comparing Generators and Planning Sample Size",
                         "Reporting an Evaluation", "The Benchmark Study",
                         "Validation on Trained Generators",
-                        "What Finite Samples Allow One to Certify",
                         "Implementation and Formal Verification", "Discussion",
                         "Proofs", "Experimental Details",
+                        "The Floor Law as a Planning Tool",
+                        "What Finite Samples Allow One to Certify",
                         "Formal Statements and Their Lean Theorems"]
 
 
@@ -144,16 +139,18 @@ def test_pdf_embeds_every_font_and_has_no_type3():
 
 @pytest.mark.skipif(not _tool("pdftotext"), reason="pdftotext not installed")
 def test_pdf_numbering_of_formal_statements():
-    text = subprocess.run(["pdftotext", "-enc", "UTF-8", os.path.join(PAPER, "main.pdf"), "-"],
-                          capture_output=True, encoding="utf-8", errors="replace").stdout
-    text = re.sub(r"\s+", " ", text)   # pdftotext may put each word on a line
+    out = subprocess.run(["pdftotext", "-enc", "UTF-8", os.path.join(PAPER, "main.pdf"), "-"],
+                         capture_output=True, encoding="utf-8", errors="replace").stdout
+    text = re.sub(r"\s+", " ", out)   # pdftotext may put each word on a line
 
     def stated(kind, k):
         return re.search(rf"{kind} {k} \(", text) is not None
+    # the names of the Lean theorems carry these numbers
     assert all(stated("Proposition", k) for k in range(1, 14))
-    assert all(stated("Corollary", k) for k in (1, 2))
-    assert all(stated("Lemma", k) for k in (1, 2))
-    assert not (stated("Proposition", 14) or stated("Corollary", 3) or stated("Lemma", 3))
+    assert all(stated("Theorem", k) for k in (1, 2))
+    assert all(stated("Corollary", k) and stated("Lemma", k) for k in (1, 2))
+    assert not (stated("Proposition", 14) or stated("Theorem", 3)
+                or stated("Corollary", 3) or stated("Lemma", 3))
 
 
 def test_pdf_is_newer_than_its_sources():

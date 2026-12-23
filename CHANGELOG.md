@@ -2,11 +2,12 @@
 
 ## 5.2.0 — 2026-12-24
 
-A bound on the variance of the plug-in distance that holds at every sample
-size, the case of more generated than real rows, and a second study of trained
-generators, with their Lean proofs. No interface is removed and no earlier
-measurement changed. The manuscript in `paper/` is still the preprint of
-release 5.1.0 and does not describe these additions.
+Two theorems are added: a bound on the variance of the plug-in distance that
+holds at every sample size, and the case of more generated than real rows.
+The headline result of the study of trained generators is restated where the
+sizing rule is actually tested, near its threshold. Prior work on
+equivalence testing with this distance, and on the bias of minimising it, is
+now cited. No interface is removed and no earlier measurement changed.
 
 ### Library
 
@@ -16,6 +17,57 @@ release 5.1.0 and does not describe these additions.
   potentials, for a short pilot on trained models.
 - **`w2_squared_multiple`** and **`real_rows_saving`** (new): the exact
   distance between n and K n rows, and the saving in real rows of Theorem 2.
+
+### Manuscript
+
+- **Theorem 1** (Section 3.9): Var D² is bounded by the spread of the
+  empirical dual potentials at every n and for every law with fourth moments;
+  an upper confidence bound without normality; and, for densities bounded
+  above and below on a convex body, σ₀² ≤ (C/n)(φ₂(n) + (log n/n)^{2/p}).
+- **Theorem 2** (Section 5.3): with m generated rows against n real ones the
+  scalar-affine bias stays exact, the bias falls with m for every generator,
+  and the real rows needed fall by (ϱ + (1 − ϱ)/K)^{-1}.
+- **A second study of trained generators** (Section 8.3, Table 7): five more
+  tables with numeric columns and four tables with their categorical columns
+  in two encodings, 180 further models, under a protocol recorded before
+  training. The rule set from real data alone was calibrated on four of the
+  thirteen cells, too optimistic on six and undecided on three. The n^{-1/2}
+  extrapolation held on all sixteen cells; the pilot of two
+  independent-columns samples did not (0.11 to 13.8 times the spread of the
+  trained models). A pilot on the trained models lowered the error of the
+  predicted power by 36%, which confirms the exploratory finding of Section
+  8.2. The abstract, the introduction, Figure 1, the procedure of Section 6.3
+  and the discussion no longer say that a design from real data alone fixes n.
+- **Section 8.2**: the mean power 0.966 of the declared
+  comparisons is dominated by differences far above the threshold. Near it the
+  observed power was 0.81 (0.79 predicted), and 0.72 to 0.99 by table. An
+  exploratory re-analysis sizes the comparison from the trained models.
+- **Two applications move to appendices**: the floor law as a planning tool
+  (Section 5.3 of 5.1.0, Tables and Figures of Sections 7.2 and 7.4,
+  Appendices B.8 to B.13) is Appendix C, and the certificates of
+  latent-generative models (Section 9 of 5.1.0) are Appendix D. Nothing is
+  removed. Propositions 11 to 13 and Lemma 2 keep their numbers, so the names
+  of the Lean theorems hold. Sections 10 and 11 become 9 and 10, Appendix B.14
+  becomes B.8, and Appendix C, the Lean names, becomes E.
+- **The number of rows** (Section 7.3): the rows per side that
+  resolve half, a quarter and a tenth of the distance of the
+  independent-columns reference on each table, which the paper did not state
+  before; the cost of comparing several generators (Section 5.2); the number
+  of training runs a comparison of procedures needs (Section 8.2).
+- **Coverage** (Section 10): what the evidence does not cover, trained
+  generators of categorical columns and evaluations in feature space.
+- **Corrections**: the moment test of Proposition 8 is no longer called
+  distribution-free in the abstract and introduction (its critical value
+  depends on the law; its constants do not); the re-split variance, not its
+  standard deviation, is κ times that of the statistic; the potentials of
+  P against itself are constant, not quadratic, in the paper's convention;
+  the permutation p-values are stochastically larger than uniform.
+- **Related work**: Munk and Czado (1998) on testing similarity in the same
+  distance; Bellemare et al. (2017) on the bias of minimising a sample
+  Wasserstein loss; limit laws for semi-discrete transport and for laws of
+  low intrinsic dimension; Räisä et al. (2025) on current metrics.
+- **Graduation-project report** (`report/`, new): the manuscript in the format of the
+  course MAT 4901E of Istanbul Technical University, in Word and PDF.
 
 ### Evidence
 
@@ -34,11 +86,12 @@ release 5.1.0 and does not describe these additions.
 - `BridgeVariance.lean` (new): Theorem 1 (i) and (ii) for all `n` and `m`.
 - `BridgeNullGeometry.lean`, `BridgeNullRate.lean` (new): Theorem 1 (iii) with
   an explicit constant. Two elementary steps, volume computations and a
-  Chernoff bound, enter as hypotheses.
+  Chernoff bound, enter as hypotheses and are proved in the paper.
 - In the asymptotic statements of `BridgeBracket.lean` and `BridgeDesign.lean`
   the probability space may change with the sample size; a single space is a
   special case.
-- 106 named statements in 19 modules.
+- 106 named statements in 19 modules: every theorem, proposition, corollary
+  and lemma of the paper has a Lean proof.
 
 ## 5.1.0 — 2026-12-05
 

@@ -383,7 +383,7 @@ def regime_section():
 
 
 def statterm_section():
-    """The statistical term against its bracket (Section 9.2, B.12)."""
+    """The statistical term against its bracket (Appendix D.2, D.6)."""
     s = load("statistical_term.json")
     rows = s["rows"]
     frac = [1.0 / r["ratio_r_over_S"] for r in rows]       # dual lower bound / upper end
@@ -405,7 +405,7 @@ def statterm_section():
 
 
 def tables_section():
-    """Transfer of the isotropic reference tables to other laws (App. B.11)."""
+    """Transfer of the isotropic reference tables to other laws (Appendix D.5)."""
     sm = load("transfer_smooth_laws.json")["band_residual_summary"]
     fam = load("transfer_probe.json")["families"]
     lat = fam["lattice"]["band_range"] + fam["mixed_type"]["band_range"]
@@ -624,7 +624,7 @@ def highdim_results(r, gauss, dig):
 
 
 def ppc_vae_section():
-    """Tightness of the plan-pullback bounds on trained VAEs (Section 9.3)."""
+    """Tightness of the plan-pullback bounds on trained VAEs (Appendix D.3)."""
     s = load("plan_pullback_vae.json")["summary"]
     assert s["all_ppc_valid"] and s["all_direct_valid"]      # bounds, as the text says
     return {
@@ -639,7 +639,7 @@ def ppc_vae_section():
 
 def ppc_cost_section():
     """Cost of the plan-pullback bound against the exact output-space distance
-    (Section 9.3, App. B.13, Table tab:ppccost); the assertions are the claims
+    (Appendix D.3, Appendix D.7, Table tab:ppccost); the assertions are the claims
     of the text."""
     import re as _re
     a = load("plan_pullback_cost.json")
@@ -736,7 +736,7 @@ def ppc_cost_section():
 
 
 def pv_section():
-    """The floor law beyond its fitting grid (Sections 5.3, 7.4 and 11, letter F4):
+    """The floor law beyond its fitting grid (Appendix C.2 and C.4, letter F4):
     the floor measured on rows outside the pool against the fitted law, and the
     calibrated prescription interval against the size of the measurement, on the
     qualifying cells; the assertions are the claims of the text."""
@@ -839,7 +839,7 @@ def reporting_section():
 
 
 def copula_section():
-    """Worked examples on Gaussian copulas (Sections 2 and 4.5, App. B.9)."""
+    """Worked examples on Gaussian copulas (Sections 2 and 4.5, Appendix C.6)."""
     c = load("copula_examples.json")
     law, sl, ss = c["floor_law"]["law"], c["sliced_exponent"], c["sliced_same_law"]
     assert not law["admissible"]                                   # the text says so
@@ -857,7 +857,7 @@ def copula_section():
 
 
 def stress_section():
-    """Implementation checks through certgen.evaluate (Sections 4.4 and 5.2, App. B.9)."""
+    """Implementation checks through certgen.evaluate (Sections 4.4 and 5.2, Appendix C.6)."""
     s = load("stress_tests.json")
     mem, fresh = s["memorisation"]["memoriser_subset"], s["memorisation"]["fresh_draw"]
     assert not mem["valid"] and fresh["valid"]                 # the text says so
@@ -1099,7 +1099,7 @@ def _cells_tt(cells):
 
 def wls_section():
     """Sensitivity of the benchmark floor laws to the weights and the level
-    statistic (Section 3.7, Appendix B.9)."""
+    statistic (Section 3.7, Appendix C.6)."""
     d = load("floor_law_sensitivity.json")
     S = d["summary"]
     pub = {c["cell"]: c["qualifies_published"] for c in d["cells"]}
@@ -1164,7 +1164,7 @@ def _law_name(law):
 
 
 def spec_smooth_section():
-    """The specification tests end to end on smooth laws (App. B.9)."""
+    """The specification tests end to end on smooth laws (Appendix C.6)."""
     s = load("curvature_test_size.json")
     cells = {c["law"]: c for c in s["cells"]}
     iso = [cells[k] for k in ("gaussian_d3", "gaussian_d4", "gaussian_d6")]
@@ -1205,7 +1205,7 @@ TAIL_LAWS = {"t3_d6": "Student-$t_3$, $d = 6$", "lognormal_d6": "lognormal, $d =
 
 def spec_tails_section():
     """The bootstrap null of the specification tests on heavy-tailed, discrete
-    and mixed laws (Section 5.3, App. B.9)."""
+    and mixed laws (Appendix C.2, Appendix C.6)."""
     s = load("specification_null_tails.json")
     smooth = load("curvature_test_size.json")
     assert (s["N"], s["n_rep"], s["drift_boot"]) == \
@@ -1447,7 +1447,6 @@ def trained_section():
     })
     V, D = P["generators"]["vae"], P["generators"]["ddpm"]
     return {
-        "n_trained_cells": word(len(cells)),
         "trained_middle": P["selection"]["middle"],
         "trained_n_train": thousands(P["n_train"]),
         "trained_seeds": word(seeds),
@@ -1497,7 +1496,6 @@ def trained_section():
             + S["declared_unresolvable_cross_fitted"]["half_evaluations"]),
         # training against sampling variance
         "trained_vae_ratio": span(vae_hi, f1),
-        "trained_vae_ratio_max": f1(max(ratio["vae"])),
         "trained_vae_ratio_low": f2(min(ratio["vae"])),
         "trained_gmm_ratio": span(ratio["gmm"], f2),
         "trained_ddpm_ratio": f2(max(ratio["ddpm"])),
@@ -1529,11 +1527,11 @@ def trained_section():
 
 
 # --------------------------------------------------------------------------
-# Section 9: what finite samples allow one to certify
+# Appendix D: what finite samples allow one to certify
 
 def bounded_section():
     """The finite-sample bound of Proposition 9 (iii) against the asymptotic
-    one on the trained generators (Section 4.3, Appendix B.14)."""
+    one on the trained generators (Section 4.3, Appendix B.8)."""
     b = load("bounded_bound.json")
     P = load("trained_generators.json")["protocol"]
     assert b["n"] == max(P["n_grid"])         # the text: at n = trained_top_n
@@ -1571,27 +1569,307 @@ def certify_section():
     }
 
 
-# added in 5.2.0, after the manuscript in paper/ (5.1.0): the statements of
-# Theorems 1 and 2 (theorem_1_*, theorem_2_* and section_5_3_repeated_rows,
-# each on the three standard axioms) and their four modules
-LATER_STATEMENTS, LATER_MODULES = 18, 4
-
-
 def formal_section():
-    """The Lean developments (Section 10 and Appendix C)."""
+    """The Lean developments (Section 9 and Appendix E)."""
     br = load("lean_bridge_build.json")
     ps = br["paper_statements"]
     assert ps["names"] == ps["pinned"]
-    pinned = ps["pinned"] - LATER_STATEMENTS
-    classical = ps["axioms"]["propext, Classical.choice, Quot.sound"] - LATER_STATEMENTS
+    classical = ps["axioms"]["propext, Classical.choice, Quot.sound"]
     core = load("lean_build.json")
     assert core["status"] == "clean" and core["warnings"] == 0
     return {
         "lean_core_pinned": str(core["pinned_results"]),
-        "lean_bridge_modules": str(len(br["modules"]) - LATER_MODULES),
-        "lean_statements": str(pinned),
+        "lean_bridge_modules": str(len(br["modules"])),
+        "lean_statements": str(ps["pinned"]),
         "lean_statements_classical": str(classical),
-        "lean_statements_fewer": word(pinned - classical),
+        "lean_statements_fewer": word(ps["pinned"] - classical),
+    }
+
+
+def near_section():
+    """The rule near its threshold (Section 8, release 5.2.0)."""
+    S = load("trained_generators.json")["summary"]
+    N, F, E = S["near_threshold"], S["declared_far"], S["second_stage"]
+    by = {t: c["mean_observed_power"] for t, c in N["by_cell"].items()}
+    assert min(by, key=by.get) == "adult:E1" and max(by, key=by.get) == "letter:E1"
+    err = E["mean_abs_power_error"]
+    assert err["potentials_10"] < err["sd_10"] < err["pilot_T1"] < err["potentials_1"]
+    assert F["from_multiple"] == 2.0
+    return {
+        "near_n": str(N["half_evaluations"]),
+        "near_lo": f1(N["window"][0]), "near_hi": f2(N["window"][1]),
+        "near_obs": f2(N["mean_observed_power"]), "near_pred": f2(N["mean_predicted_power"]),
+        "near_letter": f2(by["letter:E1"]), "near_census": f2(by["census-income:E1"]),
+        "near_adult": f2(by["adult:E1"]),
+        "near_far_share": pct0(F["share_of_declared"]),
+        "near_decl_pred": f3(S["declared_predicted_power"]),
+        "second_pilot": f3(err["pilot_T1"]), "second_ten": f3(err["potentials_10"]),
+        "second_one": f3(err["potentials_1"]), "second_sd": f3(err["sd_10"]),
+    }
+
+
+VB_NAMES = {"cube1": "cube, $p = 1$", "cube2": "cube, $p = 2$", "cube3": "cube, $p = 3$",
+            "cube5": "cube, $p = 5$", "cube8": "cube, $p = 8$",
+            "gauss5": "Gaussian, $p = 5$", "bits4": "four fair bits",
+            "cube3_shift": "cube, translated", "gauss5_scale": "Gaussian, dilated",
+            "bits4_bias": "four bits, biased"}
+
+
+def variance_bound_section():
+    """Theorem 1 against measurement (Section 3.9, Appendix B)."""
+    r = load("variance_bound.json")
+    P, B, O = r["protocol"], r["bound"], {o["case"]: o for o in r["order"]}
+    ns = P["bound_ns"]
+    same = [c for c, (p, _, q) in P["cases"].items() if p == q]
+    get = {(b["case"], b["n"]): b for b in B}
+    assert all((b["bound_over_var"] - 1) / b["bound_over_var_se"] > -2 for b in B)
+    miss = {b["case"]: 0.0 for b in B}
+    for b in B:
+        miss[b["case"]] = max(miss[b["case"]], b["miss_cantelli"])
+    # the text: misses only for the uniform law on an interval
+    assert miss["cube1"] > 0 and all(v == 0 for c, v in miss.items() if c != "cube1")
+    cubes = ["cube1", "cube2", "cube3", "cube5", "cube8"]
+    for c in cubes[2:]:
+        assert O[c]["slope"] < O[c]["theorem_exponent"] - 3 * O[c]["slope_se"]
+    rows = []
+    for c in P["cases"]:
+        rows.append([VB_NAMES[c]] + [f1(get[c, n]["bound_over_var"]) for n in ns]
+                    + [f1(get[c, n]["plugin_over_var"]) for n in ns]
+                    + [f"${f2(O[c]['slope'])}$" if c in O else "---"])
+    k = len(ns)
+    header = (f" & \\multicolumn{{{k}}}{{c}}{{bound / variance}} & "
+              f"\\multicolumn{{{k}}}{{c}}{{plug-in / variance}} & \\\\\n"
+              f"\\cmidrule(lr){{2-{k + 1}}}\\cmidrule(lr){{{k + 2}-{2 * k + 1}}}\n"
+              "law & " + " & ".join(str(n) for n in ns) + " & "
+              + " & ".join(str(n) for n in ns) + " & slope")
+    table = "\n".join(["\\begin{tabular}{l" + "c" * (2 * k + 1) + "}", "\\toprule",
+                       header + " \\\\", "\\midrule"]
+                      + [" & ".join(x) + " \\\\" for x in rows[:len(same)]]
+                      + ["\\midrule"] + [" & ".join(x) + " \\\\" for x in rows[len(same):]]
+                      + ["\\bottomrule", "\\end{tabular}"])
+    return {
+        "vb_n_lo": str(min(ns)), "vb_n_hi": str(max(ns)),
+        "vb_ns": ", ".join(str(n) for n in ns), "vb_reps": str(P["bound_replicates"]),
+        "vb_same": span([b["bound_over_var"] for b in B if b["case"] in same], f1),
+        "vb_diff": span([b["bound_over_var"] for b in B if b["case"] not in same], f1),
+        "vb_se": span([b["bound_over_var_se"] for b in B], f2),
+        "vb_plug_min": f2(min(b["plugin_over_var"] for b in B)),
+        "vb_miss_max": pct1(max(miss.values())),
+        "vb_order_reps": thousands(P["order_replicates"]),
+        "vb_order_hi": thousands(max(P["order_ns"])),
+        "vb_slopes": ", ".join(f"${f2(O[c]['slope'])}$" for c in cubes),
+        "vb_exponents": ", ".join(f"${f2(O[c]['theorem_exponent'])}$" for c in cubes),
+        "vb_slope_se": f3(max(o["slope_se"] for o in r["order"])),
+        "vb_slope_bits": f"${f2(O['bits4']['slope'])}$",
+        "vb_factor": f2(P["cantelli"] / P["z"]),
+        "table_varbound": table,
+    }
+
+
+def unequal_section():
+    """More generated rows than real rows (Section 5.3, Appendix B)."""
+    u = load("unbalanced_design.json")
+    P, cells = u["protocol"], u["cells"]
+    Ks = P["ks"]
+    assert list(Ks) == [1, 2, 4]
+    D = np.array([c["mean_d2"] for c in cells])              # cell, model, K
+    assert (np.diff(D, axis=2) < 0).all()                    # falls for every model
+    pairs = [(c["tag"], p) for c in cells for p in c["pairs"]]
+    q = u["stored_saving_quantiles_10_50_90"]
+    rows, last = [], None
+    for tag, p in pairs:
+        rows.append([f"\\texttt{{{tag}}}" if tag != last else "",
+                     "--".join(GEN_NAMES[g] for g in p["pair"]), f2(p["reference_share"]),
+                     f2(p["sd_over_k1"][1]), f2(p["predicted"][1]),
+                     f2(p["sd_over_k1"][2]), f2(p["predicted"][2])])
+        last = tag
+    table = "\n".join(
+        ["\\begin{tabular}{llccccc}", "\\toprule",
+         " & & & \\multicolumn{2}{c}{$K = 2$} & \\multicolumn{2}{c}{$K = 4$} \\\\",
+         "\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
+         "cell & pair & $\\varrho$ & observed & predicted & observed & predicted \\\\",
+         "\\midrule"] + [" & ".join(x) + " \\\\" for x in rows]
+        + ["\\bottomrule", "\\end{tabular}"])
+    ob = u["observed_over_predicted"]["4"]
+    assert ob["median"] < 1                                  # "mostly larger than predicted"
+    assert (q["4"][1] - 1) > 0.5 * (q["limit"][1] - 1)       # "more than half of the saving"
+    return {
+        "ub_n": str(P["n_real"]), "ub_reps": str(P["replicates"]),
+        "ub_pairs": str(len(pairs)),
+        "ub_fall": pct_span((1 - D[:, :, -1] / D[:, :, 0]).ravel().tolist()),
+        "ub_obs4": span([p["sd_over_k1"][2] for _, p in pairs], f2),
+        "ub_ratio4": span([ob["min"], ob["max"]], f2),
+        "ub_ratio4_med": f2(ob["median"]),
+        "ub_stored": str(u["stored_pairs"]),
+        "ub_s2": f2(q["2"][1]), "ub_s4": f2(q["4"][1]), "ub_s8": f2(q["8"][1]),
+        "ub_slim": f2(q["limit"][1]),
+        "ub_slim_q": f"{f2(q['limit'][0])} and {f2(q['limit'][2])}",
+        "ub_sd_se": pct0(1 / np.sqrt(2 * (P["replicates"] - 1))),
+        "table_unequal": table,
+    }
+
+
+def more_table():
+    """The primary outcome on every cell of the two studies (Section 8.3)."""
+    r = load("trained_generators_more.json")
+    rows, last = [], None
+    names = {"original": "first study", "numeric": "further tables",
+             "mixed_E2oh": "all columns, standardised",
+             "mixed_E2roh": "all columns, normal scores"}
+    for o in r["outcomes"]:
+        if o["group"] != last:
+            if last is not None:
+                rows.append("\\addlinespace")
+            rows.append(f"\\multicolumn{{8}}{{l}}{{\\emph{{{names[o['group']]}}}}} \\\\")
+            last = o["group"]
+        few = o["half_evaluations"] < r["protocol"]["min_halves"]
+        e = o["power_error"]
+        rows.append(" & ".join([
+            f"\\texttt{{{o['cell']}}}", "T" if o["tail_flagged"] else "",
+            str(o["half_evaluations"]),
+            "---" if few else f2(o["predicted"]), "---" if few else f2(o["observed"]),
+            f2(o["sd_obs_over_pred_median"]), f3(e["pilot_T1"]), f3(e["potentials_10"])])
+            + " \\\\")
+    head = ("cell & tails & near & predicted & observed & spread & "
+            "error, pilot & error, models \\\\")
+    return "\n".join(["\\begin{tabular}{lccccccc}", "\\toprule", head, "\\midrule"]
+                     + rows + ["\\bottomrule", "\\end{tabular}"])
+
+
+def more_section():
+    """The second study of trained generators (Section 8.3, Appendix B.9)."""
+    r = load("trained_generators_more.json")
+    P, O = r["protocol"], r["outcomes"]
+    new = [o for o in O if o["group"] != "original"]
+    cells = {o["cell"]: o for o in O}
+    assert len(cells) == len(O)
+    by = {v: [o for o in new if o["verdict"] == v]
+          for v in ("calibrated", "low", "high", "undecided")}
+    assert not by["high"]                                     # "optimistic" or undecided
+    unfl = [o for o in new if not o["tail_flagged"]]
+    assert sorted(o["verdict"] for o in unfl) == ["low", "undecided"]
+    roh = [o for o in new if o["group"] == "mixed_E2roh"]
+    roh_dec = [o for o in roh if o["verdict"] != "undecided"]
+    assert all(o["verdict"] == "low" for o in roh_dec)
+    proxy = [o["decomposition"]["proxy"] for o in O]
+    extra = [o["decomposition"]["extrapolation"] for o in O]
+    dec = [o for o in O if o["decomposition"]["near_half_evaluations"] >= P["min_halves"]]
+    obs = {o["cell"]: o["decomposition"]["near_observed"] for o in dec}
+    bad = min(obs, key=obs.get)
+    ok = {c: v for c, v in obs.items() if c != bad}
+    assert bad == "electricity:E1" and min(ok.values()) >= 0.70
+    C = r["C_second_stage"]
+    e = C["mean_abs_power_error"]
+    assert C["confirmed"]
+    flips = {o["cell"]: o["sign_flips"] for o in O}
+    assert {c for c, v in flips.items() if v} == {"electricity:E1", "electricity:E2oh"}
+    train = {(c, g): v["train_over_sampling"] for grp in r["groups"].values()
+             for c, x in grp["cells"].items() for g, v in x["classes"].items()}
+    (tc, tg) = max(train, key=train.get)
+    assert tg == "vae" and tc == "census-income:E2roh"
+    shown = [c["cell"] for c in load("rows_needed.json")["rows"] if c["cell"] in cells
+             and (c["cell"] in load("benchmark_floor_laws.json")["summary"]["qualifying"]
+                  or c["cell"] in ("adult:E1", "census-income:E1"))]
+    prox_shown = [cells[c]["decomposition"]["proxy"] for c in shown]
+    n, k = len(P["n_grid"]), len({(m["gen"], m["seed"]) for m in r["training"]})
+    old = load("trained_generators.json")["protocol"]
+    units = sum(o["group"] == "numeric" for o in O) + len(P["levels"])
+    c13 = len(new)
+    solves = c13 * n * (2 * 2 * 40 + k * 10 + k * P["replicates"]) + c13 * k * 100
+    numeric = [o for o in O if o["group"] in ("original", "numeric")]
+    tables = {o["cell"].split(":")[0] for o in O}
+    return {
+        "table_more": more_table(),
+        "more_n_cells": str(c13), "more_all": str(len(O)),
+        "more_n_numeric": word(sum(o["group"] == "numeric" for o in O)),
+        "more_n_mixed": word(len(P["levels"])),
+        "more_n_mix_cells": word(sum(o["group"].startswith("mixed") for o in O)),
+        "more_num_total": word(len(numeric)), "more_tables": word(len(tables)),
+        "more_grid": ", ".join(thousands(x) for x in P["n_grid"]),
+        "more_top": thousands(max(P["n_grid"])),
+        "more_min_halves": str(P["min_halves"]),
+        "more_cal": word(len(by["calibrated"])), "more_low": word(len(by["low"])),
+        "more_und": word(len(by["undecided"])), "more_unfl": word(len(unfl)),
+        "more_roh_low": word(len(roh_dec)),
+        "more_roh_span": span([o["observed"] for o in roh_dec], f2),
+        "more_size": pct1_span([o["size_identical"] for o in new]),
+        "more_proxy_lo": f2(min(proxy)), "more_proxy_hi": f1(max(proxy)),
+        "more_extra": span(extra, f2),
+        "more_extra_pct": f"{int(np.ceil(100 * max(abs(x - 1) for x in extra)))}\\%",
+        "more_err_pilot": f3(e["pilot_T1"]), "more_err_ten": f3(e["potentials_10"]),
+        "more_err_drop": pct0(1 - e["potentials_10"] / e["pilot_T1"]),
+        "more_better": str(len(C["cells_improved"])),
+        "more_dec_span": span(list(ok.values()), f2), "more_dec_ok": str(len(ok)),
+        "more_dec_n": str(len(dec)), "more_dec_bad": bad, "more_dec_bad_val": f2(obs[bad]),
+        "more_elec_share": pct0(cells["electricity:E1"]["top_share"]),
+        "more_flips": str(sum(flips.values())),
+        "more_noflip": str(sum(v == 0 for v in flips.values())),
+        "more_train_cell": tc, "more_train_max": f1(train[tc, tg]),
+        "more_rows_n": word(len(shown)), "more_rows_proxy": span(prox_shown, f2),
+        "more_models": str(k * (units + len(old["cells"]))),
+        "more_solves": thousands(int(round(solves, -3))),
+    }
+
+
+def _sig2(x):
+    """Two significant digits, as an integer with thin spaces."""
+    e = int(np.floor(np.log10(x))) - 1
+    return thousands(int(round(x / 10 ** e) * 10 ** e)) if e > 0 else str(int(round(x)))
+
+
+def rows_needed_section():
+    """Rows, training runs and multiplicity (Sections 5.2, 7.3, 8.2)."""
+    r = load("rows_needed.json")
+    bench = load("benchmark_floor_laws.json")["summary"]
+    src = load("benchmark_sources.json")["sources"]
+    qual = set(bench["qualifying"])
+    cells = {c["cell"]: c for c in r["rows"]}
+    assert qual <= {c for c, v in cells.items() if v["defined"]}
+    trained = load("trained_generators.json")["protocol"]["cells"]
+    extra = [c for c in trained if c not in qual]
+    assert set(extra) == {"adult:E1", "census-income:E1"}
+    n_lo = min(load("resolution_atlas.json")["n_grid"])
+    shown = [c for c in cells if c in qual] + extra
+
+    def fmt(x):
+        return f"$<{n_lo}$" if x < n_lo else _sig2(x)
+
+    rows = [[f"\\texttt{{{c}}}"] + [fmt(cells[c]["rows"][f]) for f in ("0.5", "0.25", "0.1")]
+            + [thousands(src[c.split(":")[0]]["complete_rows"]), f1(cells[c]["size_spread"])]
+            for c in shown]
+    k = len(shown) - len(extra)
+    body = [" & ".join(x) + " \\\\" for x in rows]
+    table = "\n".join(["\\begin{tabular}{lrrrrr}", "\\toprule",
+                       "cell & $50\\%$ & $25\\%$ & $10\\%$ & rows of the table & spread \\\\",
+                       "\\midrule"] + body[:k] + ["\\midrule"] + body[k:]
+                      + ["\\bottomrule", "\\end{tabular}"])
+    q10 = [cells[c]["rows"]["0.1"] for c in qual]
+    q25 = [cells[c]["rows"]["0.25"] for c in qual]
+    assert min(q25) < n_lo <= min(q10)
+    assert cells["adult:E1"]["rows"]["0.1"] > src["adult"]["complete_rows"]
+    chk = [cells[c]["check_4000"] for c in shown if "check_4000" in cells[c]]
+    assert max(chk) < 1                                       # "err on the safe side"
+    runs = r["runs"]
+    rest = sorted((x for x in runs if not x["resolved_by_single_runs"]), key=lambda x: x["runs"])
+    last, mid = rest[-1], rest[:-1]
+    assert last["cell"] == "adult:E1" and set(last["classes"]) == {"copula", "gmm"}
+    assert last["runs"] > 900 > 10 * max(x["runs"] for x in mid)
+    mult = {p["generators"]: p["rows_factor"] for p in r["pairs"]}
+    return {
+        "table_rows": table, "rn_n_lo": str(n_lo),
+        "rn_q25_hi": _sig2(max(q25)), "rn_q10_lo": _sig2(min(q10)), "rn_q10_hi": _sig2(max(q10)),
+        "rn_adult_rank": _sig2(cells["adult:E1r"]["rows"]["0.1"]),
+        "rn_adult_raw": _sig2(cells["adult:E1"]["rows"]["0.1"]),
+        "rn_adult_rows": thousands(src["adult"]["complete_rows"]),
+        "rn_spread_max": f1(max(cells[c]["size_spread"] for c in shown)),
+        "rn_check": span(chk, f2),
+        "rn_mult4": f2(mult[4]), "rn_mult10": f2(mult[10]),
+        "rn_run_pairs": str(len(runs)), "rn_run_single": word(len(runs) - len(rest)),
+        "rn_run_mid": word(len(mid)),
+        "rn_run_range": f"{int(np.ceil(mid[0]['runs']))} to {int(np.ceil(mid[-1]['runs']))}",
+        "rn_run_inf": word(int(np.ceil(max(x["runs_unlimited_rows"] for x in mid)))),
+        "rn_run_max_floor": "900",
+        "n_qualifying_word": word(len(qual)),
     }
 
 
@@ -1602,7 +1880,8 @@ SECTIONS = (floor_section, knowntruth_section, centred_section, copula_section, 
             spec_smooth_section, spec_tails_section, benchmark_section, wls_section,
             halffit_section, atlas_section,
             interval_section,
-            trained_section, bounded_section, certify_section, formal_section)
+            trained_section, near_section, more_section, rows_needed_section, variance_bound_section, unequal_section,
+            bounded_section, certify_section, formal_section)
 
 
 def all_numbers() -> dict:
@@ -1620,22 +1899,22 @@ def all_numbers() -> dict:
 DESIGN_PARAMETERS = {
     "38": "exact assignment cost after y -> y^3 in the proof of Proposition 3 (App. A)",
     "50": "exact assignment cost after y -> y^3 in the proof of Proposition 3 (App. A)",
-    "0.05": "significance level; latent mean shift (App. B.13); share of variance (App. B.7)", "0.80": "power", "0.90": "interval level",
+    "0.05": "significance level; latent mean shift (Appendix D.7); share of variance (App. B.7)", "0.80": "power", "0.90": "interval level",
     "0.975": "normal quantile index", "0.5": "margin in floors; distance ratio",
     "1.5": "margin in floors", "0.25": "squared ratio", "0.6": "correlation",
     "0.159": "1/(2 pi), cited constant", "0.2": "exponent",
-    "4.0": "release 4.0.0, which added the Lean proofs", "5.1": "software version 5.1.0",
+    "4.0": "release 4.0.0, which added the Lean proofs", "5.2": "software version 5.2.0; version of an AI assistant named in the acknowledgments",
     "0.8": "correlation of the copula of the sliced exponents (App. B.6)",
     "64": "first grid point N/64",
     "512": "projections of sliced W2",
     "0.95": "threshold on R^2 of the floor-law fit",
     "95": "level of the Clopper-Pearson interval",
-    "0.1": "standard deviation of the decoder biases (App. B.13)",
-    "1.1": "scale of the second latent sample (App. B.13)",
+    "0.1": "standard deviation of the decoder biases (Appendix D.7)",
+    "1.1": "scale of the second latent sample (Appendix D.7)",
     "0.81": "scale ratio below which the report warns (lambda = 0.9)",
     "0.9": "correlation of the laws of Table 1 (Section 3.5, App. B.2)",
     "5.5": "version of an AI assistant named in the acknowledgments",
-    "5.2": "version of an AI assistant named in the acknowledgments",
+    "5.6": "version of an AI assistant named in the acknowledgments",
     "5.3": "version of an AI assistant named in the acknowledgments",
     "2026": "year named in the acknowledgments",
 }

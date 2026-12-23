@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 129,
-  "verified": 117,
+  "entries": 136,
+  "verified": 124,
   "manual": 12,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 117,
+  "consensus_agree": 124,
   "consensus_disagree": {},
-  "date": "2026-12-05"
+  "date": "2026-12-24"
  },
  "entries": [
   {
@@ -269,6 +269,94 @@
    }
   },
   {
+   "key": "austin2021",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2107.03006",
+    "title": "Structured Denoising Diffusion Models in Discrete State-Spaces",
+    "authors": [
+     {
+      "family": "Austin",
+      "given": "Jacob"
+     },
+     {
+      "family": "Johnson",
+      "given": "Daniel D."
+     },
+     {
+      "family": "Ho",
+      "given": "Jonathan"
+     },
+     {
+      "family": "Tarlow",
+      "given": "Daniel"
+     },
+     {
+      "family": "Berg",
+      "given": "Rianne van den"
+     }
+    ],
+    "year": "2021",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3181640983",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "austin2021",
+    "type": "inproceedings",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Austin",
+      "initials": "J"
+     },
+     {
+      "surname": "Johnson",
+      "initials": "DD"
+     },
+     {
+      "surname": "Ho",
+      "initials": "J"
+     },
+     {
+      "surname": "Tarlow",
+      "initials": "D"
+     },
+     {
+      "surname": "van den Berg",
+      "initials": "R"
+     }
+    ],
+    "et_al": false,
+    "title": "Structured denoising diffusion models in discrete state-spaces",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "34",
+    "pages": "17981--17993",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "bac2021",
    "verdict": "verified",
    "record": {
@@ -499,6 +587,110 @@
     "pages": "190--206",
     "doi": "10.1016/S0047-259X(03)00079-4",
     "arxiv": null
+   }
+  },
+  {
+   "key": "bellemare2017",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "1705.10743",
+    "title": "The Cramer Distance as a Solution to Biased Wasserstein Gradients",
+    "authors": [
+     {
+      "family": "Bellemare",
+      "given": "Marc G."
+     },
+     {
+      "family": "Danihelka",
+      "given": "Ivo"
+     },
+     {
+      "family": "Dabney",
+      "given": "Will"
+     },
+     {
+      "family": "Mohamed",
+      "given": "Shakir"
+     },
+     {
+      "family": "Lakshminarayanan",
+      "given": "Balaji"
+     },
+     {
+      "family": "Hoyer",
+      "given": "Stephan"
+     },
+     {
+      "family": "Munos",
+      "given": "R\u00e9mi"
+     }
+    ],
+    "year": "2017",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2619903301",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2017,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "bellemare2017",
+    "type": "misc",
+    "year": "2017",
+    "authors": [
+     {
+      "surname": "Bellemare",
+      "initials": "MG"
+     },
+     {
+      "surname": "Danihelka",
+      "initials": "I"
+     },
+     {
+      "surname": "Dabney",
+      "initials": "W"
+     },
+     {
+      "surname": "Mohamed",
+      "initials": "S"
+     },
+     {
+      "surname": "Lakshminarayanan",
+      "initials": "B"
+     },
+     {
+      "surname": "Hoyer",
+      "initials": "S"
+     },
+     {
+      "surname": "Munos",
+      "initials": "R"
+     }
+    ],
+    "et_al": false,
+    "title": "The Cramer distance as a solution to biased Wasserstein gradients",
+    "venue": "arXiv:1705.10743",
+    "volume": "",
+    "pages": "",
+    "doi": "",
+    "arxiv": "1705.10743"
    }
   },
   {
@@ -2435,6 +2627,81 @@
     "volume": "27",
     "pages": "",
     "doi": "10.1214/aop/1022677394",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "delbario2024",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.3150/23-bej1608",
+    "title": "Central limit theorems for semi-discrete Wasserstein distances",
+    "authors": [
+     {
+      "family": "del Barrio",
+      "given": "Eustasio"
+     },
+     {
+      "family": "Gonz\u00e1lez Sanz",
+      "given": "Alberto"
+     },
+     {
+      "family": "Loubes",
+      "given": "Jean-Michel"
+     }
+    ],
+    "year": "2024",
+    "venue": "Bernoulli",
+    "volume": "30",
+    "issue": "1",
+    "page": "554-580"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4221138541",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2023,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "delbario2024",
+    "type": "article",
+    "year": "2024",
+    "authors": [
+     {
+      "surname": "del Barrio",
+      "initials": "E"
+     },
+     {
+      "surname": "Gonzalez-Sanz",
+      "initials": "A"
+     },
+     {
+      "surname": "Loubes",
+      "initials": "JM"
+     }
+    ],
+    "et_al": false,
+    "title": "Central limit theorems for semi-discrete Wasserstein distances",
+    "venue": "Bernoulli",
+    "volume": "30",
+    "pages": "554--580",
+    "doi": "10.3150/23-BEJ1608",
     "arxiv": null
    }
   },
@@ -4732,6 +4999,94 @@
    }
   },
   {
+   "key": "hoogeboom2021",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2102.05379",
+    "title": "Argmax Flows and Multinomial Diffusion: Learning Categorical Distributions",
+    "authors": [
+     {
+      "family": "Hoogeboom",
+      "given": "Emiel"
+     },
+     {
+      "family": "Nielsen",
+      "given": "Didrik"
+     },
+     {
+      "family": "Jaini",
+      "given": "Priyank"
+     },
+     {
+      "family": "Forr\u00e9",
+      "given": "Patrick"
+     },
+     {
+      "family": "Welling",
+      "given": "Max"
+     }
+    ],
+    "year": "2021",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3169403647",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "hoogeboom2021",
+    "type": "inproceedings",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Hoogeboom",
+      "initials": "E"
+     },
+     {
+      "surname": "Nielsen",
+      "initials": "D"
+     },
+     {
+      "surname": "Jaini",
+      "initials": "P"
+     },
+     {
+      "surname": "Forre",
+      "initials": "P"
+     },
+     {
+      "surname": "Welling",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "Argmax flows and multinomial diffusion: learning categorical distributions",
+    "venue": "Advances in Neural Information Processing Systems",
+    "volume": "34",
+    "pages": "12454--12465",
+    "doi": "",
+    "arxiv": null
+   }
+  },
+  {
    "key": "hope1968",
    "verdict": "verified",
    "record": {
@@ -4862,6 +5217,89 @@
     "volume": "60",
     "pages": "824--846",
     "doi": "10.1214/23-AIHP1369",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "hundrieser2024b",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.3150/23-bej1697",
+    "title": "A unifying approach to distributional limits for empirical optimal transport",
+    "authors": [
+     {
+      "family": "Hundrieser",
+      "given": "Shayan"
+     },
+     {
+      "family": "Klatt",
+      "given": "Marcel"
+     },
+     {
+      "family": "Munk",
+      "given": "Axel"
+     },
+     {
+      "family": "Staudt",
+      "given": "Thomas"
+     }
+    ],
+    "year": "2024",
+    "venue": "Bernoulli",
+    "volume": "30",
+    "issue": "4",
+    "page": "2846-2877"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4401147959",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2024,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "hundrieser2024b",
+    "type": "article",
+    "year": "2024",
+    "authors": [
+     {
+      "surname": "Hundrieser",
+      "initials": "S"
+     },
+     {
+      "surname": "Klatt",
+      "initials": "M"
+     },
+     {
+      "surname": "Munk",
+      "initials": "A"
+     },
+     {
+      "surname": "Staudt",
+      "initials": "T"
+     }
+    ],
+    "et_al": false,
+    "title": "A unifying approach to distributional limits for empirical optimal transport",
+    "venue": "Bernoulli",
+    "volume": "30",
+    "pages": "2846--2877",
+    "doi": "10.3150/23-BEJ1697",
     "arxiv": null
    }
   },
@@ -6456,6 +6894,73 @@
    }
   },
   {
+   "key": "munk1998",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.1111/1467-9868.00121",
+    "title": "Nonparametric Validation of Similar Distributions and Assessment of Goodness of Fit",
+    "authors": [
+     {
+      "family": "Munk",
+      "given": "Axel"
+     },
+     {
+      "family": "Czado",
+      "given": "Claudia"
+     }
+    ],
+    "year": "1998",
+    "venue": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "volume": "60",
+    "issue": "1",
+    "page": "223-241"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W2030532031",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 1998,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "munk1998",
+    "type": "article",
+    "year": "1998",
+    "authors": [
+     {
+      "surname": "Munk",
+      "initials": "A"
+     },
+     {
+      "surname": "Czado",
+      "initials": "C"
+     }
+    ],
+    "et_al": false,
+    "title": "Nonparametric validation of similar distributions and assessment of goodness of fit",
+    "venue": "Journal of the Royal Statistical Society: Series B (Statistical Methodology)",
+    "volume": "60",
+    "pages": "223--241",
+    "doi": "10.1111/1467-9868.00121",
+    "arxiv": null
+   }
+  },
+  {
    "key": "nadjahi2020",
    "verdict": "verified",
    "record": {
@@ -7779,6 +8284,78 @@
     "pages": "435--446",
     "doi": "10.1007/978-3-642-24785-9_37",
     "arxiv": null
+   }
+  },
+  {
+   "key": "raisa2025",
+   "verdict": "verified",
+   "record": {
+    "source": "arXiv",
+    "id": "2505.22450",
+    "title": "Position: All Current Generative Fidelity and Diversity Metrics are Flawed",
+    "authors": [
+     {
+      "family": "R\u00e4is\u00e4",
+      "given": "Ossi"
+     },
+     {
+      "family": "Breugel",
+      "given": "Boris van"
+     },
+     {
+      "family": "Schaar",
+      "given": "Mihaela van der"
+     }
+    ],
+    "year": "2025",
+    "venue": "arXiv"
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W4416048480",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2025,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "raisa2025",
+    "type": "misc",
+    "year": "2025",
+    "authors": [
+     {
+      "surname": "Raisa",
+      "initials": "O"
+     },
+     {
+      "surname": "van Breugel",
+      "initials": "B"
+     },
+     {
+      "surname": "van der Schaar",
+      "initials": "M"
+     }
+    ],
+    "et_al": false,
+    "title": "Position: All current generative fidelity and diversity metrics are flawed",
+    "venue": "arXiv:2505.22450",
+    "volume": "",
+    "pages": "",
+    "doi": "",
+    "arxiv": "2505.22450"
    }
   },
   {

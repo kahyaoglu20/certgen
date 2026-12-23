@@ -1,12 +1,11 @@
 # certgen
 
-> **Preprint — work in progress.** The manuscript in `paper/` is the preprint of
-> release 5.1.0. It has not yet been peer-reviewed or reviewed by my advisor, and its
-> methods, results and wording may change. Please cite it as a preprint. The software,
-> experiments, results and Lean proofs are those of release 5.2.0; what 5.2.0 adds is
-> not described in that manuscript (see [`CHANGELOG.md`](CHANGELOG.md)).
+> **Preprint — work in progress.** The manuscript in `paper/` is a draft
+> prepared for submission to the *Journal of Machine Learning Research*. It has not yet
+> been peer-reviewed or reviewed by my advisor, and its methods, results and wording may
+> change. Please cite it as a preprint.
 
-[Manuscript 5.1.0 (PDF)](paper/main.pdf) · [Project page](https://kahyaoglu20.github.io/#certgen) · [Portfolio](https://kahyaoglu20.github.io)
+[Manuscript (PDF)](paper/main.pdf) · [Graduation-project report (PDF)](report/MAT4901E_Report_Kahyaoglu.pdf) · [Project page](https://kahyaoglu20.github.io/#certgen) · [Portfolio](https://kahyaoglu20.github.io)
 
 **Exact tests, detectable differences and sample-size design for evaluations
 of generative models based on the 2-Wasserstein distance.**
@@ -49,11 +48,12 @@ reading of such a measurement:
   the closest training rows, with the near-duplicate ratio and the scale
   ratio that say what a flag can and cannot mean.
 - **What can a certificate prove at N observations?** A bracket of the
-  statistical term of latent-generative certificates by the floor at size N.
+  statistical term of latent-generative certificates by the floor at size N
+  (Appendix D of the manuscript).
 
 The methods, their operating characteristics, a pre-specified study on
 public tabular benchmarks and a validation on trained tabular generators are
-described, as of release 5.1.0, in the accompanying manuscript, *How Many Samples Does a Generative
+described in the accompanying manuscript, *How Many Samples Does a Generative
 Evaluation Need? Resolution Floors, Exact Tests and the Design of Wasserstein
 Comparisons* (`paper/main.pdf`).
 
@@ -118,29 +118,14 @@ rule, which does not need the floor law.
 | folder | contents |
 | --- | --- |
 | `certgen/` | the library |
-| `experiments/` | one script per measurement; see [`experiments/README.md`](experiments/README.md) |
+| `experiments/` | one script per measurement reported in the manuscript; see [`experiments/README.md`](experiments/README.md) |
 | `results/` | the measured artifacts, one JSON file per experiment |
-| `paper/` | the manuscript of release 5.1.0 (`main.tex`, `references.bib`, `figures/` and `main.pdf`) |
-| `formal/` | Lean 4 proofs of every proposition, corollary and lemma of the manuscript and of the two theorems added in 5.2.0, with the hypotheses of each stated, indexed by statement number in `formal/bridge/BridgePaper.lean`; see [`formal/README.md`](formal/README.md) |
+| `paper/` | the manuscript (`main.tex`, `references.bib`, `figures/` and `main.pdf`) |
+| `report/` | the same work as a graduation-project report (MAT 4901E, Istanbul Technical University), in Word and PDF |
+| `formal/` | Lean 4 proofs of every theorem, proposition, corollary and lemma of the manuscript, with the hypotheses of each stated, indexed by statement number in `formal/bridge/BridgePaper.lean`; see [`formal/README.md`](formal/README.md) |
 | `tools/` | builds of the manuscript's numbers, figures and PDF, the Lean build, the bibliography verification and the reproduction run |
 | `tests/` | the test suite |
 | `docs/` | [reproducing the results](docs/reproducing.md), [maintaining the project](docs/maintaining.md) and the [bibliographic verification](docs/bibliography.md) |
-
-### Numbering
-
-Comments and file headers cite sections and statements by the numbering used
-for release 5.2.0, which differs from that of the manuscript in `paper/`:
-
-| in the code | in `paper/` (5.1.0) |
-| --- | --- |
-| Theorem 1 (variance bound at every sample size), Theorem 2 (unequal sample sizes) | not included |
-| Sections 3.9, 5.3 and 8.3 (the two theorems and the second study of trained generators) | not included |
-| Sections 9 and 10 | Sections 10 and 11 |
-| Appendix C (floor law as a planning tool) | Section 5.3 and parts of Section 7 and Appendix B |
-| Appendix D (certificates) | Section 9 and parts of Appendix B |
-| Appendix E (Lean names) | Appendix C |
-
-Propositions, corollaries, lemmas and definitions keep their numbers.
 
 ## Verification
 

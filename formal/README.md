@@ -1,8 +1,7 @@
 # CertgenFormal
 
 Lean 4 proofs of the formal statements of *How Many Samples Does a
-Generative Evaluation Need?* (release 5.2.0; Theorems 1 and 2
-are not in the manuscript of `paper/`, which is that of release 5.1.0). There are two Lean projects:
+Generative Evaluation Need?* (release 5.2.0). There are two Lean projects:
 
 * the **core**, `CertgenFormal/`, which has no dependencies and builds on
   Lean 4.15.0 from a trusted base of a few class declarations;
@@ -51,7 +50,7 @@ start with `CertgenFormal/`.
 | Proposition 6 | `proposition_6_i`, `proposition_6_i_limit`, `proposition_6_ii`, `proposition_6_iii` | `BridgeBracket.lean` | the bracket of Proposition 5 |
 | §3.8, the assignment problem | `section_3_8_assignment`, `section_3_8_couplings` | `BridgeKantorovich.lean`, `BridgeEmpirical.lean`, `CertgenFormal/Kantorovich.lean` | Birkhoff's theorem (Mathlib) |
 | Theorem 1 (i), (ii) | `theorem_1_i`, `theorem_1_i_moved_point`, `theorem_1_ii` | `BridgeVariance.lean` | all sizes `n` and `m`; the Efron–Stein inequality for the joint sample and an independent copy (cited); a fresh copy of every point in place of the single draws `x'`, `y'` of the paper |
-| Theorem 1 (iii) | `theorem_1_iii`, `theorem_1_iii_bounded`, `theorem_1_iii_spread`, `theorem_1_iii_rate`, `theorem_1_iii_order` | `BridgeNullGeometry.lean`, `BridgeNullRate.lean` | an explicit constant at every `n`, then the rate. Beyond (i): the mass of small balls and the factor of a contraction of the convex set (`Regular`, `Contracts`: volume computations from the bounds on the density) and the probability of the event that no small ball holds too few or too many sample points (`Count`: Chernoff's bound). These are proved by hand, outside the formal development |
+| Theorem 1 (iii) | `theorem_1_iii`, `theorem_1_iii_bounded`, `theorem_1_iii_spread`, `theorem_1_iii_rate`, `theorem_1_iii_order` | `BridgeNullGeometry.lean`, `BridgeNullRate.lean` | an explicit constant at every `n`, then the rate. Beyond (i): the mass of small balls and the factor of a contraction of the convex set (`Regular`, `Contracts`: volume computations from the bounds on the density) and the probability of the event that no small ball holds too few or too many sample points (`Count`: Chernoff's bound). The paper proves these by hand |
 | Proposition 7 | `proposition_7`, `proposition_7_lower` | `BridgePermutation.lean`, `CertgenFormal/Exchangeable.lean` | a finite group acts on the data and preserves its law; the `B` group elements are independent and uniform. The step of Hemerik and Goeman (2018) is proved |
 | §4.1, the Monte Carlo budget | `MC.pUpCode_min`, `MC.n_rep_floor_19` (core) | `CertgenFormal/MonteCarlo.lean` | an ordered field with division |
 | Proposition 8 | `proposition_8_level`, `proposition_8_power` | `BridgeDesign.lean` | Cantelli's inequality (proved); the variance bound of Proposition 4 |

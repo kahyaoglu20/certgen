@@ -4,7 +4,8 @@
   "fig_overview.pdf": {
    "inputs": {
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
-    "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891"
+    "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891",
+    "trained_generators_more.json": "59bada2cb680adcd8ae3b0c46e74675f69c2d0cf7d3cebab4785908082689acb"
    }
   },
   "fig_affine.pdf": {

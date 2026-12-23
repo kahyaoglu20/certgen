@@ -39,7 +39,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BIB = os.path.join(ROOT, "paper", "references.bib")
 OUT = os.path.join(ROOT, "results", "bibliography_registry.json")
 LOG = os.path.join(ROOT, "docs", "bibliography.md")
-UA = {"User-Agent": "certgen-bibliography-verifier/5.1"}
+UA = {"User-Agent": "certgen-bibliography-verifier/5.2"}
 try:
     import ssl as _ssl
     import certifi as _certifi
@@ -50,6 +50,7 @@ except ImportError:  # pragma: no cover
 # conference papers whose authoritative record is their arXiv preprint
 ARXIV_HINTS = {"dziugaite2017": "1703.11008", "block2022": "2106.04018",
                "szegedy2014": "1312.6199", "borisov2023": "2210.06280",
+               "austin2021": "2107.03006", "hoogeboom2021": "2102.05379",
                "bounliphone2016": "1511.04581", "bouthillier2021": "2103.03098",
                "cuturi2013": "1306.0895", "fazlyab2019": "1906.04893",
                "heusel2017": "1706.08500", "kynkanniemi2019": "1904.06991",

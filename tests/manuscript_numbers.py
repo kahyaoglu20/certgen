@@ -29,9 +29,9 @@ def strip_comments(tex: str) -> str:
 
 
 def body(tex: str) -> str:
-    """The document from \\begin{document} to \\end{document}, without comments."""
+    """The text from \\begin{document} to \\end{document}, without comments."""
     t = strip_comments(tex)
-    return t[t.index(r"\begin{document}"):t.index(r"\end{document}")]
+    return t[t.index("\\begin{document}"):t.index("\\end{document}")]
 
 
 def normalise(t: str) -> str:
@@ -68,7 +68,8 @@ def unaccounted_literals(tex: str, numbers: dict) -> list:
 
 
 def main():
-    tex = open(TEX, encoding="utf-8").read()
+    with open(TEX, encoding="utf-8") as fh:
+        tex = fh.read()
     nums = paper_numbers.all_numbers()
     miss = missing_values(tex, nums)
     unacc = unaccounted_literals(tex, nums)
