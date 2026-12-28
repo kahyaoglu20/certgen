@@ -3,6 +3,7 @@
  "figures": {
   "fig_overview.pdf": {
    "inputs": {
+    "resolution_atlas.json": "3c35da7328bed97ab55eedb40fe4a25b87068b4de0cbc4836208de7de5bc6206",
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
     "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891",
     "trained_generators_more.json": "59bada2cb680adcd8ae3b0c46e74675f69c2d0cf7d3cebab4785908082689acb"
@@ -13,10 +14,25 @@
     "affine_moments.json": "012c239ab8f2a95b77e963dd76aef28d48dd4c0b18cc4a5cd008e40e2620bf4c"
    }
   },
+  "fig_corrected_distance.pdf": {
+   "inputs": {
+    "debiasing_known_truth.json": "e9341636607566237d08e957dac8c41ceae867e29aaf556a91e2247e0cf2fc17"
+   }
+  },
+  "fig_variance.pdf": {
+   "inputs": {
+    "variance_bound.json": "a91270424415495ee4c5417d3113d52aa69dacb6cfd834430bd8ed6ca42c5c0c"
+   }
+  },
   "fig_statistics.pdf": {
    "inputs": {
     "statistic_comparison.json": "6345470a50b662ff39a03251e4de700bf0ae0d52baf14d114af5da6cac2c7a81",
     "statistic_baselines.json": "513ebd1ad4bbf7dfdde51e488150e5cbaab878f140b68fde853e8a6ea35d1225"
+   }
+  },
+  "fig_unequal.pdf": {
+   "inputs": {
+    "unbalanced_design.json": "afb92a7dc4af04e8aa4085f273d12bb8ee1919147502cd26535d65e31a2d1ad5"
    }
   },
   "fig_resolution_atlas.pdf": {
@@ -25,15 +41,28 @@
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
    }
   },
-  "fig_prescription.pdf": {
+  "fig_rows_needed.pdf": {
    "inputs": {
-    "prescription_validation.json": "273e0516d3137427bf8999e7e274ef9d6d1d9d2a0c72f001fafd26be3373b9fa",
-    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
+    "rows_needed.json": "0a3b07151c97b021a33487b1f33bc5d70f8889b8575d25134e4d7c4930689499",
+    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
+    "benchmark_sources.json": "d77825f433a976ecb35677009d9610caa393e64bee20aad41e349af65c9f7245",
+    "resolution_atlas.json": "3c35da7328bed97ab55eedb40fe4a25b87068b4de0cbc4836208de7de5bc6206"
    }
   },
   "fig_trained_generators.pdf": {
    "inputs": {
     "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891"
+   }
+  },
+  "fig_two_steps.pdf": {
+   "inputs": {
+    "trained_generators_more.json": "59bada2cb680adcd8ae3b0c46e74675f69c2d0cf7d3cebab4785908082689acb"
+   }
+  },
+  "fig_prescription.pdf": {
+   "inputs": {
+    "prescription_validation.json": "273e0516d3137427bf8999e7e274ef9d6d1d9d2a0c72f001fafd26be3373b9fa",
+    "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
    }
   },
   "fig_statistical_term.pdf": {

@@ -278,30 +278,30 @@ a pilot on the trained models then replaces; the evaluation of the generated sam
 equivalence test and a skill score corrected for the floor, with more
 generated than real rows where real rows are scarce.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
-\caption{The system of this paper. The design step uses real data alone:
-the resolution floor and its law in $n$ (\cref{sec:floor}),
-the minimum detectable shift of the exact test, computed from the null
-standard deviation $\hat\sigma_0$ and the largest variance $\|\hat\Sigma\|$
-of the data law (\cref{sec:tests-mds}), and
-the minimum detectable difference of a comparison with the sample size
-$n^*(\Delta)$ it implies (\cref{sec:compare-variance}); it fixes $\alpha$,
-$1-\beta$, $\delta_0$ and a first $n$ before any model is trained. The
-evaluation of generated samples uses the exact tests of equality and of
-copying (\cref{sec:tests-perm,sec:tests-leakage}), the equivalence test,
-the upper bound for $\Wtwo$ and the skill score
-(\cref{sec:tests-equivalence,sec:report}); several generated rows per real
-row lower both the bias and the number of real rows a comparison needs
-(\cref{sec:compare-unequal}). The evidence is the pre-specified benchmark study, the validation on trained
-generators and the machine-checked proofs
-(\cref{sec:empirical,sec:trained,sec:implementation}). The small plots are
-schematic.}
+\caption{What a measured distance is made of, and the system of this
+paper. (a) The squared distance between $n$ real and $n$ generated rows of
+\texttt{MagicTelescope:E1}, for the generator that samples every column
+independently (blue), and between two samples of the data law (grey): normal
+curves with the measured means and standard deviations, scaled to one height.
+As $n$ grows, the distance of one and the same generator falls; subtracting
+the bias (arrows) gives the debiased distance (diamonds,
+\cref{sec:floor-off}). (b) The design uses real data alone: the floor
+(\cref{sec:floor}), the minimum detectable shift of the exact test
+(\cref{sec:tests-mds}) and a first $n$. A pilot on the trained models gives
+the minimum detectable difference and the sample size $n^*(\Delta)$ it implies
+(\cref{sec:compare-variance,sec:trained-more}; small plot, schematic). The
+evaluation uses the exact tests of equality and of copying
+(\cref{sec:tests-perm,sec:tests-leakage}), the equivalence test, the upper
+bound for $\Wtwo$ and the skill score
+(\cref{sec:tests-equivalence,sec:report}), with several generated rows per
+real row where real rows are scarce (\cref{sec:compare-unequal}).}
 \label{fig:overview}
 \end{figure}
 
-The software implementing every procedure (\certgen, version 5.2.0), the
+The software implementing every procedure (\certgen, version 5.2.1), the
 committed results from which every number in this paper is computed, and
 machine-checked proofs of the formal statements are described in
 \cref{sec:implementation}.
@@ -668,14 +668,17 @@ contracted copy at $\lambda^*$ was closer to the data on average than the
 exact generator by 4.2\% to 13.2\% of the squared
 floor (\cref{fig:affine}, \cref{app:details-affine}).
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_affine.pdf}
 \caption{The plug-in criterion over dilations of the data law about its
 mean, $\E\,\Dsq/\phitwo(n)$ against $\lambda$ (dimension 6): measured
 means (points) and \cref{cor:underdispersion} (curves). The exact generator
-is at $\lambda = 1$; dotted lines mark the minimiser $\lambda^* < 1$ and
-dots the mean measured there.}
+is at $\lambda = 1$. The lower row enlarges the boxes of the upper one: in the
+shaded region a contracted copy of the data law scores better than the data
+law itself. Dotted lines mark the minimiser $\lambda^* < 1$, diamonds the mean
+measured there, and the percentages the gain over the exact generator at the
+smallest size.}
 \label{fig:affine}
 \end{figure}
 
@@ -776,7 +779,8 @@ estimated at two sizes agrees within its standard error.
 \paragraph{Numerical check.} On centred Gaussian laws in dimension eight,
 where $\Wtwo^2$ is given exactly by the Bures formula, we measured $b_n$,
 $g_n$ and $\theta_n$ with 100 replicates per size for $n$ from
-$250$ to 4\,000 (\cref{tab:knowntruth}, \cref{app:details-knowntruth}).
+$250$ to 4\,000 (\cref{tab:knowntruth}, \cref{fig:corrected},
+\cref{app:details-knowntruth}).
 There were four cases. A dilation by the factor 1.78 of the law with
 correlation $0.9^{|i-j|}$ lies on the family and serves as the control.
 The independent-columns version of the same law, the reference generator
@@ -804,6 +808,19 @@ standard errors. For the independent columns it rose by 0.07
 (2.8 standard errors), and on the dilation it moved by
 0.4 standard errors. The relative floor flags every case
 off the family; the drift tells how far the target still moves.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_corrected_distance.pdf}
+\caption{The error of the plug-in
+distance and of its two corrections where $\Wtwo^2$ is known exactly, in
+percent of it, for the four cases of \cref{tab:knowntruth}: (a) on the
+scalar-affine family, (b)--(d) off it. The bands are $95\%$ intervals over 100
+replicates per size. The geometric correction removes the bias on the family
+and most of it between laws of full rank; when one of the laws lies on a plane
+it overshoots, by less as the floors decay (\cref{prop:offfamily}).}
+\label{fig:corrected}
+\end{figure}
 
 \paragraph{Centred estimators.} On the same four cases, with
 100 replicates per size and four distances per replicate, we
@@ -1024,7 +1041,7 @@ not aware of an explicit one in this generality.
 against themselves (uniform on the cube in dimensions 1, 2, 3, 5 and 8, a
 Gaussian law in dimension five and four fair bits) and for three pairs of
 different laws, at four sizes from 64 to 512 with
-400 replicates (\cref{app:details-varbound}). The bound was
+400 replicates (\cref{fig:variance}, \cref{app:details-varbound}). The bound was
 1.0--2.0 times the variance for different laws and 2.1--4.7 times it
 for equal ones, and in no configuration below it beyond Monte Carlo error.
 With the estimate of one evaluation in place of $V_{n,n}$, $\Dsq +
@@ -1039,6 +1056,19 @@ dimensions one and two and is smaller above, where the bound is not sharp.
 For the four bits it was $-0.49$: with atoms, which (iii)
 excludes, the null spread keeps the order $n^{-1/2}$ of laws on finitely
 many points.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_variance.pdf}
+\caption{The variance at every sample size (\cref{thm:variance}). (a) The
+standard deviation $\sigma_0$ of $\Dsq$ between two samples of one law,
+relative to its value at the smallest size, for uniform laws on the cube in
+dimension $p$ and for four fair bits; the dashed lines have the slopes
+$-1/2$ and $-1$. (b) The bound of part (i) and the plug-in variance of the
+limit theorem as multiples of the variance of $\Dsq$ (dashed line), for the
+law pairs of \cref{tab:varbound}, one mark for each of the four sizes.}
+\label{fig:variance}
+\end{figure}
 
 % ==========================================================================
 \section{Tests}\label{sec:tests}
@@ -1455,7 +1485,7 @@ detectable shift (\cref{sec:tests-mds}), the sample size of a comparison
 classifier or of an aggregated kernel test at a given size has to be found
 by simulation.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_statistics.pdf}
 \caption{Power of the permutation test ($B = 19$; the dotted line is
@@ -1463,10 +1493,10 @@ the level, $5\%$) with five statistics, and of the classifier test and
 MMDAgg on the same draws: (a)--(c) against translations,
 contractions and changes of dependence of a correlated Gaussian law in
 dimension 8 at $n = 500$, placed at multiples of the
-minimum detectable shift of $\Wtwo$ (zero is the null); (d) against the
-Gaussian reference generator T2 on two benchmark tables, at the two sizes
-per side shown. Each point is a rate over 150 trials; the
-values are in \cref{tab:statistics}.}
+minimum detectable shift of $\Wtwo$ (zero is the null); (d), (e) against the
+Gaussian reference generator T2 on two benchmark tables, from the smaller size
+per side (open) to the larger (filled). Each point is a rate over 150 trials;
+the values are in \cref{tab:statistics}.}
 \label{fig:statistics}
 \end{figure}
 
@@ -1732,7 +1762,7 @@ rows and not the equality of the two sizes.
 \paragraph{Measurement.} On the three tables of \cref{sec:trained-protocol}, one
 trained model of each of four classes was compared with $n =
 500$ real rows at $K = 1$, $2$ and $4$ over 100 replicates
-(\cref{app:details-unequal}). The mean of $\Dsq$ fell with $K$ for every
+(\cref{fig:unequal}, \cref{app:details-unequal}). The mean of $\Dsq$ fell with $K$ for every
 model, by 3--17\% from $K = 1$ to $K = 4$. The spread of the paired
 difference at $K = 4$ was 0.50--0.85 times its value at $K = 1$ over the
 18 pairs, and 0.67--1.07 times the value that (iii) predicts
@@ -1745,6 +1775,21 @@ $n = 4\,000$, the factor $S(K)$ is 1.38 in median at $K = 2$,
 2.25 (deciles 1.44 and 5.11): in median, four generated rows per real
 row already give more than half of the saving that any number of them can. The price is computation, since
 the assignment has $Kn$ rows per side.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_unequal.pdf}
+\caption{More generated rows than real rows, on trained models
+(\cref{thm:unequal}). (a) The mean of $\Dsq$ with $K$ generated rows per real
+row, relative to $K = 1$, for one trained model of each class on three tables.
+(b) The spread of the paired difference relative to $K = 1$, observed against
+the prediction of part (iii), for the 18 pairs of models of a table; the
+diagonal is perfect prediction, and below it the saving is larger than
+predicted. (c) The factor $S(K)$ by which the real rows of a comparison fall,
+over the 540 pairs of the study of \cref{sec:trained}: median, central
+$80\%$, and the limit of the median (dashed line).}
+\label{fig:unequal}
+\end{figure}
 
 % ==========================================================================
 \section{Reporting an Evaluation}\label{sec:report}
@@ -1999,11 +2044,23 @@ $n = 4\,000$: at every size of the study, an evaluation on the numeric
 columns of \texttt{adult} cannot tell T1 from the data law
 (\cref{fig:atlas}).
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_resolution_atlas.pdf}
+\caption{The resolution ratio $\rho^2(n)$ of the benchmark cells, by
+encoding; qualifying cells in blue with their $90\%$ intervals, and the table
+\texttt{adult} in orange in every encoding. In the shaded region, above the
+dashed line $\rho^2 = 1$, an evaluation cannot resolve the gain of modelling
+every dependence between columns. The solid line has the slope of the rule of
+\cref{prop:variance}.}
+\label{fig:atlas}
+\end{figure}
+
 \paragraph{How many rows.} The ratio answers the question of the title. By
 \cref{prop:variance} it decays as $n^{-1/2}$, so an evaluation resolves a
 fraction $f$ of the debiased squared distance of T1 from about $n^*(f) =
 (k/f)^2$ real rows, with $k$ the geometric mean of $\rho^2(n)\,n^{1/2}$ over
-the sizes of the atlas. \Cref{tab:rows} gives these numbers. A difference of a
+the sizes of the atlas. \Cref{tab:rows} gives these numbers and \cref{fig:rows} shows them for every table. A difference of a
 quarter of that distance takes from fewer than 250 to
 7\,700 rows per side on the qualifying cells, and a difference of a
 tenth from 300 to 48\,000. The encoding matters more than the
@@ -2018,6 +2075,20 @@ changes the rows by its square. Prescriptions from single sizes differ from each
 7.9 within a cell of the table. They err on the safe side at the
 sizes that can be checked: the ratio measured at $n = 4\,000$ was
 0.66--0.93 times the one predicted from the sizes up to $1\,000$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_rows_needed.pdf}
+\caption{How many rows: real rows per side needed to resolve a difference of
+$50\%$, $25\%$ and $10\%$ of the debiased squared distance of T1 at two-sided
+level $5\%$ with power $0.80$ and equal sample sizes, for the numeric columns
+of every table in two encodings. Filled marks are qualifying cells, and the
+vertical bars mark the complete rows of each table. The shaded band covers the
+sizes that were measured; beyond it the numbers extrapolate the rule. For two
+standardised cells the ratio is not defined at every size, because the debiased
+distance of T1 was not positive.}
+\label{fig:rows}
+\end{figure}
 
 \begin{table}[t]
 \centering\small
@@ -2051,16 +2122,6 @@ ratio of the largest to the smallest prescription for one target from a single
 size of the atlas. Numbers above $4\,000$ extrapolate the rule.}
 \label{tab:rows}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_resolution_atlas.pdf}
-\caption{The resolution ratio $\rho^2(n)$ of the benchmark cells, by
-encoding; qualifying cells in colour. The dashed line marks $\rho^2 = 1$,
-above which an evaluation cannot resolve the gain of modelling every
-dependence between columns.}
-\label{fig:atlas}
-\end{figure}
 
 \subsection{Checks of the Rule}\label{sec:empirical-validation}
 
@@ -2284,15 +2345,16 @@ raised it to 0.068, and the standard deviation of ten paired
 differences gave 0.057. \Cref{sec:trained-more} tests this
 finding on further cells.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_trained_generators.pdf}
 \caption{Trained generators. (a) Observed rejection rate of the per-study
 paired test against the power predicted from the design step, for every
-pair of trained models, cell and size, in bins of predicted power (marker
-area grows with the number of pairs); the diagonal is perfect calibration. (b) Training variance as a multiple of the
+pair of trained models, cell and size, in bins of predicted power (with the
+number of pairs in each); the diagonal is perfect calibration. (b) Training variance as a multiple of the
 sampling variance of one evaluation, by generator class and size, one line
-per cell; the copula's fit is deterministic and has none. (c) Change of
+per cell; the copula's fit is deterministic and has none. Above the dashed
+line, retraining moves the result more than resampling does. (c) Change of
 the debiased squared distance from $n = 500$, in units of the minimum
 detectable difference of the cell at $n = 4\,000$, mean over
 the seeds of each class, one line per class and cell; the shaded band
@@ -2428,7 +2490,7 @@ nominal $5\%$.
 
 \paragraph{Where the error arises.} The design makes two steps: it takes the
 spread at $n_0$ from two samples of T1, and it extrapolates by $n^{-1/2}$. An
-exploratory decomposition separates them. At $n_0 = 500$ the median
+exploratory decomposition separates them (\cref{fig:twosteps}). At $n_0 = 500$ the median
 spread of the trained pairs was between 0.11 and
 13.8 times that of the pilot, depending on the cell. Extrapolated
 from their own spread at $n_0$, the spread of the same pairs at $n =
@@ -2437,6 +2499,20 @@ of the 16 cells of the two studies. The rate of \cref{prop:variance}
 thus holds wherever we tested it, on heavy tails and categorical columns alike,
 and what fails is the proxy: two samples of the independent-columns generator do
 not stand for the models to come.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_two_steps.pdf}
+\caption{Where the error of the design arises, on the 16 cells of the two
+studies. (a) The spread of the pairs of trained models at $n_0$ over that of
+the pilot on real data (circles), and their spread at $n = 2\,000$ over the
+one extrapolated from their own spread at $n_0$ (diamonds), medians over the
+pairs of a cell; the band spans the ratios of the extrapolation. Above one,
+the design plans too few rows. (b) Mean absolute error of the predicted power,
+with the spread from the pilot on real data and from ten replicates of the
+trained models at $n_0$.}
+\label{fig:twosteps}
+\end{figure}
 
 \paragraph{The rule on the trained models.} The second study was also meant to
 confirm or refute the exploratory finding of \cref{sec:trained-results}, and it
@@ -2463,7 +2539,7 @@ variance of one evaluation at $n = 2\,000$.
 % ==========================================================================
 \section{Implementation and Formal Verification}\label{sec:implementation}
 
-\paragraph{Software.} \certgen{} (version 5.2.0) implements every
+\paragraph{Software.} \certgen{} (version 5.2.1) implements every
 procedure of this paper in Python, with exact assignment from SciPy
 \citep{virtanen2020} and no other numerical dependency than NumPy
 \citep{harris2020}. Its interface consists of
@@ -3790,18 +3866,19 @@ that larger samples bring in resemble those of the pool, and the range of
 the whole table should be compared with that of the pool before a
 prescription is extrapolated.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_prescription.pdf}
 \caption{The floor law beyond its fitting grid, on the qualifying cells with
-rows outside their pools. (a) The law fitted on the grid (solid) and its
+rows outside their pools; the colour and the marker of a cell are those of
+panel (b). (a) The law fitted on the grid (solid) and its
 extension (dashed), the floor measured on the grid (open markers) and,
 replicate by replicate, on rows outside the pool (filled markers); the
 shaded region lies beyond the grid, and the arrow marks a replicate above
-the axis, with its value. (b) The calibrated $90\%$ prescription interval
-and the specification envelope for the measured floor, in units of the size
-at which it was measured (dashed line); the arrow marks an interval far
-below the axis.}
+the axis, with its value. (b) The point prescription, the calibrated $90\%$
+prescription interval and the specification envelope for the measured floor,
+in units of the size at which it was measured (dashed line); the arrow marks
+an interval far below the axis.}
 \label{fig:prescription}
 \end{figure}
 
@@ -4087,8 +4164,9 @@ floor, so the measurable upper end is also an accurate estimate of it.
 laws against its bracket (\cref{prop:vacuity}): (a) the upper end
 $\varphi_2(N)^{1/2}$, the lower end $\varphi(N)/2$, which bounds $\E S$, and
 the dual lower bound on $(\E S^2)^{1/2}$, in multiples of $\tau$, at one
-size $N$; (b) the dual lower bound as a share of the upper end, for every
-dimension and size computed.}
+size $N$; above the dashed line, the exact distance of the constant generator,
+a certificate says less than that generator does; (b) the dual lower bound as
+a share of the upper end, for every dimension and size computed.}
 \label{fig:statterm}
 \end{figure}
 
@@ -4291,7 +4369,8 @@ output-space distance and of the plan-pullback bound for
 $N = 8\,192$ and $k = 16$, the shortest of
 three runs on four threads. For the bound, the cost
 matrix is the latent one and the output distances are those along the
-latent assignment; the decoding is common to both routes.}
+latent assignment; the decoding is common to both routes. The factors compare
+the whole computation of the bound with that of the exact distance.}
 \label{fig:ppccost}
 \end{figure}
 

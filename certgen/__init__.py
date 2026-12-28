@@ -82,7 +82,7 @@ from .report import (COMPLEXITY_FLAG, SCALE_FLAG, CorrectedProfile,
                      evaluate, leakage_reading, total_variance)
 from . import data
 
-__version__ = "5.2.0"
+__version__ = "5.2.1"
 __all__ = [
     "DISCREPANCIES", "FLOOR_IS_POSITIVE", "DIMENSION_GOVERNED_RATE",
     "w2_exact", "w2_distance", "w2_squared", "w2_squared_multiple", "w2_duals",

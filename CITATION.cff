@@ -3,9 +3,9 @@ message: "If you use this software, please cite the accompanying manuscript."
 title: "certgen: exact tests, detectable differences and sample-size design for evaluations of generative models"
 type: software
 repository-code: "https://github.com/kahyaoglu20/certgen"
-version: 5.2.0
-date-released: "2026-12-24"
-doi: 10.5281/zenodo.25584417
+version: 5.2.1
+date-released: "2026-12-28"
+doi: 10.5281/zenodo.24862006
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25584417
@@ -28,7 +28,7 @@ preferred-citation:
       given-names: "Ömer"
       affiliation: "Istanbul Technical University"
   year: 2026
-  version: 5.2.0
+  version: 5.2.1
   publisher:
     name: Zenodo
   doi: 10.5281/zenodo.24861929

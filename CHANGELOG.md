@@ -1,5 +1,33 @@
 # Changelog
 
+## 5.2.1 — 2026-12-28
+
+New and redrawn figures. The library, the experiments, the results and the
+Lean proofs are those of 5.2.0, and no number of the manuscript changed.
+
+### Manuscript
+
+- **Figure 1** is new: what a measured distance is made of, to scale on one
+  benchmark cell at three sample sizes, and the three stages of an
+  evaluation, with the pilot on the trained models that fixes n.
+- **Five figures are added**, each drawn from stored results that so far
+  appeared in tables or text only: the error of the corrected distance where
+  the truth is known (Figure 3), the variance at every sample size of Theorem
+  1 (Figure 4), more generated than real rows, Theorem 2 (Figure 6), the rows
+  that a comparison needs on every table (Figure 9), and where the error of
+  the design arises on the sixteen cells of the two studies (Figure 11).
+- **The other seven figures are redrawn**: the reward for under-dispersion is
+  enlarged (Figure 2), the tests against T2 have a row per statistic (Figure
+  5), the resolution atlas shows intervals, the slope of the rule and one
+  table across the encodings (Figure 8), generator classes keep their colour
+  across panels and figures (Figures 6 and 10), and the cost study states the
+  gain of each route (Figure 14).
+- The text changes only where it points to a new figure, and in captions.
+
+### Tools
+
+- `make_figures.py` accepts the names of the figures to draw.
+
 ## 5.2.0 — 2026-12-24
 
 Two theorems are added: a bound on the variance of the plug-in distance that

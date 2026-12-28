@@ -9,7 +9,7 @@ JMLR style.
 | `main.tex` | the manuscript (ASCII source) |
 | `references.bib` | the references; each entry is verified by `tools/verify_bibliography.py` |
 | `jmlr2e.sty` | the JMLR style file, so that the source compiles on its own |
-| `figures/` | the eight figures, drawn from `results/` by `tools/make_figures.py` |
+| `figures/` | the thirteen drawn figures, made from `results/` by `tools/make_figures.py` |
 | `main.pdf`, `main.bbl` | the compiled manuscript and its bibliography |
 
 ## Building
