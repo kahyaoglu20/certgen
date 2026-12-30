@@ -5,11 +5,11 @@ type: software
 repository-code: "https://github.com/kahyaoglu20/certgen"
 version: 5.3.3
 date-released: "2026-12-30"
-doi: 10.5281/zenodo.24862006
+doi: 10.5281/zenodo.25794981
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.25724169
-    description: "The software, version 5.2.1, archived on Zenodo"
+    value: 10.5281/zenodo.25794981
+    description: "The software, version 5.3.3, archived on Zenodo"
   - type: doi
     value: 10.5281/zenodo.24862006
     description: "The software, all versions (Zenodo concept DOI)"
