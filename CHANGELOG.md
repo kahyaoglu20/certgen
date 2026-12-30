@@ -88,9 +88,11 @@ manuscript changes.
 - `leakage_test.py` records the share of trials with each reading and gains
   generators that repeat frequent categories; its other rows are reproduced
   exactly.
-- The reproduction log is a complete run from scratch, with the reason for every
-  artifact that no run regenerates; earlier logs were of a quick run.
-  `tools/reproduce.py --work DIR` resumes an interrupted run.
+- `tools/reproduce.py` logs the reason for every artifact that no run regenerates, and
+  `--work DIR` resumes an interrupted run. The files of 5.3.2 were completed before its
+  full run from scratch had ended, and held the log of a quick run; six of the 57
+  scripts of the full run then failed, and 5.3.3 repeated them (see
+  `docs/reproducing.md`).
 
 ## 5.3.1 — 2026-12-29
 
