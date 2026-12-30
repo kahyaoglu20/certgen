@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "certgen"
-version = "5.2.1"
+version = "5.3.3"
 description = "Exact tests, detectable differences and sample-size design for evaluations of generative models"
 readme = "README.md"
 license = "MIT"

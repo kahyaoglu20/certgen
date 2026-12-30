@@ -4,7 +4,7 @@ Command-line interface.
     python -m certgen design   real.csv --n 1000 [--delta D] [--target F] [--severity]
     python -m certgen test     real.csv generated.csv [--n 1000] [--perm 99]
     python -m certgen compare  real.csv a.csv b.csv --n 1000 [--rep 30] [--delta D]
-    python -m certgen evaluate real.csv generated.csv [--n 1000] [--perm 99]
+    python -m certgen evaluate real.csv generated.csv [--n 1000] [--perm 99] [--no-leakage]
     python -m certgen limit    2048 [--dhat 12.3]
     python -m certgen version
 
@@ -172,7 +172,8 @@ def cmd_compare(a) -> dict:
 
 def cmd_evaluate(a) -> dict:
     Xr, Xg = _read_csv(a.real), _read_csv(a.generated)
-    rep = evaluate(Xr, Xg, n_per_side=a.n, n_perm=a.perm, seed=a.seed)
+    rep = evaluate(Xr, Xg, n_per_side=a.n, n_perm=a.perm, seed=a.seed,
+                   leakage=not a.no_leakage)
     if not a.json:
         print(rep.summary())
     return _jsonable(rep.to_dict())
@@ -251,6 +252,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     e.add_argument("generated", help="CSV of generated rows")
     e.add_argument("--n", type=int, default=None)
     e.add_argument("--perm", type=int, default=99)
+    e.add_argument("--no-leakage", action="store_true",
+                   help="skip the copying test; use it when real.csv holds rows the "
+                        "generator never saw, against which the test cannot speak "
+                        "to copying")
     e.set_defaults(fn=cmd_evaluate)
 
     lm = sub.add_parser("limit", help="certification limit at N")

@@ -25,7 +25,8 @@ and reports, on the squared scale on which floor and distance add:
                Gaussian with the real mean and covariance).
   interval     an interval for W2(P, Q): the upper end from W2^2 <= E D^2
                (convexity), which needs no model of the bias, the lower end
-               from the measurement bracket of certgen.moments; the sampling
+               from the measurement bracket of certgen.moments, less z times
+               the standard error of the two estimated floors; the sampling
                error of D^2 is sqrt(Var u / n + Var v / n + s0^2) from the
                optimal potentials and the same-law spread, and the coverage
                is asymptotic (manuscript Proposition 9).
@@ -60,7 +61,7 @@ from scipy.stats import norm
 from .baselines import Standardizer, get_baseline
 from .discrepancy import clt_variance, w2_squared
 from .inference import PermutationResult, permutation_test
-from .leakage import LeakageReport, leakage_test
+from .leakage import READINGS, LeakageReport, leakage_test
 from .moments import measurement_bracket, same_law_blocks
 
 __all__ = ["EvaluationReport", "evaluate", "DEFAULT_BASELINES", "debias",
@@ -162,11 +163,28 @@ class EvaluationReport:
         return bool(self.test.p_hi <= self.alpha)
 
     @property
-    def valid(self) -> bool:
-        """False when the sample appears to share rows with real data; the
-        scores are then not fidelity statements."""
-        leak = self.leakage.suspected if self.leakage is not None else False
-        return not (leak or self.test.p_lo <= self.alpha)
+    def copying(self) -> str:
+        """What the copying test establishes: a key of certgen.leakage.READINGS."""
+        return self.leakage.reading if self.leakage is not None else "not tested"
+
+    @property
+    def valid(self) -> Optional[bool]:
+        """Whether the scores can be read as fidelity statements.
+
+        False: generated rows are verbatim copies of real rows, and the scores
+        are not fidelity statements. None: undecided, because the copying test
+        flags the sample with an excess of near-duplicates, or the sample is
+        closer to the reference than exchangeable splits (p_lo <= alpha); shared
+        rows produce both signs, but concentration produces the first and chance
+        the second in a share alpha of the evaluations of a faultless generator,
+        so the closest rows have to be inspected. True otherwise. A flag of the
+        rank test alone never makes a report invalid (changed in release 5.3.2).
+        """
+        if self.copying == "verbatim copies":
+            return False
+        if self.copying == "undecided" or self.test.p_lo <= self.alpha:
+            return None
+        return True
 
     def to_dict(self) -> dict:
         return {"n_per_side": self.n_per_side, "d_ambient": self.d_ambient,
@@ -180,7 +198,7 @@ class EvaluationReport:
                 "relative_floor": self.relative_floor,
                 "scale_ratio": self.scale_ratio,
                 "leakage": self.leakage.to_dict() if self.leakage else None,
-                "valid": self.valid, "alpha": self.alpha,
+                "copying": self.copying, "valid": self.valid, "alpha": self.alpha,
                 "warnings": self.warnings}
 
     def summary(self) -> str:
@@ -200,6 +218,9 @@ class EvaluationReport:
                      f"  skill={self.skill.get(b, float('nan')):+.3f}")
         if self.leakage is not None:
             L.append(f"  leakage test p = {self.leakage.p_value:.4f}")
+        L.append(f"  copying: {self.copying} ({READINGS[self.copying]})")
+        L.append("  scores readable as fidelity statements: "
+                 + {True: "yes", False: "no", None: "undecided"}[self.valid])
         L += [f"  [!] {w}" for w in self.warnings]
         return "\n".join(L)
 
@@ -222,7 +243,7 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
     held-out real rows do. It speaks to copying only when X_real holds the
     generator's training rows; against rows the generator never saw, a flag
     can only reflect closeness without copying, and `leakage=False` is the
-    honest setting.
+    honest setting (`--no-leakage` on the command line).
     """
     X_real = np.asarray(X_real, float)
     if X_real.ndim != 2:
@@ -280,6 +301,9 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
         f2p = float(vals.mean())
         s0 = float(np.sqrt(np.mean([vals[rid == r].var(ddof=1)
                                     for r in np.unique(rid)])))
+        # the rounds share the pool, so only the pairs of one round count as
+        # independent draws of the floor
+        se_p = s0 / np.sqrt(k)
     else:
         reps = []
         for _ in range(max(2, n_self)):
@@ -287,10 +311,14 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
             reps.append(w2_squared(Xs[p[:n]], Xs[p[n:]]))
         f2p = float(np.mean(reps))
         s0 = float(np.std(reps, ddof=1))
+        se_p = s0
         warn.append(f"N = {N} < 4n: the same-law spread comes from re-splits of one "
                     "pool and is an underestimate; the interval for W2 is optimistic")
-    f2q = (float(np.mean([w2_squared(a, b) for a, b in gen_pairs]))
-           if gen_pairs else float("nan"))
+    selfs = np.array([w2_squared(a, b) for a, b in gen_pairs])
+    f2q = float(np.mean(selfs)) if gen_pairs else float("nan")
+    # pairs of a sampler are independent; re-splits of an array share its rows
+    m_q = len(selfs) if sampler else (min(len(selfs), len(G) // (2 * n)) or 1)
+    se_q = float(selfs.std(ddof=1) / np.sqrt(m_q)) if len(selfs) > 1 else 0.0
     deb = debias(d2, f2p, f2q, score) if np.isfinite(f2q) else float("nan")
     relf = float(f2q / f2p) if (np.isfinite(f2q) and f2p > 0) else float("nan")
     # scale ratio: total variance of every generated row drawn, over that of
@@ -307,8 +335,14 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
     za = float(norm.ppf(1 - alpha / 2))
     up = float(np.sqrt(max(d2 + za * sd, 0.0)))
     lo_core = float(np.sqrt(max(d2 - za * sd, 0.0)))
-    lo = (max(0.0, lo_core - np.sqrt(f2p) - np.sqrt(f2q))
-          if np.isfinite(f2q) else 0.0)
+    # the lower end subtracts both floors, which are estimates: their standard
+    # errors on the distance scale (delta method) lower it further
+    if np.isfinite(f2q):
+        se_f = np.sqrt((se_p ** 2 / f2p if f2p > 0 else 0.0)
+                       + (se_q ** 2 / f2q if f2q > 0 else 0.0)) / 2.0
+        lo = max(0.0, lo_core - np.sqrt(f2p) - np.sqrt(f2q) - za * se_f)
+    else:
+        lo = 0.0
     bracket = (measurement_bracket(d2, f2p, f2q) if np.isfinite(f2q)
                else (0.0, float(np.sqrt(d2))))
 
@@ -348,9 +382,16 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
                     "this size can detect")
     if test.p_lo <= alpha:
         warn.append(f"closer to the reference than exchangeable splits of the pool "
-                    f"(p_lo = {test.p_lo:.4f}): the sample appears to share rows with "
-                    "the real data; the scores are not fidelity statements")
-    if leak is not None and leak.suspected:
+                    f"(p_lo = {test.p_lo:.4f}): a sample that shares rows with the "
+                    f"real data produces this, and chance does in {alpha:.0%} of the "
+                    "evaluations of a faultless generator; inspect the closest rows "
+                    "before reading the scores as fidelity statements")
+    if leak is not None and leak.reading == "verbatim copies":
+        warn.append(f"copies: {leak.overlap_gen:.1%} of the generated rows occur verbatim "
+                    f"in the reference half of the real rows, against "
+                    f"{leak.overlap_null:.1%} of held-out real rows; the scores are not "
+                    "fidelity statements")
+    elif leak is not None and leak.suspected:
         warn.append("leakage test: " + " ".join(leak.reasons) + " "
                     + leakage_reading(leak.dcr_frac_ratio, scale))
     if np.isfinite(scale) and scale < SCALE_FLAG:
@@ -365,8 +406,10 @@ def evaluate(X_real: np.ndarray, X_gen: GenLike, n_per_side: Optional[int] = Non
                     "change of scale explains (a difference of dependence or of "
                     "intrinsic dimension), the case in which the geometric correction "
                     "over-corrects; read the debiased distance as the target theta_n "
-                    "at this n and measure its drift with "
-                    "certgen.corrected_distance_profile")
+                    "at this n, measure its drift with "
+                    "certgen.corrected_distance_profile, and base a claim of "
+                    "equivalence on the plug-in test (correction = 0), whose level "
+                    "does not rest on the correction")
     if np.isfinite(deb) and deb < 0:
         warn.append("debiased distance below zero: within sampling error of a "
                     "generator that draws from the data law")
@@ -389,6 +432,13 @@ class CorrectedProfile:
     geometric correction (phi2_P phi2_Q)^{1/2} across the sizes: one on the
     family, below one when the correction over-corrects. With two sizes it is
     the ratio of differences and noisy.
+
+    The drift is what the target has moved, not what is left. `projected_gap`
+    estimates the rest, W2^2 - theta_n at the largest size, as the drift times
+    c_n / (c_m - c_n), with c_m and c_n the corrections at the smallest and the
+    largest size: the gap itself where the bias is a constant multiple of the
+    correction. For squared floors of order n^{-2/d} and sizes n / 4 and n the
+    factor is 1 / (4^{2/d} - 1), one at d = 4 and larger above.
     """
     sizes: List[int]
     replicates: int
@@ -408,12 +458,30 @@ class CorrectedProfile:
         distance is still moving with n and estimates theta_n, not W2^2."""
         return bool(abs(self.drift) > 2.0 * self.drift_se)
 
+    @property
+    def _gap_factor(self) -> float:
+        p, q = np.array(self.phi2_p, float), np.array(self.phi2_q, float)
+        c = np.sqrt(p * q) if self.score == "geometric" else 0.5 * (p + q)
+        return float(c[-1] / (c[0] - c[-1])) if c[0] > c[-1] else float("nan")
+
+    @property
+    def projected_gap(self) -> float:
+        """Estimate of W2^2 - theta_n at the largest size, from the drift; nan
+        when the correction did not fall between the sizes."""
+        return self.drift * self._gap_factor
+
+    @property
+    def projected_gap_se(self) -> float:
+        """Standard error of `projected_gap` from that of the drift."""
+        return self.drift_se * self._gap_factor
+
     def to_dict(self) -> dict:
         return {"sizes": self.sizes, "replicates": self.replicates, "score": self.score,
                 "d2_mean": self.d2_mean, "phi2_p": self.phi2_p, "phi2_q": self.phi2_q,
                 "debiased": self.debiased, "debiased_se": self.debiased_se,
                 "drift": self.drift, "drift_se": self.drift_se, "slope": self.slope,
-                "drifting": self.drifting}
+                "drifting": self.drifting, "projected_gap": self.projected_gap,
+                "projected_gap_se": self.projected_gap_se}
 
     def summary(self) -> str:
         L = [f"corrected distance ({self.score}) over n = {self.sizes}, "
@@ -424,7 +492,8 @@ class CorrectedProfile:
                      f" (se {self.debiased_se[k]:.2g})")
         L.append(f"  drift {self.drift:+.4g} (se {self.drift_se:.2g})"
                  + ("  -> still moving with n" if self.drifting else "")
-                 + f";  slope of D^2 on the correction {self.slope:.3f}")
+                 + f";  slope of D^2 on the correction {self.slope:.3f};  projected gap to "
+                 f"W2^2 {self.projected_gap:+.4g} (se {self.projected_gap_se:.2g})")
         return "\n".join(L)
 
 

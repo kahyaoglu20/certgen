@@ -19,6 +19,27 @@ def decoder():
     return (lambda Z: np.tanh(Z @ W)), float(np.linalg.svd(W, compute_uv=False)[0])
 
 
+def test_direct_bound_with_several_draws_per_observation(decoder):
+    """With M = K N draws every observation enters K times, and the mean of the squared
+    exact distance falls towards that of the law."""
+    decode, _ = decoder
+    rng = np.random.default_rng(7)
+    Z = rng.normal(size=(80, 16))
+    X = decode(Z) + 0.1 * rng.normal(size=(80, 64))
+    exact = []
+    for K in (1, 4):
+        v = [cg.plan_pullback_direct(X, Z, rng.normal(size=(80 * K, 16)), decode)
+             for _ in range(8)]
+        assert all(r.ppc_bound >= r.exact_w2_output - 1e-9 for r in v)
+        exact.append(np.mean([r.exact_w2_output ** 2 for r in v]))
+    assert exact[1] < exact[0]
+    Zg = rng.normal(size=(160, 16))
+    r = cg.plan_pullback_direct(X, Z, Zg, decode)
+    assert abs(r.exact_w2_output ** 2 - cg.w2_squared_multiple(X, decode(Zg))) < 1e-8
+    with pytest.raises(ValueError):
+        cg.plan_pullback_direct(X, Z, Zg[:100], decode)
+
+
 def test_plan_pullback_is_valid_and_tighter_than_lipschitz(decoder):
     decode, L = decoder
     rng = np.random.default_rng(1)

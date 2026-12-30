@@ -1,4 +1,4 @@
-\begin{thebibliography}{136}
+\begin{thebibliography}{138}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -581,6 +581,13 @@ T.~Kynk{\"a}{\"a}nniemi, T.~Karras, S.~Laine, J.~Lehtinen, and T.~Aila.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~32, 2019.
 
+\bibitem[Lam et~al.(2015)Lam, Pitrou, and Seibert]{lam2015}
+S.~K. Lam, A.~Pitrou, and S.~Seibert.
+\newblock {Numba}: a {LLVM}-based {Python} {JIT} compiler.
+\newblock In \emph{Proceedings of the Second Workshop on the {LLVM} Compiler
+  Infrastructure in {HPC}}, pages 1--6, 2015.
+\newblock \doi{10.1145/2833157.2833162}.
+
 \bibitem[Lee et~al.(2025)Lee, O'Neill, Zou, Calder, and Lerman]{lee2025}
 W.~Lee, R.~C.~W. O'Neill, D.~Zou, J.~Calder, and G.~Lerman.
 \newblock Geometry-preserving encoder/decoder in latent generative models.
@@ -761,6 +768,12 @@ G.~Peyr{\'e} and M.~Cuturi.
 \newblock \emph{Foundations and Trends in Machine Learning}, 11\penalty0
   (5--6):\penalty0 355--607, 2019.
 \newblock \doi{10.1561/2200000073}.
+
+\bibitem[Platzer and Reutterer(2021)]{platzer2021}
+M.~Platzer and T.~Reutterer.
+\newblock Holdout-based empirical assessment of mixed-type synthetic data.
+\newblock \emph{Frontiers in Big Data}, 4:\penalty0 679939, 2021.
+\newblock \doi{10.3389/fdata.2021.679939}.
 
 \bibitem[Politis et~al.(1999)Politis, Romano, and Wolf]{politis1999}
 D.~N. Politis, J.~P. Romano, and M.~Wolf.

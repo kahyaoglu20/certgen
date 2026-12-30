@@ -1,0 +1,626 @@
+{
+ "_definition": "the power of the comparisons near the minimum detectable difference, decomposed; the error of the estimated correction; and the projected gap between the target of a comparison and the difference of the squared distances, on the cells of the two studies of trained generators",
+ "sizes": [
+  500,
+  1000,
+  2000
+ ],
+ "near": [
+  0.8,
+  1.25
+ ],
+ "min_half_evaluations": 20,
+ "cells": [
+  {
+   "cell": "letter:E1",
+   "spread_cell_median": 0.5569735145081673,
+   "near_half_evaluations": 92,
+   "correction": {
+    "se_over_per_study_median": 0.09222743056634106,
+    "se_over_per_study_q90": 0.12224793122232003,
+    "se_over_per_study_max": 0.14630340109463932,
+    "level_identical": 0.014166666666666666,
+    "level_identical_with_correction": 0.014166666666666666
+   },
+   "near": {
+    "spread_median": 0.4957965825339133,
+    "spread_q10": 0.43600070362298926,
+    "spread_q90": 0.6132330937564704,
+    "se_over_sd_median": 1.2432881951333337,
+    "power_predicted": 0.7786614179177088,
+    "power_pair_spread": 0.9944605902006005,
+    "power_per_study": 0.9924171292225247,
+    "power_observed": 0.9853260869565218,
+    "power_observed_with_correction": 0.9853260869565218
+   },
+   "gap": {
+    "n": 4000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.47444139547719344,
+    "pair_gap_over_mdd_median": 1.145025434953288,
+    "pair_gap_over_mdd_max": 2.9268922009492457,
+    "declared": 150,
+    "declared_exceeding_gap": 150
+   },
+   "steps": {
+    "rise_over_mdd_by_class": {
+     "copula": 0.7604767009893195,
+     "gmm": 0.7860117844814215,
+     "vae": 0.7022931489368068,
+     "ddpm": 0.8262843161543549
+    },
+    "pair_change_over_mdd_median": 0.22250802630967503,
+    "pair_change_over_mdd_max": 0.9822372133377965,
+    "projected": {
+     "copula": [
+      4.51407322228971,
+      4.745505621035796
+     ],
+     "gmm": [
+      1.6396285159369843,
+      1.8788318899372378
+     ],
+     "vae": [
+      3.2853174597169748,
+      3.4990431239877466
+     ],
+     "ddpm": [
+      0.972501059323578,
+      1.223960388827162
+     ]
+    }
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.4004107270959327
+   }
+  },
+  {
+   "cell": "census-income:E1",
+   "spread_cell_median": 0.8856534146880544,
+   "near_half_evaluations": 176,
+   "correction": {
+    "se_over_per_study_median": 0.10474705467696478,
+    "se_over_per_study_q90": 0.19007315905154681,
+    "se_over_per_study_max": 0.5213689507887083,
+    "level_identical": 0.011666666666666667,
+    "level_identical_with_correction": 0.01
+   },
+   "near": {
+    "spread_median": 0.8562934531863206,
+    "spread_q10": 0.5918233798016884,
+    "spread_q90": 1.1902607574215704,
+    "se_over_sd_median": 1.1321082163916127,
+    "power_predicted": 0.7808020085294483,
+    "power_pair_spread": 0.835458707096872,
+    "power_per_study": 0.7707099126455277,
+    "power_observed": 0.790625,
+    "power_observed_with_correction": 0.7889204545454546
+   },
+   "gap": {
+    "n": 4000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.08848051069090332,
+    "pair_gap_over_mdd_median": 0.08888880541012852,
+    "pair_gap_over_mdd_max": 0.48603426304009356,
+    "declared": 75,
+    "declared_exceeding_gap": 75
+   },
+   "steps": {
+    "rise_over_mdd_by_class": {
+     "copula": 0.1405800122582657,
+     "gmm": -0.023013641443645115,
+     "vae": -0.14290220332377793,
+     "ddpm": 0.0070349412036972364
+    },
+    "pair_change_over_mdd_median": 0.2731358144006879,
+    "pair_change_over_mdd_max": 1.0537825627158268,
+    "projected": {
+     "copula": [
+      1.5907125667036355,
+      1.8089195596670593
+     ],
+     "gmm": [
+      1.3090826125830972,
+      1.2733610514885472
+     ],
+     "vae": [
+      4.8410674686326995,
+      4.6192559922057175
+     ],
+     "ddpm": [
+      0.759603487877851,
+      0.7705230584560149
+     ]
+    }
+   },
+   "pilot": {
+    "rows_largest_over_median": 2.9031266526736275
+   }
+  },
+  {
+   "cell": "adult:E1",
+   "spread_cell_median": 0.951347637257093,
+   "near_half_evaluations": 158,
+   "correction": {
+    "se_over_per_study_median": 0.10542147588290146,
+    "se_over_per_study_q90": 0.15624146663853922,
+    "se_over_per_study_max": 0.24476612195489397,
+    "level_identical": 0.010833333333333334,
+    "level_identical_with_correction": 0.010833333333333334
+   },
+   "near": {
+    "spread_median": 1.0656589775169316,
+    "spread_q10": 0.7677791242569807,
+    "spread_q90": 1.4052207930588767,
+    "se_over_sd_median": 1.1082813083318157,
+    "power_predicted": 0.7984308902890277,
+    "power_pair_spread": 0.7458685238211267,
+    "power_per_study": 0.680066816997196,
+    "power_observed": 0.7142405063291141,
+    "power_observed_with_correction": 0.7126582278481014
+   },
+   "gap": {
+    "n": 4000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.1314337387881806,
+    "pair_gap_over_mdd_median": 0.18688104163299843,
+    "pair_gap_over_mdd_max": 0.6532404618966372,
+    "declared": 79,
+    "declared_exceeding_gap": 79
+   },
+   "steps": {
+    "rise_over_mdd_by_class": {
+     "copula": 0.064610351865724,
+     "gmm": 0.33731817767286554,
+     "vae": 0.24121294378346708,
+     "ddpm": 0.40595780438505835
+    },
+    "pair_change_over_mdd_median": 0.19080637127538977,
+    "pair_change_over_mdd_max": 1.0350920248006248,
+    "projected": {
+     "copula": [
+      0.03843920286884321,
+      0.06892185697095893
+     ],
+     "gmm": [
+      0.04852373150500048,
+      0.20766778559910598
+     ],
+     "vae": [
+      1.5018988438861554,
+      1.615701207098562
+     ],
+     "ddpm": [
+      0.13312660533250398,
+      0.3246542936020503
+     ]
+    }
+   },
+   "pilot": {
+    "rows_largest_over_median": 2.091852555287079
+   }
+  },
+  {
+   "cell": "covertype:E1",
+   "spread_cell_median": 0.12220834431444874,
+   "near_half_evaluations": 200,
+   "correction": {
+    "se_over_per_study_median": 0.22791001014374712,
+    "se_over_per_study_q90": 0.4698851647693393,
+    "se_over_per_study_max": 2.9262384437211137,
+    "level_identical": 0.005833333333333334,
+    "level_identical_with_correction": 0.005833333333333334
+   },
+   "near": {
+    "spread_median": 0.6899022970560365,
+    "spread_q10": 0.5801630214300724,
+    "spread_q90": 0.8569288650757129,
+    "se_over_sd_median": 1.202454213782603,
+    "power_predicted": 0.7839643549715549,
+    "power_pair_spread": 0.9598746221137412,
+    "power_per_study": 0.929620887138787,
+    "power_observed": 0.88075,
+    "power_observed_with_correction": 0.8802500000000001
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.28013694392337973,
+    "pair_gap_over_mdd_median": 0.06728508774915008,
+    "pair_gap_over_mdd_max": 0.25628605286606515,
+    "declared": 75,
+    "declared_exceeding_gap": 75
+   },
+   "pilot": {
+    "rows_largest_over_median": 26.749435506901012
+   }
+  },
+  {
+   "cell": "electricity:E1",
+   "spread_cell_median": 5.320978342848054,
+   "near_half_evaluations": 154,
+   "correction": {
+    "se_over_per_study_median": 0.10397103461161267,
+    "se_over_per_study_q90": 0.2903424840903317,
+    "se_over_per_study_max": 5.125222369980026,
+    "level_identical": 0.005,
+    "level_identical_with_correction": 0.0
+   },
+   "near": {
+    "spread_median": 6.759103689455593,
+    "spread_q10": 4.510666644355907,
+    "spread_q90": 8.53801733937674,
+    "se_over_sd_median": 1.0131929574770946,
+    "power_predicted": 0.7743583617162555,
+    "power_pair_spread": 0.07443184247986077,
+    "power_per_study": 0.07629065107486542,
+    "power_observed": 0.5675324675324676,
+    "power_observed_with_correction": 0.37857142857142856
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 15,
+    "gap_over_theta_median": -0.22710002599992918,
+    "pair_gap_over_mdd_median": 3.2056516014182743,
+    "pair_gap_over_mdd_max": 76.83928225585908,
+    "declared": 19,
+    "declared_exceeding_gap": 4
+   },
+   "pilot": {
+    "rows_largest_over_median": 6.935281839452351
+   }
+  },
+  {
+   "cell": "higgs:E1",
+   "spread_cell_median": 1.205684576682296,
+   "near_half_evaluations": 54,
+   "correction": {
+    "se_over_per_study_median": 0.11690677376884145,
+    "se_over_per_study_q90": 0.1888955034893289,
+    "se_over_per_study_max": 0.36963423843059,
+    "level_identical": 0.0175,
+    "level_identical_with_correction": 0.0175
+   },
+   "near": {
+    "spread_median": 0.9034381815390952,
+    "spread_q10": 0.7497440070361846,
+    "spread_q90": 1.0982369264095388,
+    "se_over_sd_median": 1.1561241751013642,
+    "power_predicted": 0.818018151825335,
+    "power_pair_spread": 0.8473073902364462,
+    "power_per_study": 0.7907937016134725,
+    "power_observed": 0.7787037037037038,
+    "power_observed_with_correction": 0.775
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 1.1738411307945888,
+    "pair_gap_over_mdd_median": 0.9100766005621972,
+    "pair_gap_over_mdd_max": 2.736110139334189,
+    "declared": 100,
+    "declared_exceeding_gap": 89
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.6575294837765404
+   }
+  },
+  {
+   "cell": "MiniBooNE:E1",
+   "spread_cell_median": 1.0084381313412418,
+   "near_half_evaluations": 204,
+   "correction": {
+    "se_over_per_study_median": 0.1438966923970258,
+    "se_over_per_study_q90": 0.29873175693877696,
+    "se_over_per_study_max": 0.7012919706668569,
+    "level_identical": 0.034166666666666665,
+    "level_identical_with_correction": 0.034166666666666665
+   },
+   "near": {
+    "spread_median": 3.2747953473488427,
+    "spread_q10": 0.7162975838210969,
+    "spread_q90": 4.3973418410798555,
+    "se_over_sd_median": 1.1047150401598602,
+    "power_predicted": 0.8218670389505908,
+    "power_pair_spread": 0.46956972753832266,
+    "power_per_study": 0.42158785002703725,
+    "power_observed": 0.5397058823529413,
+    "power_observed_with_correction": 0.5301470588235294
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.2170051154666615,
+    "pair_gap_over_mdd_median": 0.6519854871019117,
+    "pair_gap_over_mdd_max": 1.8727291283423244,
+    "declared": 115,
+    "declared_exceeding_gap": 92
+   },
+   "pilot": {
+    "rows_largest_over_median": 17.530039163727828
+   }
+  },
+  {
+   "cell": "shuttle:E1",
+   "spread_cell_median": 1.7571600327980814,
+   "near_half_evaluations": 0,
+   "correction": {
+    "se_over_per_study_median": 0.11919540055579636,
+    "se_over_per_study_q90": 0.21346975737591078,
+    "se_over_per_study_max": 1.0031930686851116,
+    "level_identical": 0.005833333333333334,
+    "level_identical_with_correction": 0.005
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 17,
+    "gap_over_theta_median": 0.555928393746418,
+    "pair_gap_over_mdd_median": 0.35050077203353797,
+    "pair_gap_over_mdd_max": 1.6649905283846096,
+    "declared": 0,
+    "declared_exceeding_gap": 0
+   },
+   "pilot": {
+    "rows_largest_over_median": 2.5177341185013287
+   }
+  },
+  {
+   "cell": "adult:E2oh",
+   "spread_cell_median": 0.6819622380897818,
+   "near_half_evaluations": 161,
+   "correction": {
+    "se_over_per_study_median": 0.10736264037981441,
+    "se_over_per_study_q90": 0.1561960632331901,
+    "se_over_per_study_max": 0.22002551684362393,
+    "level_identical": 0.021666666666666667,
+    "level_identical_with_correction": 0.021666666666666667
+   },
+   "near": {
+    "spread_median": 0.6746625492880025,
+    "spread_q10": 0.5543725962183289,
+    "spread_q90": 0.9474130379303526,
+    "se_over_sd_median": 1.1291652281206699,
+    "power_predicted": 0.789758304256923,
+    "power_pair_spread": 0.9425564116904241,
+    "power_per_study": 0.9021440067797926,
+    "power_observed": 0.8680124223602484,
+    "power_observed_with_correction": 0.8670807453416148
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.8876455683829089,
+    "pair_gap_over_mdd_median": 0.3060700165551104,
+    "pair_gap_over_mdd_max": 0.8233801155397807,
+    "declared": 75,
+    "declared_exceeding_gap": 75
+   },
+   "pilot": {
+    "rows_largest_over_median": 3.376423288209947
+   }
+  },
+  {
+   "cell": "bank-marketing:E2oh",
+   "spread_cell_median": 0.16418643691398305,
+   "near_half_evaluations": 0,
+   "correction": {
+    "se_over_per_study_median": 0.09640315870712794,
+    "se_over_per_study_q90": 0.16727808538340097,
+    "se_over_per_study_max": 0.23165944734419225,
+    "level_identical": 0.0075,
+    "level_identical_with_correction": 0.0075
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": -3.574250368555509,
+    "pair_gap_over_mdd_median": 0.08070998367816601,
+    "pair_gap_over_mdd_max": 0.3533492365229773,
+    "declared": 0,
+    "declared_exceeding_gap": 0
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.7920293817453508
+   }
+  },
+  {
+   "cell": "census-income:E2oh",
+   "spread_cell_median": 1.4009856652167532,
+   "near_half_evaluations": 185,
+   "correction": {
+    "se_over_per_study_median": 0.1152836214578303,
+    "se_over_per_study_q90": 0.2477107318867458,
+    "se_over_per_study_max": 0.41159172183888976,
+    "level_identical": 0.009166666666666667,
+    "level_identical_with_correction": 0.009166666666666667
+   },
+   "near": {
+    "spread_median": 1.1648358480846968,
+    "spread_q10": 0.6351983757624449,
+    "spread_q90": 1.696869503202949,
+    "se_over_sd_median": 1.0952637927845972,
+    "power_predicted": 0.7900648133990366,
+    "power_pair_spread": 0.7056713723326808,
+    "power_per_study": 0.6424900178129217,
+    "power_observed": 0.743783783783784,
+    "power_observed_with_correction": 0.7405405405405407
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.5723035467355602,
+    "pair_gap_over_mdd_median": 0.5830877021696234,
+    "pair_gap_over_mdd_max": 2.4667624402589796,
+    "declared": 70,
+    "declared_exceeding_gap": 55
+   },
+   "pilot": {
+    "rows_largest_over_median": 5.133386277170574
+   }
+  },
+  {
+   "cell": "electricity:E2oh",
+   "spread_cell_median": 12.822836133354276,
+   "near_half_evaluations": 173,
+   "correction": {
+    "se_over_per_study_median": 0.08688194526137111,
+    "se_over_per_study_q90": 0.2326883851578279,
+    "se_over_per_study_max": 5.690636520589743,
+    "level_identical": 0.006666666666666667,
+    "level_identical_with_correction": 0.0033333333333333335
+   },
+   "near": {
+    "spread_median": 11.297431568367406,
+    "spread_q10": 5.039749836534716,
+    "spread_q90": 17.95026204777699,
+    "se_over_sd_median": 1.0231730722721706,
+    "power_predicted": 0.7951005743438845,
+    "power_pair_spread": 0.06938088378310775,
+    "power_per_study": 0.05864519567952577,
+    "power_observed": 0.5323699421965318,
+    "power_observed_with_correction": 0.3219653179190752
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 15,
+    "gap_over_theta_median": 0.5267804261364177,
+    "pair_gap_over_mdd_median": 1.9096826791755963,
+    "pair_gap_over_mdd_max": 12.122067493408888,
+    "declared": 50,
+    "declared_exceeding_gap": 28
+   },
+   "pilot": {
+    "rows_largest_over_median": 3.582417940435726
+   }
+  },
+  {
+   "cell": "adult:E2roh",
+   "spread_cell_median": 0.9190488842232067,
+   "near_half_evaluations": 146,
+   "correction": {
+    "se_over_per_study_median": 0.11563732079180943,
+    "se_over_per_study_q90": 0.1610979036962711,
+    "se_over_per_study_max": 0.21843068316351277,
+    "level_identical": 0.02,
+    "level_identical_with_correction": 0.02
+   },
+   "near": {
+    "spread_median": 0.9397134148764769,
+    "spread_q10": 0.7821574998803786,
+    "spread_q90": 1.1582629418585864,
+    "se_over_sd_median": 1.2476577249655327,
+    "power_predicted": 0.7833926559132725,
+    "power_pair_spread": 0.8079421367529399,
+    "power_per_study": 0.6773842662304113,
+    "power_observed": 0.6760273972602739,
+    "power_observed_with_correction": 0.669178082191781
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.7603165819225107,
+    "pair_gap_over_mdd_median": 1.3408741918538032,
+    "pair_gap_over_mdd_max": 3.559041808034637,
+    "declared": 144,
+    "declared_exceeding_gap": 138
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.1723791456352464
+   }
+  },
+  {
+   "cell": "bank-marketing:E2roh",
+   "spread_cell_median": 1.0063369056608618,
+   "near_half_evaluations": 201,
+   "correction": {
+    "se_over_per_study_median": 0.11033158173074145,
+    "se_over_per_study_q90": 0.14380416384365194,
+    "se_over_per_study_max": 0.18972438273465703,
+    "level_identical": 0.016666666666666666,
+    "level_identical_with_correction": 0.016666666666666666
+   },
+   "near": {
+    "spread_median": 1.0659555651181278,
+    "spread_q10": 0.782722366542816,
+    "spread_q90": 1.3103116646412987,
+    "se_over_sd_median": 1.2638639094672002,
+    "power_predicted": 0.7987869474643529,
+    "power_pair_spread": 0.7484424060152105,
+    "power_per_study": 0.5886690352385848,
+    "power_observed": 0.604726368159204,
+    "power_observed_with_correction": 0.5997512437810946
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.8062829427678024,
+    "pair_gap_over_mdd_median": 1.1642216092936377,
+    "pair_gap_over_mdd_max": 3.9042904339980025,
+    "declared": 114,
+    "declared_exceeding_gap": 92
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.3817457265863624
+   }
+  },
+  {
+   "cell": "census-income:E2roh",
+   "spread_cell_median": 1.5902196509031294,
+   "near_half_evaluations": 55,
+   "correction": {
+    "se_over_per_study_median": 0.10873539469136895,
+    "se_over_per_study_q90": 0.14711265530133877,
+    "se_over_per_study_max": 0.1956069164267382,
+    "level_identical": 0.021666666666666667,
+    "level_identical_with_correction": 0.021666666666666667
+   },
+   "near": {
+    "spread_median": 1.702386762119947,
+    "spread_q10": 1.3499869295277698,
+    "spread_q90": 1.9881002173616953,
+    "se_over_sd_median": 1.1919807475106412,
+    "power_predicted": 0.8448875522737422,
+    "power_pair_spread": 0.4486978967275747,
+    "power_per_study": 0.3111266412442287,
+    "power_observed": 0.3472727272727272,
+    "power_observed_with_correction": 0.3436363636363636
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.9089104847711711,
+    "pair_gap_over_mdd_median": 3.944350470883841,
+    "pair_gap_over_mdd_max": 9.90644407407069,
+    "declared": 155,
+    "declared_exceeding_gap": 133
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.32429202089708
+   }
+  },
+  {
+   "cell": "electricity:E2roh",
+   "spread_cell_median": 0.9088208329828631,
+   "near_half_evaluations": 0,
+   "correction": {
+    "se_over_per_study_median": 0.08054033091639652,
+    "se_over_per_study_q90": 0.1284330266246233,
+    "se_over_per_study_max": 0.19181966935906514,
+    "level_identical": 0.02666666666666667,
+    "level_identical_with_correction": 0.02666666666666667
+   },
+   "gap": {
+    "n": 2000,
+    "models_with_falling_correction": 20,
+    "gap_over_theta_median": 0.33259108166583884,
+    "pair_gap_over_mdd_median": 0.48336443274002766,
+    "pair_gap_over_mdd_max": 1.981307251857535,
+    "declared": 125,
+    "declared_exceeding_gap": 125
+   },
+   "pilot": {
+    "rows_largest_over_median": 1.3486659973060826
+   }
+  }
+ ]
+}

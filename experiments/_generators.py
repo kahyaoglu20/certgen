@@ -26,7 +26,10 @@ in their model of the joint law of the normal scores:
           time embedding, trained for 15000 steps of Adam (learning rate 1e-3
           decaying linearly to zero, batches of 256) with an exponential
           moving average of the weights (0.999); sampled with 100 respaced
-          ancestral steps (Nichol and Dhariwal, 2021).
+          ancestral steps (Nichol and Dhariwal, 2021), each with the variance of
+          the forward posterior, the smaller of the two choices of Ho et al. It
+          is too small for directions in which the data vary, so the samples lose
+          spread; experiments/sampler_variance.py measures how much.
 
 Training runs torch on one thread. Fitted parameters are stored as numpy
 arrays and sampling is pure numpy, so evaluation workers never import torch.
@@ -263,10 +266,15 @@ def sample_scores(m: dict, n: int, rng: np.random.Generator) -> np.ndarray:
     raise ValueError(kind)
 
 
-def _sample_ddpm(m, n, rng):
+def _sample_ddpm(m, n, rng, variance="posterior", steps=None):
+    """Ancestral sampling over `steps` respaced steps (default: the setting of
+    both studies). `variance` is that of a reverse step: "posterior", the
+    variance of q(x_{t-1} | x_t, x_0), or "forward", that of the forward step."""
+    if variance not in ("posterior", "forward"):
+        raise ValueError("variance must be 'posterior' or 'forward'")
     T, e = DDPM["T"], DDPM["embed"]
     abar = _schedule()
-    S = np.unique(np.round(np.linspace(0, T - 1, DDPM["sample_steps"])).astype(int))
+    S = np.unique(np.round(np.linspace(0, T - 1, steps or DDPM["sample_steps"])).astype(int))
     ab = abar[S]
     ab_prev = np.concatenate([[1.0], ab[:-1]])
     beta = 1.0 - ab / ab_prev
@@ -282,7 +290,8 @@ def _sample_ddpm(m, n, rng):
         eps = hh @ W["out_W"] + W["out_b"]
         mean = (x - np.float32(beta[i] / np.sqrt(1.0 - ab[i])) * eps) / np.float32(np.sqrt(1.0 - beta[i]))
         if i > 0:
-            sd = np.float32(np.sqrt(beta[i] * (1.0 - ab_prev[i]) / (1.0 - ab[i])))
+            sd = np.float32(np.sqrt(beta[i] if variance == "forward" else
+                                    beta[i] * (1.0 - ab_prev[i]) / (1.0 - ab[i])))
             x = mean + sd * rng.normal(size=x.shape).astype(np.float32)
         else:
             x = mean

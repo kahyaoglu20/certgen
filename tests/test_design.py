@@ -125,7 +125,7 @@ def test_profile_fit_reproduces_the_fit_on_data(law6):
 def test_interval_brackets_the_prescription(gaussian_law):
     iv = gaussian_law.required_n_interval(gaussian_law.floor_at(4000), level=0.90, seed=0)
     assert iv["n_lo"] <= iv["n_point"] <= iv["n_hi"]
-    assert 0.0 <= iv["discard_fraction"] <= 1.0
+    assert 0.0 <= iv["unbounded_fraction"] <= 1.0
 
 
 def test_interval_uses_the_t_scale_of_the_fit(gaussian_law):
@@ -208,3 +208,17 @@ def test_library_constants_equal_their_artifacts():
     at090 = cov["level_calibration"]["delivered_by_level"]["0.9"]
     assert cg.design.INTERVAL_COVERAGE_AT_090 == pytest.approx(
         {k: at090[k] for k in ("min", "max", "median")}, abs=5e-4)
+
+
+def test_flat_fits_give_an_unbounded_prescription():
+    # a floor that hardly falls: many draws of the slope are not negative, and a
+    # target below the grid is then reached at no size
+    rng = np.random.default_rng(0)
+    grid = [100, 200, 400, 800, 1600, 3200]
+    reps = {n: np.exp(rng.normal(-0.02 * np.log(n), 0.15, 20)) for n in grid}
+    law = cg.fit_floor_law(_replicates=reps, n_grid=grid, metric="w2", n_rep=20, seed=0,
+                           drift_boot=50)
+    if np.isfinite(law.d_eff):
+        iv = law.required_n_interval(float(min(law.floors)) * 0.5, level=0.90)
+        assert iv["unbounded_fraction"] > 0.05 and iv["n_hi"] == float("inf")
+        assert iv["n_lo"] <= iv["n_hi"]

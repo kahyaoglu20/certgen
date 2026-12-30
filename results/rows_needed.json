@@ -377,8 +377,12 @@
    ],
    "delta": 2.25608703748933,
    "resolved_by_single_runs": true,
-   "runs": 0.007507822019935549,
-   "runs_unlimited_rows": 0.0007697059736185031
+   "runs": 0.0069842247585550025,
+   "runs_unlimited_rows": 0.00024610871223795745,
+   "runs_t": 2,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.38930400609542537,
+   "runs_one_reference": 2
   },
   {
    "cell": "letter:E1",
@@ -388,8 +392,12 @@
    ],
    "delta": 0.8702148097356757,
    "resolved_by_single_runs": true,
-   "runs": 0.15651807207808074,
-   "runs_unlimited_rows": 0.11996611407246238
+   "runs": 0.09409842426721031,
+   "runs_unlimited_rows": 0.05754646626159195,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.2036187474087586,
+   "runs_one_reference": 3
   },
   {
    "cell": "letter:E1",
@@ -399,8 +407,12 @@
    ],
    "delta": 2.685544950270776,
    "resolved_by_single_runs": true,
-   "runs": 0.00422318321259162,
-   "runs_unlimited_rows": 0.00010088785518018686
+   "runs": 0.004244088879440733,
+   "runs_unlimited_rows": 0.00012179352202929942,
+   "runs_t": 2,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.30014209974223743,
+   "runs_one_reference": 2
   },
   {
    "cell": "letter:E1",
@@ -410,8 +422,12 @@
    ],
    "delta": -1.385872227753654,
    "resolved_by_single_runs": true,
-   "runs": 0.06669001819606313,
-   "runs_unlimited_rows": 0.04934024858979493
+   "runs": 0.0406915021012843,
+   "runs_unlimited_rows": 0.023341732495016115,
+   "runs_t": 2,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.5331380287644052,
+   "runs_one_reference": 2
   },
   {
    "cell": "letter:E1",
@@ -421,8 +437,12 @@
    ],
    "delta": 0.4294579127814465,
    "resolved_by_single_runs": true,
-   "runs": 0.12758863504506118,
-   "runs_unlimited_rows": 0.025187137762530003
+   "runs": 0.11395613479603722,
+   "runs_unlimited_rows": 0.011554637513506058,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.32234687550662344,
+   "runs_one_reference": 3
   },
   {
    "cell": "letter:E1",
@@ -432,8 +452,12 @@
    ],
    "delta": 1.8153301405351003,
    "resolved_by_single_runs": true,
-   "runs": 0.03524162375034477,
-   "runs_unlimited_rows": 0.027788481470395456
+   "runs": 0.020943616310629402,
+   "runs_unlimited_rows": 0.013490474030680086,
+   "runs_t": 2,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.44819928857492153,
+   "runs_one_reference": 2
   },
   {
    "cell": "census-income:E1",
@@ -443,8 +467,12 @@
    ],
    "delta": 0.4062037391928175,
    "resolved_by_single_runs": false,
-   "runs": 15.949304223069136,
-   "runs_unlimited_rows": 2.6120685033470066
+   "runs": 15.84689300042504,
+   "runs_unlimited_rows": 2.509657280702911,
+   "runs_t": 18,
+   "runs_t_unlimited_rows": 5,
+   "reference_share": 0.3984802254338249,
+   "runs_one_reference": null
   },
   {
    "cell": "census-income:E1",
@@ -454,8 +482,12 @@
    ],
    "delta": -2.8271458246991887,
    "resolved_by_single_runs": true,
-   "runs": 0.4235176794210647,
-   "runs_unlimited_rows": 0.03182844457236721
+   "runs": 0.43104686658972824,
+   "runs_unlimited_rows": 0.03935763174103075,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.7243066595602576,
+   "runs_one_reference": 4
   },
   {
    "cell": "census-income:E1",
@@ -465,8 +497,12 @@
    ],
    "delta": 0.8188987324601982,
    "resolved_by_single_runs": false,
-   "runs": 3.219929217777271,
-   "runs_unlimited_rows": 0.05045173555084154
+   "runs": 3.2212086553575996,
+   "runs_unlimited_rows": 0.05173117313117051,
+   "runs_t": 6,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.5621859057076436,
+   "runs_one_reference": null
   },
   {
    "cell": "census-income:E1",
@@ -476,8 +512,12 @@
    ],
    "delta": -3.2333495638920065,
    "resolved_by_single_runs": true,
-   "runs": 0.2479279065381245,
-   "runs_unlimited_rows": 0.06466929211625808
+   "runs": 0.2520678204131602,
+   "runs_unlimited_rows": 0.06880920599129377,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 3,
+   "reference_share": 0.6662131051368222,
+   "runs_one_reference": 3
   },
   {
    "cell": "census-income:E1",
@@ -487,8 +527,12 @@
    ],
    "delta": 0.4126949932673807,
    "resolved_by_single_runs": false,
-   "runs": 11.529525653147413,
-   "runs_unlimited_rows": 2.674563691489167
+   "runs": 11.435348303691562,
+   "runs_unlimited_rows": 2.580386342033317,
+   "runs_t": 14,
+   "runs_t_unlimited_rows": 5,
+   "reference_share": 0.4892946775426011,
+   "runs_one_reference": null
   },
   {
    "cell": "census-income:E1",
@@ -498,8 +542,12 @@
    ],
    "delta": 3.646044557159387,
    "resolved_by_single_runs": true,
-   "runs": 0.08262192590294455,
-   "runs_unlimited_rows": 0.020981899273535592
+   "runs": 0.08721336343437984,
+   "runs_unlimited_rows": 0.0255733368049709,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 2,
+   "reference_share": 0.5820456929420404,
+   "runs_one_reference": 3
   },
   {
    "cell": "adult:E1",
@@ -509,8 +557,12 @@
    ],
    "delta": -0.017208516147370706,
    "resolved_by_single_runs": false,
-   "runs": 922.5182905376627,
-   "runs_unlimited_rows": 115.40991133027748
+   "runs": 922.5013033538327,
+   "runs_unlimited_rows": 115.3929241464475,
+   "runs_t": 925,
+   "runs_t_unlimited_rows": 118,
+   "reference_share": 0.5148227714537033,
+   "runs_one_reference": null
   },
   {
    "cell": "adult:E1",
@@ -520,8 +572,12 @@
    ],
    "delta": -1.3485518257178624,
    "resolved_by_single_runs": true,
-   "runs": 0.5533968170468911,
-   "runs_unlimited_rows": 0.3369860146813765
+   "runs": 0.6211694946982597,
+   "runs_unlimited_rows": 0.4047586923327449,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 3,
+   "reference_share": 0.728518139468907,
+   "runs_one_reference": 4
   },
   {
    "cell": "adult:E1",
@@ -531,8 +587,12 @@
    ],
    "delta": -0.1333187201116058,
    "resolved_by_single_runs": false,
-   "runs": 17.58678512887331,
-   "runs_unlimited_rows": 0.32323481120055014
+   "runs": 17.664944297732802,
+   "runs_unlimited_rows": 0.40139398006004645,
+   "runs_t": 20,
+   "runs_t_unlimited_rows": 3,
+   "reference_share": 0.591042365849551,
+   "runs_one_reference": null
   },
   {
    "cell": "adult:E1",
@@ -542,8 +602,12 @@
    ],
    "delta": -1.3313433095704919,
    "resolved_by_single_runs": true,
-   "runs": 0.48910889121870715,
-   "runs_unlimited_rows": 0.3650357624204517
+   "runs": 0.5586420695050851,
+   "runs_unlimited_rows": 0.43456894070682967,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 3,
+   "reference_share": 0.4944134705931406,
+   "runs_one_reference": 3
   },
   {
    "cell": "adult:E1",
@@ -553,8 +617,12 @@
    ],
    "delta": -0.1161102039642351,
    "resolved_by_single_runs": false,
-   "runs": 15.636693353686548,
-   "runs_unlimited_rows": 2.961212647200293
+   "runs": 15.739363913478758,
+   "runs_unlimited_rows": 3.063883206992502,
+   "runs_t": 18,
+   "runs_t_unlimited_rows": 6,
+   "reference_share": 0.30179104788820654,
+   "runs_one_reference": null
   },
   {
    "cell": "adult:E1",
@@ -564,8 +632,12 @@
    ],
    "delta": 1.2152331056062566,
    "resolved_by_single_runs": true,
-   "runs": 0.5260676063538285,
-   "runs_unlimited_rows": 0.41887105667959634
+   "runs": 0.6104668210681946,
+   "runs_unlimited_rows": 0.5032702713939624,
+   "runs_t": 3,
+   "runs_t_unlimited_rows": 3,
+   "reference_share": 0.20607290031962333,
+   "runs_one_reference": 3
   }
  ],
  "pairs": [

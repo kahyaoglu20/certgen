@@ -1,0 +1,384 @@
+{
+ "_definition": "wall time of one exact distance with n / S(K) real and K n / S(K) generated rows over one with n rows of each, which resolve the same difference",
+ "k": 4,
+ "saving": 1.7132976228189172,
+ "rows_per_side_ratio": 2.3346790112384173,
+ "memory_ratio": 5.450726085517194,
+ "solver_exponents": [
+  2.5606486859826263,
+  2.4549487529402976
+ ],
+ "predicted_time_ratio": [
+  8.016390301468407,
+  8.767998000575115
+ ],
+ "runs": 5,
+ "cpu": "Intel(R) Core(TM) i7-14700HX",
+ "rows": [
+  {
+   "cell": "letter:E1",
+   "gen": "copula",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.013400900003034621,
+   "seconds_multiple": 0.13698139996267855,
+   "time_ratio": 10.22180599300489
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "copula",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.07825829996727407,
+   "seconds_multiple": 0.9399424999719486,
+   "time_ratio": 12.010770747192467
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "copula",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.4917753000045195,
+   "seconds_multiple": 5.9811506000114605,
+   "time_ratio": 12.162364803511872
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "gmm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.011729399964679033,
+   "seconds_multiple": 0.1116209999890998,
+   "time_ratio": 9.516343574711943
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "gmm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.05783150001661852,
+   "seconds_multiple": 0.6891840000171214,
+   "time_ratio": 11.917103997286544
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "gmm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.3504646000219509,
+   "seconds_multiple": 4.296408900001552,
+   "time_ratio": 12.259180812362937
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "vae",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.009563500003423542,
+   "seconds_multiple": 0.09924489998957142,
+   "time_ratio": 10.377466403936188
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "vae",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.0574239999987185,
+   "seconds_multiple": 0.6012641999986954,
+   "time_ratio": 10.470608108319055
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "vae",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.333609500026796,
+   "seconds_multiple": 4.0388897999655455,
+   "time_ratio": 12.106639048471749
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "ddpm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.009586700005456805,
+   "seconds_multiple": 0.08348129998194054,
+   "time_ratio": 8.708032997217238
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "ddpm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.04506400000536814,
+   "seconds_multiple": 0.5094189000083134,
+   "time_ratio": 11.30434271142442
+  },
+  {
+   "cell": "letter:E1",
+   "gen": "ddpm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.22327050002058968,
+   "seconds_multiple": 2.71457150002243,
+   "time_ratio": 12.158218393258833
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "copula",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.014940300025045872,
+   "seconds_multiple": 0.1406180000049062,
+   "time_ratio": 9.41199305028511
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "copula",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.09333499998319894,
+   "seconds_multiple": 0.9347265000105835,
+   "time_ratio": 10.014747952845577
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "copula",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.5526058999821544,
+   "seconds_multiple": 6.21080359996995,
+   "time_ratio": 11.239119235191877
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "gmm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.009184200025629252,
+   "seconds_multiple": 0.0946010000188835,
+   "time_ratio": 10.300407194409068
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "gmm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.04538149997824803,
+   "seconds_multiple": 0.5311356000020169,
+   "time_ratio": 11.70379119810049
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "gmm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.29261989996302873,
+   "seconds_multiple": 2.789274899987504,
+   "time_ratio": 9.532075229128015
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "vae",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.011792799981776625,
+   "seconds_multiple": 0.10954030003631487,
+   "time_ratio": 9.288743996810524
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "vae",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.07046420004917309,
+   "seconds_multiple": 0.7101765999686904,
+   "time_ratio": 10.078544842247513
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "vae",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.43431690003490075,
+   "seconds_multiple": 4.499070699966978,
+   "time_ratio": 10.35895840020373
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "ddpm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.008380400016903877,
+   "seconds_multiple": 0.08281100000021979,
+   "time_ratio": 9.881509215930501
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "ddpm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.04826369998045266,
+   "seconds_multiple": 0.5284190000384115,
+   "time_ratio": 10.948580408307427
+  },
+  {
+   "cell": "census-income:E1",
+   "gen": "ddpm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.2587679999996908,
+   "seconds_multiple": 2.505664500000421,
+   "time_ratio": 9.683053932493257
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "copula",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.012320400041062385,
+   "seconds_multiple": 0.12378619995433837,
+   "time_ratio": 10.047254922062118
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "copula",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.06866349995834753,
+   "seconds_multiple": 0.838941199996043,
+   "time_ratio": 12.218153757162966
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "copula",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.4013803999987431,
+   "seconds_multiple": 5.202118999965023,
+   "time_ratio": 12.960570570913063
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "gmm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.010783299978356808,
+   "seconds_multiple": 0.11570149997714907,
+   "time_ratio": 10.72969315602588
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "gmm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.05635169998276979,
+   "seconds_multiple": 0.6800998999970034,
+   "time_ratio": 12.068844421817836
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "gmm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.31975610001245514,
+   "seconds_multiple": 3.805755500041414,
+   "time_ratio": 11.902057536644875
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "vae",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.009612799971364439,
+   "seconds_multiple": 0.09527550003258511,
+   "time_ratio": 9.911316194698863
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "vae",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.05020540003897622,
+   "seconds_multiple": 0.5997998000239022,
+   "time_ratio": 11.946918051808302
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "vae",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.29481290001422167,
+   "seconds_multiple": 3.6293142999638803,
+   "time_ratio": 12.310568159632105
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "ddpm",
+   "n": 500,
+   "real_rows": 292,
+   "rows_per_side": 1168,
+   "seconds_equal": 0.010169100016355515,
+   "seconds_multiple": 0.0968579999753274,
+   "time_ratio": 9.52473668461766
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "ddpm",
+   "n": 1000,
+   "real_rows": 584,
+   "rows_per_side": 2336,
+   "seconds_equal": 0.0431632999680005,
+   "seconds_multiple": 0.5276752999634482,
+   "time_ratio": 12.225091694903888
+  },
+  {
+   "cell": "adult:E1",
+   "gen": "ddpm",
+   "n": 2000,
+   "real_rows": 1168,
+   "rows_per_side": 4672,
+   "seconds_equal": 0.2293773999554105,
+   "seconds_multiple": 3.0886070000124164,
+   "time_ratio": 13.465175734892895
+  }
+ ],
+ "time_ratio_summary": {
+  "median": 10.839136782166653,
+  "min": 8.708032997217238,
+  "max": 13.465175734892895
+ }
+}

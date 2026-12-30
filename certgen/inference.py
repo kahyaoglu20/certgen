@@ -184,8 +184,12 @@ def minimum_detectable_shift(moments, alpha: float = 0.05, power: float = 0.80,
 
     with k = z quantiles (method 'normal') or Cantelli factors
     sqrt((1 - q) / q) (method 'cantelli', distribution-free for the test that
-    rejects when D^2 exceeds phi2 + k_a s0). Needs the unconditional spread
-    of `moments` (N >= 4n).
+    rejects when D^2 exceeds phi2 + k_a s0). The normal version is an
+    approximation without a limit theorem behind it: under Q = P the linear
+    term of the expansion of D^2 vanishes and the null law is in general not
+    normal but skewed to the right, most of all in low dimension and on few
+    atoms (experiments/null_quantiles.py measures it). Needs the
+    unconditional spread of `moments` (N >= 4n).
     """
     if not moments.spreads_available:
         raise ValueError("the null spread is not available (N < 4n); measure "
@@ -275,7 +279,11 @@ def equivalence_test(d2_obs: float, delta0: float, sd: float,
     alpha only if the error of the correction is small against sd
     (Proposition 9 (ii)); otherwise pass its standard error as
     `correction_se` (delta method, `correction_se_geometric`), which is added
-    in quadrature. For generators off the family its level is measured.
+    in quadrature. For generators off the family its level is measured, and it
+    fails for a generator that has collapsed onto fewer dimensions than the
+    data, where the correction exceeds the bias. The diagnostics of `evaluate`
+    miss mild cases, so use the plug-in test unless the generator is known to
+    be on the family (experiments/equivalence_test.py).
     """
     if sd <= 0 or not np.isfinite(sd):
         raise ValueError("sd must be positive")

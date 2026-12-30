@@ -43,10 +43,18 @@ reading of such a measurement:
   finite-sample for laws on a set of known diameter) and a two-sided interval.
   Off that family the debiased distance estimates a target that can move with
   n; the report gives the relative floor and the scale ratio, which agree on
-  the family, and `corrected_distance_profile` measures the drift.
+  the family, and `corrected_distance_profile` measures the drift and
+  projects the gap that is left. Claim that a generator is close to the data
+  only with the plug-in test or the upper bound: the debiased equivalence test
+  accepted generators that had lost directions of the data in 33 to 100% of
+  trials at its boundary.
 - **Is the sample copied from the data?** An exact rank test of distances to
   the closest training rows, with the near-duplicate ratio and the scale
-  ratio that say what a flag can and cannot mean.
+  ratio that say what a flag can and cannot mean. A flag alone never makes a
+  report invalid: `copying` states what the test establishes, and `valid` is
+  false only for verbatim copies and undecided where the closest rows have to be
+  inspected. Leave the test out (`leakage=False`, or `--no-leakage` on the
+  command line) when the real rows are not the generator's training rows.
 - **What can a certificate prove at N observations?** A bracket of the
   statistical term of latent-generative certificates by the floor at size N
   (Appendix D of the manuscript).
@@ -82,7 +90,7 @@ t1 = cg.t1_sampler(X_real)
 pilot = cg.paired_pilot(X_real, t1, t1, n=500, n_rep=10)
 print("minimum detectable difference at n = 2000:", cg.mdd_at(pilot, 2000))
 print("rows per side for a difference of 0.05:", cg.required_n_for_difference(pilot, 0.05))
-print(cg.tail_diagnostic(X_real))           # the rule needs fourth moments
+print(cg.tail_diagnostic(X_real))           # the rule needs fourth moments (numeric columns)
 
 # Where the level of the bias matters: the floor law and its specification test.
 law = cg.fit_floor_law(X_real)
@@ -96,6 +104,11 @@ print(report.summary())    # permutation p-values, debiased distance, skill, int
 prof = cg.corrected_distance_profile(X_real, X_generated)
 print(prof.summary())      # debiased distance at n/4 and n, drift and its standard error
 ```
+
+Copying is a question about the training rows. `cg.leakage_test(X_train, X_generated)`
+asks whether generated rows lie closer to them than fresh data does, which a generator that
+is only too concentrated does as well. With as many real rows that the generator never saw,
+`cg.holdout_test(X_train, X_holdout, X_generated)` tells the two apart by an exact test.
 
 The same functions are available on the command line:
 
@@ -154,10 +167,13 @@ powerful against changes of dependence than the energy distance, the MMD
 with a single bandwidth and sliced W₂, but the aggregated kernel test MMDAgg
 was at least as powerful on every alternative tested. It ranks no
 generators. Sizing a comparison before any model is
-trained gives an order of magnitude at best: on 240 trained generators and
+trained gives the spread to an order of magnitude at best, and the rows, which
+go with its square, to two: on 240 trained generators and
 sixteen encoded tables the n^(-1/2) rule held on every table, but the pilot on
 real data misjudged the spread of the trained models by factors from 0.11 to
-13.8. Fix n from a pilot of about ten replicates on the trained models. The copying test
+13.8. Fix n from a pilot of about ten replicates on the trained models. Where
+`tail_diagnostic` flags a table, compare generators in normal scores: on raw columns
+whose variance sits in a few rows the paired test does not hold its level. The copying test
 protects the validity of a fidelity statement and is not a privacy
 guarantee. Training variance, which a design from real data cannot see, is
 measured in the manuscript's study of trained generators but not predicted.

@@ -1,14 +1,14 @@
 {
  "_definition": "verification of every entry of paper/references.bib against a primary bibliographic index and OpenAlex",
  "summary": {
-  "entries": 136,
-  "verified": 124,
-  "manual": 12,
+  "entries": 138,
+  "verified": 125,
+  "manual": 13,
   "mismatch": [],
   "unresolved": [],
-  "consensus_agree": 124,
+  "consensus_agree": 125,
   "consensus_disagree": {},
-  "date": "2026-12-24"
+  "date": "2026-12-30"
  },
  "entries": [
   {
@@ -5954,6 +5954,37 @@
    }
   },
   {
+   "key": "lam2015",
+   "verdict": "manual",
+   "reason": "LLVM-HPC 2015, pp. 1-6; Crossref DOI 10.1145/2833157.2833162 agrees on authors, pages and year and carries the title 'Numba' without the subtitle 'a LLVM-based Python JIT compiler'; OpenAlex W2245493112 agrees on the full title, first author and year",
+   "entry": {
+    "key": "lam2015",
+    "type": "inproceedings",
+    "year": "2015",
+    "authors": [
+     {
+      "surname": "Lam",
+      "initials": "SK"
+     },
+     {
+      "surname": "Pitrou",
+      "initials": "A"
+     },
+     {
+      "surname": "Seibert",
+      "initials": "S"
+     }
+    ],
+    "et_al": false,
+    "title": "Numba: a LLVM-based Python JIT compiler",
+    "venue": "Proceedings of the Second Workshop on the LLVM Compiler Infrastructure in HPC",
+    "volume": "",
+    "pages": "1--6",
+    "doi": "10.1145/2833157.2833162",
+    "arxiv": null
+   }
+  },
+  {
    "key": "lee2025",
    "verdict": "verified",
    "record": {
@@ -7965,6 +7996,73 @@
     "volume": "11",
     "pages": "355--607",
     "doi": "10.1561/2200000073",
+    "arxiv": null
+   }
+  },
+  {
+   "key": "platzer2021",
+   "verdict": "verified",
+   "record": {
+    "source": "Crossref-DOI",
+    "id": "10.3389/fdata.2021.679939",
+    "title": "Holdout-Based Empirical Assessment of Mixed-Type Synthetic Data",
+    "authors": [
+     {
+      "family": "Platzer",
+      "given": "Michael"
+     },
+     {
+      "family": "Reutterer",
+      "given": "Thomas"
+     }
+    ],
+    "year": "2021",
+    "venue": "Frontiers in Big Data",
+    "volume": "4",
+    "issue": "",
+    "page": ""
+   },
+   "comparison": {
+    "surnames_ok": true,
+    "initials_ok": true,
+    "numbers_ok": true,
+    "numbers_note": "",
+    "initial_mismatches": [],
+    "title_similarity": 1.0,
+    "title_ok": true,
+    "year_ok": true,
+    "year_note": "",
+    "verdict": "verified"
+   },
+   "consensus": {
+    "source": "OpenAlex",
+    "id": "https://openalex.org/W3175134484",
+    "title_similarity": 1.0,
+    "first_author_ok": true,
+    "year": 2021,
+    "year_ok": true,
+    "agrees": true
+   },
+   "entry": {
+    "key": "platzer2021",
+    "type": "article",
+    "year": "2021",
+    "authors": [
+     {
+      "surname": "Platzer",
+      "initials": "M"
+     },
+     {
+      "surname": "Reutterer",
+      "initials": "T"
+     }
+    ],
+    "et_al": false,
+    "title": "Holdout-based empirical assessment of mixed-type synthetic data",
+    "venue": "Frontiers in Big Data",
+    "volume": "4",
+    "pages": "679939",
+    "doi": "10.3389/fdata.2021.679939",
     "arxiv": null
    }
   },

@@ -1,5 +1,5 @@
 {
-  "_definition": "rejection rates of the global and cell-stratified leakage rank tests at alpha = 0.05 under fresh, copying, perturbed concentrated and over-dense generators, with the near-duplicate ratio",
+  "_definition": "rejection rates of the global and cell-stratified leakage rank tests at alpha = 0.05 under fresh, copying, perturbed concentrated, over-dense and peaked generators, with the near-duplicate ratio and the share of trials with each reading",
   "n_real": 3000,
   "n_gen": 800,
   "trials": 300,
@@ -14,7 +14,13 @@
       "rate_global": 0.04,
       "rate_cells": 0.056666666666666664,
       "near_dup_median": 1.0,
-      "near_dup_q90": 1.625
+      "near_dup_q90": 1.625,
+      "readings": {
+        "no sign": 0.96,
+        "close, not copied": 0.02666666666666667,
+        "undecided": 0.013333333333333334,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -24,7 +30,13 @@
       "rate_global": 0.043333333333333335,
       "rate_cells": 0.04666666666666667,
       "near_dup_median": 1.0,
-      "near_dup_q90": 1.625
+      "near_dup_q90": 1.625,
+      "readings": {
+        "no sign": 0.9566666666666667,
+        "close, not copied": 0.016666666666666666,
+        "undecided": 0.02666666666666667,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -34,7 +46,13 @@
       "rate_global": 0.0,
       "rate_cells": 0.0,
       "near_dup_median": 1.0,
-      "near_dup_q90": 1.0
+      "near_dup_q90": 1.0,
+      "readings": {
+        "no sign": 1.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -44,7 +62,13 @@
       "rate_global": 0.07666666666666666,
       "rate_cells": 0.06666666666666667,
       "near_dup_median": 1.0026242756924755,
-      "near_dup_q90": 1.0249885064051076
+      "near_dup_q90": 1.0249885064051076,
+      "readings": {
+        "no sign": 0.9233333333333333,
+        "close, not copied": 0.0,
+        "undecided": 0.07666666666666666,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -54,7 +78,13 @@
       "rate_global": 0.05333333333333334,
       "rate_cells": 0.03333333333333333,
       "near_dup_median": 0.9959608843537415,
-      "near_dup_q90": 1.1811986477233825
+      "near_dup_q90": 1.1811986477233825,
+      "readings": {
+        "no sign": 0.9466666666666667,
+        "close, not copied": 0.006666666666666667,
+        "undecided": 0.04666666666666667,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -64,7 +94,13 @@
       "rate_global": 0.043333333333333335,
       "rate_cells": 0.03666666666666667,
       "near_dup_median": 1.0,
-      "near_dup_q90": 1.6375000000000028
+      "near_dup_q90": 1.6375000000000028,
+      "readings": {
+        "no sign": 0.9566666666666667,
+        "close, not copied": 0.006666666666666667,
+        "undecided": 0.03666666666666667,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "size",
@@ -74,7 +110,13 @@
       "rate_global": 0.05333333333333334,
       "rate_cells": 0.03666666666666667,
       "near_dup_median": 1.0,
-      "near_dup_q90": 1.625
+      "near_dup_q90": 1.625,
+      "readings": {
+        "no sign": 0.9466666666666667,
+        "close, not copied": 0.023333333333333334,
+        "undecided": 0.03,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "copying",
@@ -84,7 +126,13 @@
       "rate_global": 0.07666666666666666,
       "rate_cells": 0.07,
       "near_dup_median": 1.5,
-      "near_dup_q90": 2.25
+      "near_dup_q90": 2.25,
+      "readings": {
+        "no sign": 0.9133333333333333,
+        "close, not copied": 0.0,
+        "undecided": 0.07333333333333333,
+        "verbatim copies": 0.013333333333333334
+      }
     },
     {
       "kind": "copying",
@@ -94,7 +142,13 @@
       "rate_global": 0.08333333333333333,
       "rate_cells": 0.08666666666666667,
       "near_dup_median": 2.0,
-      "near_dup_q90": 2.75
+      "near_dup_q90": 2.75,
+      "readings": {
+        "no sign": 0.3333333333333333,
+        "close, not copied": 0.0,
+        "undecided": 0.03666666666666667,
+        "verbatim copies": 0.63
+      }
     },
     {
       "kind": "copying",
@@ -104,7 +158,13 @@
       "rate_global": 0.2866666666666667,
       "rate_cells": 0.26666666666666666,
       "near_dup_median": 3.5000000000000004,
-      "near_dup_q90": 4.125
+      "near_dup_q90": 4.125,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 1.0
+      }
     },
     {
       "kind": "copying",
@@ -114,7 +174,13 @@
       "rate_global": 0.6166666666666667,
       "rate_cells": 0.62,
       "near_dup_median": 6.0,
-      "near_dup_q90": 6.875
+      "near_dup_q90": 6.875,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 1.0
+      }
     },
     {
       "kind": "copying",
@@ -124,7 +190,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 13.5,
-      "near_dup_q90": 14.624999999999998
+      "near_dup_q90": 14.624999999999998,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 1.0
+      }
     },
     {
       "kind": "copying",
@@ -134,7 +206,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 50.5,
-      "near_dup_q90": 52.625
+      "near_dup_q90": 52.625,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 1.0
+      }
     },
     {
       "kind": "perturbation",
@@ -144,7 +222,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 50.625,
-      "near_dup_q90": 53.125
+      "near_dup_q90": 53.125,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 1.0
+      }
     },
     {
       "kind": "perturbation",
@@ -154,7 +238,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 45.0,
-      "near_dup_q90": 48.6375
+      "near_dup_q90": 48.6375,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 1.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "perturbation",
@@ -164,7 +254,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 2.9375,
-      "near_dup_q90": 5.0
+      "near_dup_q90": 5.0,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.02666666666666667,
+        "undecided": 0.9733333333333334,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "perturbation",
@@ -174,7 +270,13 @@
       "rate_global": 0.03,
       "rate_cells": 0.0,
       "near_dup_median": 0.125,
-      "near_dup_q90": 0.375
+      "near_dup_q90": 0.375,
+      "readings": {
+        "no sign": 0.97,
+        "close, not copied": 0.03,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "perturbation",
@@ -184,7 +286,13 @@
       "rate_global": 0.0,
       "rate_cells": 0.0,
       "near_dup_median": 0.0,
-      "near_dup_q90": 0.125
+      "near_dup_q90": 0.125,
+      "readings": {
+        "no sign": 1.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -194,7 +302,13 @@
       "rate_global": 0.17666666666666667,
       "rate_cells": 0.31333333333333335,
       "near_dup_median": 0.8750000000000001,
-      "near_dup_q90": 1.5
+      "near_dup_q90": 1.5,
+      "readings": {
+        "no sign": 0.8233333333333334,
+        "close, not copied": 0.10666666666666667,
+        "undecided": 0.07,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -204,7 +318,13 @@
       "rate_global": 0.49666666666666665,
       "rate_cells": 0.7333333333333333,
       "near_dup_median": 0.625,
-      "near_dup_q90": 1.25
+      "near_dup_q90": 1.25,
+      "readings": {
+        "no sign": 0.5033333333333333,
+        "close, not copied": 0.3933333333333333,
+        "undecided": 0.10333333333333333,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -214,7 +334,13 @@
       "rate_global": 0.8466666666666667,
       "rate_cells": 0.98,
       "near_dup_median": 0.25,
-      "near_dup_q90": 0.5
+      "near_dup_q90": 0.5,
+      "readings": {
+        "no sign": 0.15333333333333332,
+        "close, not copied": 0.8433333333333334,
+        "undecided": 0.0033333333333333335,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -224,7 +350,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 0.125,
-      "near_dup_q90": 0.25
+      "near_dup_q90": 0.25,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 1.0,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -234,7 +366,13 @@
       "rate_global": 0.9966666666666667,
       "rate_cells": 1.0,
       "near_dup_median": 0.0,
-      "near_dup_q90": 0.25
+      "near_dup_q90": 0.25,
+      "readings": {
+        "no sign": 0.0033333333333333335,
+        "close, not copied": 0.9966666666666667,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -244,7 +382,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 0.0,
-      "near_dup_q90": 0.25
+      "near_dup_q90": 0.25,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 1.0,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -254,7 +398,13 @@
       "rate_global": 0.3433333333333333,
       "rate_cells": 0.2966666666666667,
       "near_dup_median": 1.125,
-      "near_dup_q90": 1.875
+      "near_dup_q90": 1.875,
+      "readings": {
+        "no sign": 0.6566666666666666,
+        "close, not copied": 0.15333333333333332,
+        "undecided": 0.19,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -264,7 +414,13 @@
       "rate_global": 0.9633333333333334,
       "rate_cells": 0.92,
       "near_dup_median": 1.25,
-      "near_dup_q90": 2.0
+      "near_dup_q90": 2.0,
+      "readings": {
+        "no sign": 0.03666666666666667,
+        "close, not copied": 0.3233333333333333,
+        "undecided": 0.64,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -274,7 +430,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 1.5,
-      "near_dup_q90": 2.25
+      "near_dup_q90": 2.25,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.18666666666666668,
+        "undecided": 0.8133333333333334,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -284,7 +446,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 2.25,
-      "near_dup_q90": 3.375
+      "near_dup_q90": 3.375,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.03666666666666667,
+        "undecided": 0.9633333333333334,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -294,7 +462,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 3.25,
-      "near_dup_q90": 4.75
+      "near_dup_q90": 4.75,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 1.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "concentration",
@@ -304,7 +478,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 4.5,
-      "near_dup_q90": 6.125
+      "near_dup_q90": 6.125,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.0,
+        "undecided": 1.0,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "overdensity",
@@ -314,7 +494,13 @@
       "rate_global": 0.4866666666666667,
       "rate_cells": 0.8033333333333333,
       "near_dup_median": 0.8750000000000001,
-      "near_dup_q90": 1.375
+      "near_dup_q90": 1.375,
+      "readings": {
+        "no sign": 0.5133333333333333,
+        "close, not copied": 0.34,
+        "undecided": 0.14666666666666667,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "overdensity",
@@ -324,7 +510,13 @@
       "rate_global": 0.9333333333333333,
       "rate_cells": 1.0,
       "near_dup_median": 0.5,
-      "near_dup_q90": 0.8750000000000001
+      "near_dup_q90": 0.8750000000000001,
+      "readings": {
+        "no sign": 0.06666666666666667,
+        "close, not copied": 0.8766666666666667,
+        "undecided": 0.056666666666666664,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "overdensity",
@@ -334,7 +526,13 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 2.25,
-      "near_dup_q90": 3.375
+      "near_dup_q90": 3.375,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.03666666666666667,
+        "undecided": 0.9633333333333334,
+        "verbatim copies": 0.0
+      }
     },
     {
       "kind": "overdensity",
@@ -344,8 +542,78 @@
       "rate_global": 1.0,
       "rate_cells": 1.0,
       "near_dup_median": 3.5000000000000004,
-      "near_dup_q90": 5.5
+      "near_dup_q90": 5.5,
+      "readings": {
+        "no sign": 0.0,
+        "close, not copied": 0.006666666666666667,
+        "undecided": 0.9933333333333333,
+        "verbatim copies": 0.0
+      }
+    },
+    {
+      "kind": "peaked",
+      "law": "cat4x2",
+      "value": 2.0,
+      "trials": 300,
+      "rate_global": 0.0,
+      "rate_cells": 0.0,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.0,
+      "readings": {
+        "no sign": 1.0,
+        "close, not copied": 0.0,
+        "undecided": 0.0,
+        "verbatim copies": 0.0
+      }
+    },
+    {
+      "kind": "peaked",
+      "law": "cat6x3",
+      "value": 2.0,
+      "trials": 300,
+      "rate_global": 0.16,
+      "rate_cells": 0.10333333333333333,
+      "near_dup_median": 1.0021201419194143,
+      "near_dup_q90": 1.0361842105263157,
+      "readings": {
+        "no sign": 0.84,
+        "close, not copied": 0.0,
+        "undecided": 0.16,
+        "verbatim copies": 0.0
+      }
+    },
+    {
+      "kind": "peaked",
+      "law": "cat6x5",
+      "value": 2.0,
+      "trials": 300,
+      "rate_global": 0.016666666666666666,
+      "rate_cells": 0.0033333333333333335,
+      "near_dup_median": 0.9987980769230769,
+      "near_dup_q90": 1.1976081416173028,
+      "readings": {
+        "no sign": 0.9833333333333333,
+        "close, not copied": 0.0,
+        "undecided": 0.016666666666666666,
+        "verbatim copies": 0.0
+      }
+    },
+    {
+      "kind": "peaked",
+      "law": "cat3x4_num3",
+      "value": 2.0,
+      "trials": 300,
+      "rate_global": 0.10333333333333333,
+      "rate_cells": 0.043333333333333335,
+      "near_dup_median": 1.0,
+      "near_dup_q90": 1.625,
+      "readings": {
+        "no sign": 0.8966666666666666,
+        "close, not copied": 0.03666666666666667,
+        "undecided": 0.06666666666666667,
+        "verbatim copies": 0.0
+      }
     }
   ],
-  "elapsed_s": 770.5
+  "elapsed_s": 485.3
 }

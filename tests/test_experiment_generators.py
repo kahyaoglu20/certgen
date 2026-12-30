@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "experiments"))
 import _fast_duals as F  # noqa: E402
 import _generators as G  # noqa: E402
 import _generators_mixed as M  # noqa: E402
+import sampler_variance as SV  # noqa: E402
 
 
 def test_multinomial_reverse_steps_recover_the_law():
@@ -71,3 +72,28 @@ def test_fast_duals_are_those_of_the_library(law):
     assert d2 == pytest.approx(r.d2, rel=1e-12, abs=1e-12)
     assert F.fast_d2(X, Y) == pytest.approx(r.d2, rel=1e-12, abs=1e-12)
     assert np.abs(u - r.u).max() < 1e-9 * scale and np.abs(v - r.v).max() < 1e-9 * scale
+
+
+def test_the_variance_of_the_diffusion_sampler():
+    """For one Gaussian direction and the exact noise predictor: the variance of
+    the forward step preserves a unit variance at any number of steps, that of the
+    posterior loses spread, more with fewer steps and in narrower directions."""
+    for steps in (100, 1000):
+        assert SV.exact_ratio(1.0, "forward", steps) == pytest.approx(1.0, abs=2e-4)
+    loss = {(s2, k): 1 - SV.exact_ratio(s2, "posterior", k) for s2 in (1.0, 0.2) for k in (100, 1000)}
+    assert all(v > 0 for v in loss.values())
+    assert loss[1.0, 100] > loss[1.0, 1000] and loss[0.2, 100] > loss[1.0, 100]
+
+
+def test_the_sampler_of_the_studies_is_the_default():
+    rng = np.random.default_rng(4)
+    h, e = G.DDPM["hidden"], G.DDPM["embed"]
+    m = {"kind": np.array("ddpm"), "sorted_cols": np.sort(rng.normal(size=(50, 2)), axis=0)}
+    for name, (a, b) in {"temb": (e, h), "inp": (2, h), "l1": (h, h), "l2": (h, h),
+                         "out": (h, 2)}.items():
+        m[f"{name}_W"], m[f"{name}_b"] = 0.05 * rng.normal(size=(a, b)), np.zeros(b)
+    draw = [G._sample_ddpm(m, 20, np.random.default_rng(5), *x)
+            for x in ((), ("posterior", 100), ("forward", 100))]
+    assert np.array_equal(draw[0], draw[1]) and not np.array_equal(draw[0], draw[2])
+    with pytest.raises(ValueError, match="variance"):
+        G._sample_ddpm(m, 5, np.random.default_rng(5), "other")

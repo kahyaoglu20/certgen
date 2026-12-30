@@ -27,7 +27,10 @@ of the rule does not depend on the dimension; the target can.
 
 The rule needs fourth moments; `tail_diagnostic` reports the evidence
 against them (a small Hill index of the distances from the median, or a few
-rows carrying a column's variance). Before any model exists, two independent
+rows carrying a column's variance). On such data the paired test itself fails:
+between two generators at equal distance it rejected in 27 to 31% of trials at the
+nominal 5% on one table, and in 2% on its normal scores (`NormalScoreTransformer`;
+results/level_heavy_tails.json). Before any model exists, two independent
 samples of the independent-columns reference T1 can serve as the pilot pair, for
 an order of magnitude at best: over sixteen encoded tables the spread of trained
 generators was 0.11 to 13.8 times that of this pilot, while the extrapolation in
@@ -38,16 +41,18 @@ potentials=True)`.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Union
+from typing import Callable, List, Optional, Sequence, Union
 
 import numpy as np
-from scipy.stats import norm
+from scipy.stats import chi2, norm
+from scipy.stats import t as t_dist
 
 from .discrepancy import w2_duals, w2_squared
 from .encoding import top_row_variance_share
 
 __all__ = ["PairedPilot", "paired_pilot", "mdd_at", "required_n_for_difference",
-           "real_rows_saving",
+           "real_rows_saving", "paired_correction_se", "required_runs",
+           "required_n_for_study",
            "tail_diagnostic", "t1_sampler"]
 
 Sampler = Union[np.ndarray, Callable[[int, np.random.Generator], np.ndarray]]
@@ -185,7 +190,107 @@ def real_rows_saving(reference_variance: float, generated_variance: float,
     return float((r + g) / (r + g / K))
 
 
-def tail_diagnostic(X: np.ndarray) -> dict:
+def paired_correction_se(phi2_p: float, se_p: float, phi2_a: float, se_a: float,
+                         phi2_b: float, se_b: float) -> float:
+    """Delta-method standard error of the correction of a paired difference,
+    phi2_P^{1/2} (phi2_A^{1/2} - phi2_B^{1/2}), from independent estimates of
+    the three floors with standard errors se_p, se_a and se_b.
+
+    The sample-size rule and the per-study standard error of a comparison
+    take the correction as fixed. Its error is of smaller order only under the
+    conditions of Lemma 1 (ii) of the manuscript (densities, dimension five or
+    more); elsewhere, for instance on categorical tables, add this standard
+    error to the per-study one in quadrature. The error of the data's own
+    floor enters only through the difference of the generators' floors, and
+    cancels when they are equal.
+    """
+    if min(phi2_p, phi2_a, phi2_b) <= 0:
+        raise ValueError("the floors must be positive")
+    if min(se_p, se_a, se_b) < 0:
+        raise ValueError("standard errors must be non-negative")
+    return float(np.sqrt((np.sqrt(phi2_a) - np.sqrt(phi2_b)) ** 2 / (4 * phi2_p) * se_p ** 2
+                         + phi2_p / (4 * phi2_a) * se_a ** 2
+                         + phi2_p / (4 * phi2_b) * se_b ** 2))
+
+
+def required_runs(delta: float, variance: float, alpha: float = 0.05,
+                  power: float = 0.80, quantiles: str = "t",
+                  reference_variance: float = 0.0) -> float:
+    """Training runs of each of two procedures at which a difference `delta`
+    of their mean debiased distances is detected.
+
+    `variance` is the variance of the difference between one run of each that
+    is renewed with every run: the two training variances plus the sampling
+    variance of the paired difference. The R runs give R paired differences, so
+    with `quantiles` "t" the test has R - 1 degrees of freedom and its power is
+    that of the noncentral t distribution. At least two runs are needed.
+    (Runs of the two procedures that share no reference could be compared by
+    Welch's test, whose degrees of freedom lie between R - 1 and 2 (R - 1); the
+    lower end is attained when one procedure carries all the variance.) With
+    "normal" the variance is taken as known, which understates R when R is
+    small.
+
+    This needs a fresh real reference for every run. When all runs are evaluated
+    on one reference, the reference part of the sampling variance does not
+    average out: pass it as `reference_variance` and leave it out of `variance`.
+    The runs then satisfy (q_{1-alpha/2} + q_{power})^2 (variance / R +
+    reference_variance) <= delta^2 with q the chosen quantiles, and the result is
+    inf when no number of runs does.
+    """
+    if (delta == 0 or variance <= 0 or reference_variance < 0
+            or not 0 < alpha < 1 or not 0 < power < 1):
+        raise ValueError("need delta != 0, variance > 0, reference_variance >= 0 "
+                         "and 0 < alpha, power < 1")
+    if quantiles not in ("t", "normal"):
+        raise ValueError("quantiles must be 't' or 'normal'")
+    k2 = float(norm.ppf(1 - alpha / 2) + norm.ppf(power)) ** 2
+    room = float(delta) ** 2 / k2 - reference_variance
+    if room <= 0:
+        return float("inf")
+    r = variance / room                        # with known variances
+    if quantiles == "normal":
+        return int(max(1, np.ceil(r)))
+    R = int(max(2, np.floor(r)))
+    while True:
+        df = R - 1
+        c = t_dist.ppf(1 - alpha / 2, df)
+        if reference_variance > 0:
+            ok = ((c + t_dist.ppf(power, df)) ** 2 * (variance / R + reference_variance)
+                  <= float(delta) ** 2)
+        else:
+            # the power given the sample variance, averaged over its chi-square
+            # law; scipy's noncentral t fails for large shifts at few degrees
+            shift = abs(float(delta)) * np.sqrt(R / variance)
+            s = np.sqrt(chi2.ppf((np.arange(4000) + 0.5) / 4000, df) / df)
+            ok = (norm.sf(c * s - shift) + norm.cdf(-c * s - shift)).mean() >= power
+        if ok:
+            return R
+        R += 1
+
+
+def required_n_for_study(pilots: Sequence[PairedPilot], delta: float,
+                         adjust: bool = True) -> float:
+    """One per-side size for a study of several comparisons: the largest size
+    that any of them needs to detect a difference `delta`.
+
+    Every pair of trained models has its own spread, and within one table the
+    spreads can differ several times over, so the median pair is no guide. With
+    `adjust` the level of every pilot is divided by the number of comparisons
+    (Bonferroni), its power kept.
+    """
+    if not pilots:
+        raise ValueError("need at least one pilot")
+    if delta <= 0:
+        raise ValueError("delta must be positive")
+    m = len(pilots) if adjust else 1
+    return float(max(p.n * ((norm.ppf(1 - p.alpha / (2 * m)) + norm.ppf(p.power))
+                            * p.sd_pair / delta) ** 2 for p in pilots))
+
+
+RARE_CATEGORY = 0.001    # frequency below which an indicator column is called rare
+
+
+def tail_diagnostic(X: np.ndarray, numeric=None) -> dict:
     """Evidence against the fourth moments that the variance rule needs.
 
     Reports the Hill estimate of the tail index of |x - median| (largest 5%),
@@ -193,18 +298,51 @@ def tail_diagnostic(X: np.ndarray) -> dict:
     largest share of a column's variance carried by its 0.1% most extreme
     rows. The rule is flagged when the index is below 4 or one column is
     dominated by its extreme rows (share above 1/2).
+
+    Both are computed on the numeric columns only. An indicator has moments of
+    every order, yet the indicator of a rare category carries its variance in a few
+    rows by construction, so it is reported apart, as `rare_categories`: the number
+    of indicators whose rarer value has a frequency below 0.1%. It says that a
+    sample may miss the category, and that optimal potentials may not be unique; it
+    says nothing about tails.
+
+    numeric : which columns are numeric, as a boolean mask or a list of indices.
+        By default every column with more than two distinct values. Integer codes
+        of a categorical column are not recognised and need the mask. "all" takes
+        every column, the definition up to release 5.3.2, which the protocol of
+        the second study of trained generators fixed in advance.
     """
     from .dimension import tail_index_hill
     X = np.asarray(X, float)
-    hill = tail_index_hill(X)
-    share = top_row_variance_share(X)
+    p = X.shape[1]
+    if isinstance(numeric, str):
+        if numeric != "all":
+            raise ValueError(f"numeric must be a mask, indices or 'all' (got {numeric!r})")
+        keep = np.ones(p, bool)
+    elif numeric is None:
+        lo, hi = X.min(0), X.max(0)
+        keep = ~np.all((X == lo) | (X == hi), axis=0)
+    else:
+        keep = np.zeros(p, bool)
+        keep[np.asarray(numeric)] = True
+    cols = np.flatnonzero(keep)
+    rare = 0
+    for j in np.flatnonzero(~keep):
+        k = int((X[:, j] == X[:, j].max()).sum())
+        rare += int(0 < min(k, len(X) - k) < RARE_CATEGORY * len(X))
+    hill, share = float("nan"), np.empty(0)
+    if cols.size:
+        hill = tail_index_hill(X[:, cols])
+        share = top_row_variance_share(X[:, cols])
     j = int(np.argmax(share)) if share.size else -1
     flags = []
     if np.isfinite(hill) and hill < 4.0:
         flags.append(f"Hill tail index {hill:.2f} < 4: fourth moments are in doubt")
     if share.size and share[j] > 0.5:
-        flags.append(f"column {j}: {share[j]:.0%} of its variance sits in its "
+        flags.append(f"column {cols[j]}: {share[j]:.0%} of its variance sits in its "
                      "0.1% most extreme rows")
     return {"hill_index": float(hill), "max_top_share": float(share[j]) if j >= 0
-            else float("nan"), "max_top_share_column": j,
-            "flags": flags, "fourth_moments_plausible": not flags}
+            else float("nan"), "max_top_share_column": int(cols[j]) if j >= 0 else -1,
+            "flags": flags, "fourth_moments_plausible": not flags,
+            "numeric_columns": int(cols.size), "other_columns": int(p - cols.size),
+            "rare_categories": rare}

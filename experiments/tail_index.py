@@ -28,7 +28,7 @@ def main():
     rows = []
     for tag, _, enc in B.cells():
         X = B.pool(tag)
-        td = cg.tail_diagnostic(X)
+        td = cg.tail_diagnostic(X, numeric="all")
         rows.append({"table": tag, "rows": int(len(X)),
                      "tail_index_hill": td["hill_index"],
                      "max_abs_value": float(np.abs(X).max()),

@@ -1,0 +1,56 @@
+{
+ "_definition": "power of the permutation test with D^2 at 19 and at 199 permutations, on the draws of statistic_comparison.json",
+ "source_trials": 150,
+ "rows": [
+  {
+   "family": "null",
+   "factor": 0.0,
+   "trials": 150,
+   "power_19": 0.06666666666666667,
+   "power_199": 0.06666666666666667
+  },
+  {
+   "family": "translation",
+   "factor": 0.5,
+   "trials": 150,
+   "power_19": 0.36666666666666664,
+   "power_199": 0.35333333333333333
+  },
+  {
+   "family": "translation",
+   "factor": 1.0,
+   "trials": 150,
+   "power_19": 0.7933333333333333,
+   "power_199": 0.82
+  },
+  {
+   "family": "contraction",
+   "factor": 0.5,
+   "trials": 150,
+   "power_19": 0.28,
+   "power_199": 0.31333333333333335
+  },
+  {
+   "family": "contraction",
+   "factor": 1.0,
+   "trials": 150,
+   "power_19": 0.9333333333333333,
+   "power_199": 0.96
+  },
+  {
+   "family": "shrinkage",
+   "factor": 0.5,
+   "trials": 150,
+   "power_19": 0.10666666666666667,
+   "power_199": 0.14666666666666667
+  },
+  {
+   "family": "shrinkage",
+   "factor": 1.0,
+   "trials": 150,
+   "power_19": 0.8666666666666667,
+   "power_199": 0.9066666666666666
+  }
+ ],
+ "elapsed_s": 373.9
+}

@@ -1,5 +1,5 @@
 {
-  "_definition": "worked examples on synthetic Gaussian copulas quoted in Section 3",
+  "_definition": "worked examples on synthetic Gaussian copulas quoted in Sections 2 and 4.5 and Appendix C.6",
   "floor_law": {
     "law": {
       "C": 3.7096260870051267,

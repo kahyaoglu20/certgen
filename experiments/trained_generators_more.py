@@ -388,7 +388,7 @@ def outcomes(group, cells):
     rows = []
     for c in cells:
         k, w = near[c]["half_evaluations"], near[c]
-        td = cg.tail_diagnostic(B.pool(c))
+        td = cg.tail_diagnostic(B.pool(c), numeric="all")
         P = [p for p in group["cells"][c]["pairs"] if p["type"] != "identical"]
         ident = [p for p in group["cells"][c]["pairs"] if p["type"] == "identical"]
         M = T.MULT

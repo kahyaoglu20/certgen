@@ -1,0 +1,387 @@
+{
+ "_definition": "level and power of the paired comparison at a size chosen from a pilot that shares its pool of real rows, by law, with n at most N / 4",
+ "pool": 4000,
+ "n0": 250,
+ "pilot_replicates": 10,
+ "trials_level": 2000,
+ "trials_power": 1000,
+ "n_min": 100,
+ "n_max": 1000,
+ "w2sq_over_tau2": 0.05,
+ "floor_pairs": 4000,
+ "spread_replicates": 2000,
+ "rows": [
+  {
+   "law": "gaussian_d8",
+   "floor_rel_se": 0.0007561352398314595,
+   "sd_at_500": 0.11164519576987225,
+   "delta": 0.3127835301422026,
+   "tau2": 8.0,
+   "kurtosis_of_difference": 3.098837408451176,
+   "phi2": [
+    [
+     100,
+     4.779750711162187
+    ],
+    [
+     160,
+     4.213385048196626
+    ],
+    [
+     250,
+     3.73651010596362
+    ],
+    [
+     400,
+     3.302230299101876
+    ],
+    [
+     650,
+     2.907211823744077
+    ],
+    [
+     1000,
+     2.598423128341357
+    ]
+   ],
+   "level_reused": 0.0305,
+   "n_median_level_reused": 765.0,
+   "at_limit_level_reused": 0.0,
+   "level_estimated": 0.0245,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.026,
+   "n_median_level_disjoint": 766.0,
+   "at_limit_level_disjoint": 0.0,
+   "level_reused_minus_disjoint": 0.0045,
+   "level_difference_se": 0.005220488650583912,
+   "power_reused": 0.921,
+   "n_median_power_reused": 964.5,
+   "at_limit_power_reused": 0.193,
+   "power_disjoint": 0.923,
+   "n_median_power_disjoint": 963.0,
+   "at_limit_power_disjoint": 0.202,
+   "power_reused_minus_disjoint": -0.002,
+   "power_difference_se": 0.011667567532786435
+  },
+  {
+   "law": "t3_d6",
+   "floor_rel_se": 0.025967630874827834,
+   "sd_at_500": 8.072502940227352,
+   "delta": 22.615804910514424,
+   "tau2": 6.0,
+   "kurtosis_of_difference": 1543.393986355354,
+   "phi2": [
+    [
+     100,
+     3.691863362368116
+    ],
+    [
+     160,
+     3.421133439431421
+    ],
+    [
+     250,
+     2.8581986584388384
+    ],
+    [
+     400,
+     2.599934436914675
+    ],
+    [
+     650,
+     2.2863920348476285
+    ],
+    [
+     1000,
+     1.933892030504708
+    ]
+   ],
+   "level_reused": 0.0465,
+   "n_median_level_reused": 100.0,
+   "at_limit_level_reused": 0.006,
+   "level_estimated": 0.0555,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.041,
+   "n_median_level_disjoint": 100.0,
+   "at_limit_level_disjoint": 0.0065,
+   "level_reused_minus_disjoint": 0.0055,
+   "level_difference_se": 0.006423044663660349,
+   "power_reused": 0.996,
+   "n_median_power_reused": 100.0,
+   "at_limit_power_reused": 0.004,
+   "power_disjoint": 0.999,
+   "n_median_power_disjoint": 100.0,
+   "at_limit_power_disjoint": 0.003,
+   "power_reused_minus_disjoint": -0.003,
+   "power_difference_se": 0.0022351724756707247
+  },
+  {
+   "law": "discrete_4x5",
+   "floor_rel_se": 0.0015205037125412338,
+   "sd_at_500": 0.06563352496021627,
+   "delta": 0.18387791334119044,
+   "tau2": 4.0,
+   "kurtosis_of_difference": 3.2096747749758516,
+   "phi2": [
+    [
+     100,
+     0.9578337499999998
+    ],
+    [
+     160,
+     0.7445218749999998
+    ],
+    [
+     250,
+     0.5896174999999998
+    ],
+    [
+     400,
+     0.4650934374999998
+    ],
+    [
+     650,
+     0.3635124999999999
+    ],
+    [
+     1000,
+     0.2925049999999999
+    ]
+   ],
+   "level_reused": 0.0275,
+   "n_median_level_reused": 711.0,
+   "at_limit_level_reused": 0.0,
+   "level_estimated": 0.0325,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.035,
+   "n_median_level_disjoint": 711.0,
+   "at_limit_level_disjoint": 0.0,
+   "level_reused_minus_disjoint": -0.0075,
+   "level_difference_se": 0.00554411793000572,
+   "power_reused": 0.85,
+   "n_median_power_reused": 1000.0,
+   "at_limit_power_reused": 0.677,
+   "power_disjoint": 0.864,
+   "n_median_power_disjoint": 1000.0,
+   "at_limit_power_disjoint": 0.67,
+   "power_reused_minus_disjoint": -0.014,
+   "power_difference_se": 0.015100729519862013
+  },
+  {
+   "law": "mixed_3b3g",
+   "floor_rel_se": 0.0014851749022406287,
+   "sd_at_500": 0.11709077992228537,
+   "delta": 0.32803979820759344,
+   "tau2": 6.0,
+   "kurtosis_of_difference": 3.5630180120139716,
+   "phi2": [
+    [
+     100,
+     2.246577530184367
+    ],
+    [
+     160,
+     1.7945279586974776
+    ],
+    [
+     250,
+     1.4357201885372834
+    ],
+    [
+     400,
+     1.1317426739247851
+    ],
+    [
+     650,
+     0.8795332140519956
+    ],
+    [
+     1000,
+     0.7018054516182033
+    ]
+   ],
+   "level_reused": 0.0065,
+   "n_median_level_reused": 931.0,
+   "at_limit_level_reused": 0.2325,
+   "level_estimated": 0.0085,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.0065,
+   "n_median_level_disjoint": 933.0,
+   "at_limit_level_disjoint": 0.2245,
+   "level_reused_minus_disjoint": 0.0,
+   "level_difference_se": 0.002550147373351765,
+   "power_reused": 0.798,
+   "n_median_power_reused": 1000.0,
+   "at_limit_power_reused": 0.875,
+   "power_disjoint": 0.804,
+   "n_median_power_disjoint": 1000.0,
+   "at_limit_power_disjoint": 0.881,
+   "power_reused_minus_disjoint": -0.006,
+   "power_difference_se": 0.01767134053421744
+  },
+  {
+   "law": "electricity:E1",
+   "floor_rel_se": 0.04391800202364783,
+   "sd_at_500": 3.5678648516180727,
+   "delta": 9.995677428518011,
+   "tau2": 6.999999999999914,
+   "kurtosis_of_difference": 16.111218252033684,
+   "phi2": [
+    [
+     100,
+     3.8950804708852904
+    ],
+    [
+     160,
+     3.4274776056229244
+    ],
+    [
+     250,
+     3.1804697391123002
+    ],
+    [
+     400,
+     2.7628977811703463
+    ],
+    [
+     650,
+     2.192573665157119
+    ],
+    [
+     1000,
+     2.0209448738236357
+    ]
+   ],
+   "level_reused": 0.222,
+   "n_median_level_reused": 100.0,
+   "at_limit_level_reused": 0.177,
+   "level_estimated": 0.218,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 0.982,
+   "level_disjoint": 0.226,
+   "n_median_level_disjoint": 100.0,
+   "at_limit_level_disjoint": 0.1945,
+   "level_reused_minus_disjoint": -0.004,
+   "level_difference_se": 0.013231762534518403,
+   "power_reused": 0.935,
+   "n_median_power_reused": 100.0,
+   "at_limit_power_reused": 0.183,
+   "power_disjoint": 0.942,
+   "n_median_power_disjoint": 100.0,
+   "at_limit_power_disjoint": 0.169,
+   "power_reused_minus_disjoint": -0.007,
+   "power_difference_se": 0.011093875520938302
+  },
+  {
+   "law": "MiniBooNE:E1",
+   "floor_rel_se": 0.019534639092880862,
+   "sd_at_500": 35.34229708482898,
+   "delta": 99.01445708701392,
+   "tau2": 50.00000000000006,
+   "kurtosis_of_difference": 3.697342685192872,
+   "phi2": [
+    [
+     100,
+     71.09842318117595
+    ],
+    [
+     160,
+     60.80905573181684
+    ],
+    [
+     250,
+     52.88865043910891
+    ],
+    [
+     400,
+     44.438600868494966
+    ],
+    [
+     650,
+     34.21245579074499
+    ],
+    [
+     1000,
+     28.39836195810612
+    ]
+   ],
+   "level_reused": 0.073,
+   "n_median_level_reused": 816.5,
+   "at_limit_level_reused": 0.285,
+   "level_estimated": 0.04,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.063,
+   "n_median_level_disjoint": 822.0,
+   "at_limit_level_disjoint": 0.2845,
+   "level_reused_minus_disjoint": 0.01,
+   "level_difference_se": 0.007998874358026743,
+   "power_reused": 0.759,
+   "n_median_power_reused": 789.0,
+   "at_limit_power_reused": 0.25,
+   "power_disjoint": 0.723,
+   "n_median_power_disjoint": 769.5,
+   "at_limit_power_disjoint": 0.241,
+   "power_reused_minus_disjoint": 0.036,
+   "power_difference_se": 0.019366958436447347
+  },
+  {
+   "law": "adult:E2oh",
+   "floor_rel_se": 0.0028336846697807633,
+   "sd_at_500": 0.4032239012551633,
+   "delta": 1.1296661213463086,
+   "tau2": 8.191737171874658,
+   "kurtosis_of_difference": 3.96902581320673,
+   "phi2": [
+    [
+     100,
+     5.756178941828671
+    ],
+    [
+     160,
+     5.012613391219214
+    ],
+    [
+     250,
+     4.392294180549179
+    ],
+    [
+     400,
+     3.8199814456306638
+    ],
+    [
+     650,
+     3.3080637388750085
+    ],
+    [
+     1000,
+     2.9078922185667264
+    ]
+   ],
+   "level_reused": 0.0125,
+   "n_median_level_reused": 1000.0,
+   "at_limit_level_reused": 0.5135,
+   "level_estimated": 0.0135,
+   "n_median_level_estimated": 1000.0,
+   "at_limit_level_estimated": 1.0,
+   "level_disjoint": 0.0085,
+   "n_median_level_disjoint": 1000.0,
+   "at_limit_level_disjoint": 0.547,
+   "level_reused_minus_disjoint": 0.004,
+   "level_difference_se": 0.0032399457749030546,
+   "power_reused": 0.833,
+   "n_median_power_reused": 1000.0,
+   "at_limit_power_reused": 0.537,
+   "power_disjoint": 0.848,
+   "n_median_power_disjoint": 1000.0,
+   "at_limit_power_disjoint": 0.554,
+   "power_reused_minus_disjoint": -0.015,
+   "power_difference_se": 0.015843800870562152
+  }
+ ],
+ "elapsed_s": 6144.0
+}

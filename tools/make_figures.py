@@ -487,7 +487,7 @@ def fig_overview():
     for k, (sym, s) in enumerate([
             (r"$\hat\varphi_2(n)$", "the bias"), (r"$\hat\sigma_0$", "the spread"),
             (r"$\mathrm{MDS}(n)$", "the smallest shift"), ("", "a test detects"),
-            (r"$n$", "a first size, to an"), ("", "order of magnitude")]):
+            (r"$n$", "a first guess, to two"), ("", "orders of magnitude")]):
         if sym:
             line(x1, k, sym, color=SEQ[4])
         line(x1 + 0.52, k, s)
@@ -759,7 +759,7 @@ def fig_prescription():
     """The floor law beyond its fitting grid (Appendix C.4), on the qualifying
     cells with rows outside their pools: (a) the law fitted on the grid and
     its extension, against the floor measured on the grid and, replicate by
-    replicate, on rows outside the pool; (b) the calibrated 90% prescription
+    replicate, on rows outside the pool; (b) the 90% prescription
     interval and the specification envelope for the measured floor, against
     the size at which it was measured."""
     a, h = _load("prescription_validation.json")
@@ -899,7 +899,7 @@ def fig_prescription():
     for side in ("left", "right", "top", "bottom"):
         by.spines[side].set_visible(False)
     by.set_ylabel("$n$ per side", labelpad=4, fontsize=7.5, color=MUTED)
-    key = [Line2D([], [], color=INK, lw=4.2, alpha=0.55, label=r"calibrated $90\%$ interval"),
+    key = [Line2D([], [], color=INK, lw=4.2, alpha=0.55, label=r"$90\%$ interval"),
            Line2D([], [], color=INK, lw=0.9, marker="|", ms=5.5, mew=0.9, label="envelope")]
     lg = bx.legend(handles=key, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2,
                    handlelength=2.2, columnspacing=1.4)

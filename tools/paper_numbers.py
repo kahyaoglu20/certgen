@@ -317,7 +317,17 @@ def leakage_section():
     laws2 = ("copula_d6", "corr_gaussian_d8")
     mild, strong = 0.9, min(r["value"] for r in rows if r["kind"] == "concentration")
     over = max(r["value"] for r in rows if r["kind"] == "overdensity")
+    clean = [r for r in rows if r["kind"] in ("size", "concentration", "overdensity", "peaked")]
+    copies = [r for r in rows if r["kind"] == "copying"]
+    assert all(r["readings"]["verbatim copies"] == 0 for r in clean)          # the text says so
+    assert min(r["value"] for r in copies if r["readings"]["verbatim copies"] == 1) == 0.05
+    assert all(r["readings"]["verbatim copies"] == 1 for r in copies if r["value"] >= 0.05)
+    assert sum(r["kind"] == "peaked" for r in rows) == 4
     return {
+        "leak_copy5_rate": pct0(get("copying", "copula_d6", 0.05)["rate_global"]),
+        "leak_clean_trials": thousands(sum(r["trials"] for r in clean)),
+        "leak_pert_undecided": pct_span([get("perturbation", "copula_d6", v)["readings"]["undecided"]
+                                         for v in (0.1, 0.25)]) + " of trials",
         "leak_n_laws": word(len(size)),
         "leak_n_real": thousands(t["n_real"]),
         "leak_n_gen": str(t["n_gen"]),
@@ -952,6 +962,8 @@ def detectability_section():
 
 def equivalence_section():
     e = load("equivalence_test.json")
+    lost = [r for r in e["rows"] if r["family"] in ("collapse", "low rank")]
+    e = {**e, "rows": [r for r in e["rows"] if r not in lost]}
     bnd = [r for r in e["rows"] if r["location"] == "boundary" and r.get("trials", 0) > 0]
     free = [r["p_equiv|none|observed"] for r in bnd]
     deb = [r["p_equiv|geometric|observed"] for r in bnd]
@@ -962,21 +974,51 @@ def equivalence_section():
                      f3(r["p_equiv|none|observed"]),
                      f3(r["p_equiv|geometric|observed"]),
                      f3(r["p_equiv|geometric|boundary"]),
-                     f3(r["ucb_cover|observed"])])
-    body = tabular("lrcccc", ["family", "margin", "plug-in", "debiased",
-                              "debiased, boundary sd", "UCB covers"], rows).split("\n")
+                     f3(r["ucb_cover|observed"]), f3(r["cantelli_cover"])])
+    body = tabular("lrccccc", ["family", "margin", "plug-in", "debiased",
+                               "debiased, boundary sd", "bound covers",
+                               "Theorem 1 covers"], rows).split("\n")
     # the test on the statistic's scale has its own block: its rates are not
     # those of either test above
+    leg = {g["direction"]: f3(g["p_declare_equivalent"]) for g in e["legacy"]}
+    assert list(leg) == ["first coordinate", "second coordinate", "diagonal"]
     extra = ["\\midrule",
-             "\\multicolumn{6}{l}{test on the statistic's scale, translations "
-             "at its boundary} \\\\"]
-    for g in e["legacy"]:
-        extra.append(f"\\quad {g['direction']} & --- & "
-                     f"\\multicolumn{{4}}{{c}}{{{f3(g['p_declare_equivalent'])}}} \\\\")
+             "\\multicolumn{7}{l}{a third test, on the statistic's scale, at translations on its "
+             "boundary: rejection} \\\\",
+             f"\\multicolumn{{7}}{{l}}{{rate {leg['first coordinate']} along the first coordinate, "
+             f"{leg['second coordinate']} along the second, {leg['diagonal']} along the diagonal}} "
+             "\\\\"]
+    def cells(r):
+        return " & ".join([f"{r['family']}, rank {r['rank']}", f1(r["margin_over_floor"]),
+                           f3(r["p_equiv|none|observed"]), f3(r["p_equiv|geometric|observed"]),
+                           f3(r["p_equiv|geometric|boundary"]), f3(r["ucb_cover|observed"]),
+                           f3(r["cantelli_cover"])]) + " \\\\"
+    lost.sort(key=lambda r: (r["family"], r["margin_over_floor"]))
+    col = [cells(r) for r in lost]
     i = body.index("\\bottomrule")
-    table = "\n".join(body[:i] + extra + body[i:])
+    table = "\n".join(body[:i] + ["\\midrule"] + col + extra + body[i:])
+    mild = lost[0]
+    assert mild["rank"] == 6 and [r["rank"] for r in lost] == [6, 3, 1, 2]
+    assert all(r["flagged"] == 1.0 for r in lost[1:]) and mild["flagged"] < 0.2
+    allb = bnd + lost
+    assert all(r["hybrid_sd_ratio"] > r["limit_sd_ratio"] for r in allb)
+    mp = e["power_at_minimum_margin"]
+    dr = {(d["family"], d["margin_over_floor"]): d["raised"] for d in e["drift_check"]}
     return {
         "eq_free_max": pct1(max(free)),
+        "hy_all": span([r["hybrid_sd_ratio"] for r in allb], f2),
+        "hy_lim": span([r["limit_sd_ratio"] for r in allb], f2),
+        "ct_cover": pct1_span([r["cantelli_cover"] for r in allb]),
+        "mp_trials": thousands(1000), "mp_free": pct0(mp["free"]), "mp_deb": pct0(mp["debiased"]),
+        "eq_col_rows": "\n".join(col),
+        "eq_col_deb": pct_span([r["p_equiv|geometric|observed"] for r in lost]),
+        "eq_col_plug": pct1_span([r["p_equiv|none|observed"] for r in lost]),
+        "eq_col_ucb": pct_span([r["ucb_cover|observed"] for r in lost]),
+        "eq_col_flag": pct1(mild["flagged"]),
+        "eq_col_lost": pct0(1 - mild["scale_ratio"]),
+        "eq_col_mild": pct0(mild["p_equiv|geometric|observed"]),
+        "eq_col_drift": pct1(dr["collapse", mild["margin_over_floor"]]),
+        "eq_col_drift_family": pct1(dr["contraction", 1.0]),
         "eq_deb_lo": pct1(min(deb)),
         "eq_deb_hi": pct1(max(deb)),
         "eq_ucb_cover": pct0(min(cover)),
@@ -1365,6 +1407,8 @@ def trained_section():
                for tag in cells for e in C[tag]["evaluate"]
                if e["report"]["leakage"] and e["report"]["leakage"]["suspected"]]
     flag_cells = sorted({f[0] for f in flagged})
+    assert {e["report"]["copying"] for tag in cells for e in C[tag]["evaluate"]
+            if e["report"]["leakage"]["suspected"]} == {"close, not copied"}
     per_gen = {g: sum(1 for f in flagged if f[1] == g) for g in gens}
     seeds = len(P["seeds"])
     parts = []
@@ -1496,6 +1540,10 @@ def trained_section():
             + S["declared_unresolvable_cross_fitted"]["half_evaluations"]),
         # training against sampling variance
         "trained_vae_ratio": span(vae_hi, f1),
+        "raw_vae": " and ".join(f1(C[t]["classes"]["vae"][top]["raw"]["train_over_sampling"])
+                                for t in ("letter:E1", "adult:E1")),
+        "deb_vae": " and ".join(f1(C[t]["classes"]["vae"][top]["train_over_sampling"])
+                                for t in ("letter:E1", "adult:E1")),
         "trained_vae_ratio_low": f2(min(ratio["vae"])),
         "trained_gmm_ratio": span(ratio["gmm"], f2),
         "trained_ddpm_ratio": f2(max(ratio["ddpm"])),
@@ -1710,9 +1758,11 @@ def unequal_section():
 
 
 def more_table():
-    """The primary outcome on every cell of the two studies (Section 8.3)."""
+    """The primary outcome on every cell of the two studies, and the same outcome
+    with the pilot on the trained models (Section 8.3)."""
     r = load("trained_generators_more.json")
-    rows, last = [], None
+    tails = {x["cell"]: x for x in load("tail_columns.json")["rows"]}
+    rows, last, least = [], None, r["protocol"]["min_halves"]
     names = {"original": "first study", "numeric": "further tables",
              "mixed_E2oh": "all columns, standardised",
              "mixed_E2roh": "all columns, normal scores"}
@@ -1720,19 +1770,25 @@ def more_table():
         if o["group"] != last:
             if last is not None:
                 rows.append("\\addlinespace")
-            rows.append(f"\\multicolumn{{8}}{{l}}{{\\emph{{{names[o['group']]}}}}} \\\\")
+            rows.append(f"\\multicolumn{{10}}{{l}}{{\\emph{{{names[o['group']]}}}}} \\\\")
             last = o["group"]
-        few = o["half_evaluations"] < r["protocol"]["min_halves"]
-        e = o["power_error"]
+        tail = tails[o["cell"]]
+        assert tail["flagged_all"] == o["tail_flagged"]       # the diagnostic of the protocol
+        mark = ("T" if tail["flagged_numeric"] else "R" if tail["flagged_all"] else "")
+        assert mark != "R" or tail["rare_categories"] > 0
+        few, d, e = o["half_evaluations"] < least, o["decomposition"], o["power_error"]
+        few_m = d["near_half_evaluations"] < least
         rows.append(" & ".join([
-            f"\\texttt{{{o['cell']}}}", "T" if o["tail_flagged"] else "",
+            f"\\texttt{{{o['cell']}}}", mark,
             str(o["half_evaluations"]),
             "---" if few else f2(o["predicted"]), "---" if few else f2(o["observed"]),
-            f2(o["sd_obs_over_pred_median"]), f3(e["pilot_T1"]), f3(e["potentials_10"])])
-            + " \\\\")
-    head = ("cell & tails & near & predicted & observed & spread & "
-            "error, pilot & error, models \\\\")
-    return "\n".join(["\\begin{tabular}{lccccccc}", "\\toprule", head, "\\midrule"]
+            f2(o["sd_obs_over_pred_median"]), f3(e["pilot_T1"]),
+            str(d["near_half_evaluations"]), "---" if few_m else f2(d["near_observed"]),
+            f3(e["potentials_10"])]) + " \\\\")
+    head = (" & & \\multicolumn{5}{c}{pilot on real data} & \\multicolumn{3}{c}{pilot on the models} \\\\\n"
+            "\\cmidrule(lr){3-7}\\cmidrule(lr){8-10}\n"
+            "cell & tails & near & predicted & observed & spread & error & near & observed & error \\\\")
+    return "\n".join(["\\begin{tabular}{lccccccccc}", "\\toprule", head, "\\midrule"]
                      + rows + ["\\bottomrule", "\\end{tabular}"])
 
 
@@ -1758,6 +1814,16 @@ def more_section():
     bad = min(obs, key=obs.get)
     ok = {c: v for c, v in obs.items() if c != bad}
     assert bad == "electricity:E1" and min(ok.values()) >= 0.70
+    # the pilot on the trained models near its own threshold, the second study
+    # apart from the first
+    sec = {o["cell"]: o["decomposition"] for o in new
+           if o["decomposition"]["near_half_evaluations"] >= P["min_halves"]}
+    band = [d["near_observed"] for d in sec.values() if 0.70 <= d["near_observed"] <= 0.90]
+    above = [c for c, d in sec.items() if d["near_observed"] > 0.90]
+    assert above == ["electricity:E2roh"] and len(sec) - len(band) == 2
+    first = [o["decomposition"]["near_observed"] for o in O if o["group"] == "original"
+             and o["decomposition"]["near_half_evaluations"] >= P["min_halves"]]
+    assert len(first) == 2
     C = r["C_second_stage"]
     e = C["mean_abs_power_error"]
     assert C["confirmed"]
@@ -1799,8 +1865,10 @@ def more_section():
         "more_err_pilot": f3(e["pilot_T1"]), "more_err_ten": f3(e["potentials_10"]),
         "more_err_drop": pct0(1 - e["potentials_10"] / e["pilot_T1"]),
         "more_better": str(len(C["cells_improved"])),
-        "more_dec_span": span(list(ok.values()), f2), "more_dec_ok": str(len(ok)),
-        "more_dec_n": str(len(dec)), "more_dec_bad": bad, "more_dec_bad_val": f2(obs[bad]),
+        "pm_dec": word(len(sec)), "pm_cal": word(len(band)), "pm_span": span(band, f2),
+        "pm_high": f2(sec["electricity:E2roh"]["near_observed"]),
+        "pm_first": " and ".join(f2(x) for x in first),
+        "more_dec_bad": bad, "more_dec_bad_val": f2(obs[bad]),
         "more_elec_share": pct0(cells["electricity:E1"]["top_share"]),
         "more_flips": str(sum(flips.values())),
         "more_noflip": str(sum(v == 0 for v in flips.values())),
@@ -1873,7 +1941,799 @@ def rows_needed_section():
     }
 
 
-SECTIONS = (floor_section, knowntruth_section, centred_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
+# --------------------------------------------------------------------------
+# release 5.3.0: what the diagnostics leave open
+
+def gap_section():
+    """The projected gap against the true one (Section 3.5)."""
+    C = {c["case"]: c for c in load("debiasing_known_truth.json")["cases"]}
+
+    def proj(case):
+        R = {x["n"]: x for x in C[case]["rows"]}
+        out = []
+        for n in (1000, 2000, 4000):
+            a, b = R[n // 4], R[n]
+            k = b["correction"] / (a["correction"] - b["correction"])
+            out.append((k * (b["theta_minus_w2"] - a["theta_minus_w2"]), -b["theta_minus_w2"],
+                        k * np.hypot(a["theta_minus_w2_se"], b["theta_minus_w2_se"])))
+        return np.array(out)
+    low, dil = proj("low rank"), proj("dilation")
+    ind = np.vstack([proj("independent"), proj("reverse")])
+    w2 = C["independent"]["w2sq"]
+    assert abs(1 / (4 ** (2 / 8) - 1) - 2.4) < 0.05
+    lr = {x["n"]: C["low rank"]["w2sq"] + x["theta_minus_w2"] for x in C["low rank"]["rows"]}
+    assert C["low rank"]["w2sq"] == 8.0 and lr[250] < 7.5 < lr[4000]
+    return {"or_lo": f2(lr[250]), "or_hi": f2(lr[4000]), "pg_plane": pct_span(low[:, 0] / low[:, 1]),
+            "pg_full_gap": pct1(ind[:, 1].max() / w2),
+            "pg_full_err": pct1(np.abs(ind[:, 0] - ind[:, 1]).max() / w2),
+            "pg_dil": f1((np.abs(dil[:, 0]) / dil[:, 2]).max()),
+            "pg_factor": "2.4"}
+
+
+def null_quantile_section():
+    """Normal quantiles for the null law (Section 4.2, Appendix B.4)."""
+    r = load("null_quantiles.json")
+    R = r["rows"]
+    sk = {w: [x["skewness"] for x in R if x["law"] == w] for w in {x["law"] for x in R}}
+    assert max(sk, key=lambda w: max(sk[w])) == "cube1"
+    return {"nq_reps": thousands(r["replicates"]),
+            "nq_skew": f"{f2(min(x['skewness'] for x in R))} to {f2(max(x['skewness'] for x in R))}",
+            "nq_level": pct1_span([x["level_normal"] for x in R]),
+            "nq_power": span([x["power_normal"] for x in R], f2),
+            "nq_skew_1": span(sk["cube1"], f1),
+            "nq_skew_5": f1(max(max(sk[w]) for w in ("cube5", "cube8", "gauss5"))),
+            "nq_cant": pct1(max(x["level_cantelli"] for x in R))}
+
+
+def budget_section():
+    """19 against 199 permutations (Appendix B.6)."""
+    R = load("permutation_budget.json")["rows"]
+    st = {(x["name"], x["value"]): x["power"]["w2sq"] for x in load("statistic_comparison.json")["rows"]
+          if x["kind"] == "synthetic"}
+    assert all(abs(st[x["family"], x["factor"]] - x["power_19"]) < 1e-12 for x in R)
+    d = [x["power_199"] - x["power_19"] for x in R]
+    assert len(R) == 7 and [x["family"] for x in R].count("null") == 1
+    t1 = next(x for x in R if x["family"] == "translation" and x["factor"] == 1.0)
+    return {"pb_diff": f"${f2(min(d))}$ to $+{f2(max(d))}$", "pb_t1": f2(t1["power_199"])}
+
+
+def decomposition_section():
+    """Power near the threshold, the error of the correction and the projected
+    gap on the trained generators (Sections 5.1, 5.2, 8.3, Appendix B.9)."""
+    C = load("power_decomposition.json")["cells"]
+    by = {c["cell"]: c for c in C}
+    near = {c["cell"]: c["near"] for c in C if "near" in c}
+    names = {o["cell"]: o for o in load("trained_generators_more.json")["outcomes"]}
+    for c in C:                                      # the columns of Table 7
+        assert abs(c["spread_cell_median"] - names[c["cell"]]["sd_obs_over_pred_median"]) < 1e-9
+        assert c["near_half_evaluations"] == names[c["cell"]]["half_evaluations"]
+        if "near" in c:
+            assert abs(c["near"]["power_observed"] - names[c["cell"]]["observed"]) < 1e-9
+    rows = [" & ".join([f"\\texttt{{{t}}}", f2(by[t]["spread_cell_median"]), f2(n["spread_median"]),
+                        f"{f2(n['spread_q10'])}--{f2(n['spread_q90'])}", f2(n["se_over_sd_median"]),
+                        f2(n["power_predicted"]), f2(n["power_pair_spread"]),
+                        f2(n["power_per_study"]), f2(n["power_observed"])]) + " \\\\"
+            for t, n in near.items()]
+    head = (" & \\multicolumn{3}{c}{spread / predicted} & s.e.\\ / & \\multicolumn{4}{c}{power} \\\\\n"
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){6-9}\n"
+            "cell & all pairs & near & deciles & spread & predicted & own spread & own s.e. & observed")
+    table = "\n".join(["\\begin{table}[htbp]", "\\centering\\footnotesize",
+                       "\\setlength{\\tabcolsep}{4pt}", "\\begin{tabular}{lcccccccc}",
+                       "\\toprule", head + " \\\\", "\\midrule"] + rows
+                      + ["\\bottomrule", "\\end{tabular}",
+                         "\\caption{The power near the threshold, by cell with at least 20 such "
+                         "half-evaluations: the",
+                         "observed over the predicted spread, in median over all pairs, and in median and",
+                         "deciles over the half-evaluations near the threshold; for these, the median "
+                         "ratio of the",
+                         "per-study standard error to the observed spread, and the mean power, predicted "
+                         "from the",
+                         "pilot, with the observed spread of the pair, with its per-study standard error "
+                         "as well, and",
+                         "observed.}", "\\label{tab:decomposition}", "\\end{table}"])
+    mb, bk, ad = near["MiniBooNE:E1"], near["bank-marketing:E2roh"], near["adult:E2roh"]
+    el = ("electricity:E1", "electricity:E2oh")
+    corr = {c["cell"]: c["correction"] for c in C}
+    med = [k["se_over_per_study_median"] for k in corr.values()]
+    top = {t: k["se_over_per_study_max"] for t, k in corr.items()}
+    assert set(sorted(top, key=top.get)[-2:]) == set(el)
+    moved = {t: abs(n["power_observed_with_correction"] - n["power_observed"]) for t, n in near.items()}
+    assert min(moved[t] for t in el) > 0.1 > max(v for t, v in moved.items() if t not in el)
+    G = {c["cell"]: c["gap"] for c in C}
+    dec = {t: g for t, g in G.items() if g["declared"]}
+    full = [t for t, g in dec.items() if g["declared_exceeding_gap"] == g["declared"]]
+    part = [g["declared_exceeding_gap"] / g["declared"] for t, g in dec.items() if t not in full]
+    assert {"letter:E1", "census-income:E1", "adult:E1"} <= set(full)
+    ratio = [o["decomposition"]["proxy"] for o in names.values()]
+    rest = {t: abs(n["power_observed"] - n["power_per_study"]) for t, n in near.items()}
+    plain = [t for t in near if t not in el]
+    assert min(rest[t] for t in el) > 0.4 > 2 * max(rest[t] for t in plain)
+    steps = {c["cell"]: c["steps"] for c in C if "steps" in c}
+    assert len(steps) == 3
+    pot = load("potential_choice.json")["rows"]
+
+    big = {x["cell"]: x["by_n"]["2000"]["max"] for x in pot}
+    wild = {"electricity:E1", "electricity:E2oh", "shuttle:E1"}
+    plain_pc = [c for c in big if c == "letter:E1" or c.endswith(":E2roh")]
+    mid_pc = [c for c in big if c not in wild and c not in plain_pc]
+    assert len(plain_pc) == 5 and len(mid_pc) == 8
+    assert max(big[c] for c in plain_pc) < 1.15 < max(big[c] for c in mid_pc) < 2 < min(
+        big[c] for c in wild)
+    assert all(names[c]["tail_flagged"] for c in wild)
+
+    def pc(n, k):
+        return [x["by_n"][str(n)][k] - 1 for x in pot]
+    return {
+        "table_decomposition": table,
+        "rs_ok": f2(max(rest[t] for t in plain)), "rs_n": word(len(plain)),
+        "rs_proxy": f2(max(abs(near[t]["power_pair_spread"] - near[t]["power_predicted"])
+                           for t in plain)),
+        "rs_caut": f2(max(abs(near[t]["power_per_study"] - near[t]["power_pair_spread"])
+                          for t in plain)),
+        "st_letter": span(list(steps["letter:E1"]["rise_over_mdd_by_class"].values()), f2),
+        "st_pair": span([x["pair_change_over_mdd_median"] for x in steps.values()], f2),
+        "st_max": f2(max(x["pair_change_over_mdd_max"] for x in steps.values())),
+        "pc_med": pct1_span(pc(2000, "median")), "pc_plain": pct0(max(big[c] for c in plain_pc) - 1),
+        "pc_mid": pct0(max(big[c] for c in mid_pc) - 1),
+        "pc_wild": _list_words([f1(big[c]) for c in ("electricity:E1", "electricity:E2oh", "shuttle:E1")]),
+        "pc_n500": pct1_span(pc(500, "median")), "pc_n1000": pct1_span(pc(1000, "median")),
+        "pl_rows": span([c["pilot"]["rows_largest_over_median"] for c in C], f1),
+        "dc_mb_near": f2(mb["spread_median"]), "dc_mb_cell": f2(by["MiniBooNE:E1"]["spread_cell_median"]),
+        "dc_mb_pred": f2(mb["power_predicted"]), "dc_mb_pair": f2(mb["power_pair_spread"]),
+        "dc_se": span([n["se_over_sd_median"] for n in near.values()], f2),
+        "dc_bk_pair": f2(bk["power_pair_spread"]), "dc_bk_se": f2(bk["power_per_study"]),
+        "dc_bk_obs": f2(bk["power_observed"]),
+        "dc_ad_pair": f2(ad["power_pair_spread"]), "dc_ad_se": f2(ad["power_per_study"]),
+        "dc_ad_obs": f2(ad["power_observed"]),
+        "sc_med": span(med, f2), "sc_raise": pct1(np.sqrt(1 + max(med) ** 2) - 1),
+        "sc_max": f1(max(top.values())),
+        **{f"sc_e{i + 1}": f"{f2(near[t]['power_observed'])} to "
+                            f"{f2(near[t]['power_observed_with_correction'])}"
+           for i, t in enumerate(el)},
+        "sc_else": f2(max(v for t, v in moved.items() if t not in el)),
+        "gp_med": span([g["pair_gap_over_mdd_median"] for g in G.values()], f2),
+        "gp_dec_cells": str(len(dec)), "gp_full_cells": word(len(full)),
+        "gp_part": pct_span(part),
+        "rw_lo": _sig2(1 / min(ratio) ** 2), "rw_hi": _sig2(max(ratio) ** 2),
+    }
+
+
+def split_text(R, cells):
+    """The outcome in words; the assertions are its claims."""
+    t = {g: [R[c, g].get("total_over_seed") for c in cells] for g in GEN_NAMES}
+    assert max(t["vae"]) < 1.1 and min(t["gmm"]) > 1.3
+    lo = [R[c, "gmm"]["total_over_seed_ci90"][0] for c in cells]
+    cop = [R[c, "copula"]["training_over_sampling"] for c in cells]
+    return ("the training rows\nadded little for the autoencoder, for which the variance of training on "
+            f"new\nrows was {span(t['vae'], f1)} times that of the seed alone, and more for the "
+            f"mixture,\nwith {f1(t['gmm'][0])} and {f1(t['gmm'][1])} times (lower ends of the $90\\%$ intervals "
+            f"{f1(lo[0])} and {f1(lo[1])}).\nThe copula, which has no seed, moved between splits by "
+            f"{span(cop, f2)} times the\nsampling variance.")
+
+
+def pools_text(R, names, ns):
+    """The outcome in words; the assertions are its claims."""
+    def cov(k, laws):
+        return [R[w, n][k]["coverage"] for w in laws for n in ns]
+    g, atoms = ("gaussian_d4", "gaussian_d6"), ("discrete_4x5", "mixed_3b3g")
+    infl = [R[w, n]["shared"]["sd_over_stated"] for w in g for n in ns]
+    gap = max(abs(a - b) for a, b in zip(cov("shared", atoms), cov("independent", atoms)))
+    assert max(cov("shared", g)) < min(cov("independent", g)) and min(infl) > 1.9 and gap < 0.1
+    assert max(cov("shared", ["t3_d6"])) < 0.3
+    return (f"With independent samples\nit covered in {pct_span(cov('independent', names))} of trials, "
+            "below its level where the floors bend.\nWith one pool it covered in "
+            f"{pct_span(cov('shared', g))} on the two Gaussian laws, whose\nprescriptions varied between "
+            f"pools {span(infl, f1)} times as much as the fits state over the three\ntargets "
+            "(the table gives the first), and in\n"
+            f"{pct_span(cov('shared', ['t3_d6']))} on the heavy-tailed law; on the discrete and the mixed law "
+            f"it stayed\nwithin {f2(gap)} of the independent samples. The interval describes the Monte Carlo\n"
+            "error given the pool, and on continuous data that is the smaller part of its error.")
+
+
+def split_section():
+    """Training rows resampled (Section 8.2, Appendix B.8)."""
+    a = load("training_split.json")
+    R = {(x["cell"], x["gen"]): x for x in a["rows"]}
+    cells = list(dict.fromkeys(x["cell"] for x in a["rows"]))
+    assert (a["splits"], a["seeds"], a["n"], a["replicates"]) == (10, 2, 1000, 40)
+
+    def ci(x):
+        if "total_over_seed" not in x:
+            return "---", "---"
+        lo, hi = x["total_over_seed_ci90"]
+        top = f1(hi) if np.isfinite(hi) and hi < 1000 else "$\\infty$"
+        return f1(x["total_over_seed"]), f"[{f1(lo)}, {top}]"
+    body = []
+    for c in cells:
+        for i, g in enumerate(GEN_NAMES):
+            x = R[c, g]
+            body.append(" & ".join([f"\\texttt{{{c}}}" if i == 0 else "", GEN_NAMES[g],
+                                    f2(x["var_split"] / x["var_sampling"]),
+                                    "---" if g == "copula" else f2(x["seed_over_sampling"]),
+                                    f2(x["training_over_sampling"]), *ci(x)]) + " \\\\")
+    table = "\n".join(["\\begin{table}[htbp]", "\\centering\\small",
+                       "\\begin{tabular}{llccccc}", "\\toprule",
+                       " & & \\multicolumn{3}{c}{over the sampling variance} & "
+                       "\\multicolumn{2}{c}{both / seed} \\\\",
+                       "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}",
+                       "cell & generator & split & seed & both & ratio & $90\\%$ interval \\\\",
+                       "\\midrule"] + body + ["\\bottomrule", "\\end{tabular}",
+                       "\\caption{Training variance with the training rows resampled, at $n = 1\\,000$: "
+                       "the variance of",
+                       "the debiased distance between training splits, between the seeds of one split, and "
+                       "their sum,",
+                       "over the sampling variance of one evaluation; and the ratio of the sum to the "
+                       "variance",
+                       "between seeds, with its bootstrap interval over the splits (ten splits, two seeds "
+                       "per split,",
+                       "40 references).}", "\\label{tab:split}", "\\end{table}"])
+    out = sorted({x["rows_outside"] for x in a["rows"]}, reverse=True)
+    m = {x["cell"]: x for x in a["more_seeds"]}
+    L, A = m["letter:E1"], m["adult:E1"]
+    assert all(x["without_farthest"] < 0.5 * x["first_five"] for x in (L, A))
+    assert A["ten_further"] < 0.25 * A["first_five"]
+    return {"table_split": table, "sp_out": " and ".join(thousands(x) for x in out),
+            "sp_text": split_text(R, cells),
+            **{f"ms_{k}": f"{f2(L[q])} and {f2(A[q])}" for k, q in (
+                ("five", "first_five"), ("without", "without_farthest"), ("ten", "ten_further"))}}
+
+
+def sampler_section():
+    """The sampler of the diffusion models (Section 8.2, Appendix B.8)."""
+    a = load("sampler_variance.json")
+    C, E = a["cells"], {x["s2"]: x for x in a["exact"]}
+    assert a["max_rel_diff_to_study"] < 1e-8                  # the same random draws
+    assert (a["n"], a["references"], a["floor_pairs"]) == (4000, 10, 5)
+    names = [f"\\texttt{{{c}}}" for c in C]
+
+    def by_cell(v, key, fmt):
+        return _list_words([fmt(C[c]["variants"][v][key]) for c in C])
+
+    def loss(s2, v):
+        return 1 - E[s2][v]
+    sc = {v: [C[c]["variants"][v]["scale_ratio"] for c in C] for v in a["variants"]}
+    assert all(x < y < 1 for x, y in zip(sc["study"], sc["forward"]))
+    assert all(x < y < 1 for x, y in zip(sc["study"], sc["all_steps"]))
+    against = [(c, x) for c in C for x in C[c]["against"]]
+    moved = [(c, x) for c, x in against if len(set(x["resolvable"].values())) > 1]
+    turned = [(c, x) for c, x in against if not x["same_sign"]]
+    assert not moved and all(not x["resolvable_in_study"] for _, x in turned)   # the text
+    # the only orders that turn: the diffusion model overtakes both on adult:E1
+    assert {(c, x["other"]) for c, x in turned} == {("adult:E1", "copula"), ("adult:E1", "gmm")}
+    adult = C["adult:E1"]
+    deb = {v: adult["variants"][v]["debiased"] for v in a["variants"]}
+    rivals = [adult["classes"]["copula"], adult["classes"]["gmm"]]
+    assert max(deb["forward"], deb["all_steps"]) < min(rivals) and max(rivals) < deb["study"]
+    app = (
+        "\\emph{The sampler of the diffusion model.} Of the two step variances of \\citet{ho2020}, that of "
+        "the\nforward step is optimal for standard Gaussian data and the smaller one, of the forward "
+        "posterior,\nfor data at a single point. Both studies take the smaller one, which loses spread "
+        "whatever the\nnetwork has learned: for one Gaussian direction and the exact noise predictor, "
+        f"{pct0(loss(1.0, 'study'))} of a\nunit variance and {pct0(loss(0.2, 'study'))} of a variance of "
+        f"$0.2$ with {a['variants']['study']['steps']} steps, and "
+        f"{pct1(loss(1.0, 'all_steps'))} and {pct1(loss(0.2, 'all_steps'))} with\nall "
+        f"{thousands(a['variants']['all_steps']['steps'])}. We sampled the fifteen models again on the "
+        f"random draws of the study. On\n{_list_words(names)} their\nmean scale ratios are "
+        f"{by_cell('study', 'scale_ratio', f2)} in the study,\n"
+        f"{by_cell('forward', 'scale_ratio', f2)} with the larger variance, and\n"
+        f"{by_cell('all_steps', 'scale_ratio', f2)} with the smaller one and all steps; the debiased "
+        f"distances at\n$n = 4\\,000$, over the first ten references, are\n"
+        f"{by_cell('study', 'debiased', f2)};\n{by_cell('forward', 'debiased', f2)}; and\n"
+        f"{by_cell('all_steps', 'debiased', f2)}. On\n\\texttt{{adult:E1}} "
+        "either alternative turns the order of the diffusion model and both\nthe mixture and the "
+        "copula, which single runs leave open; every comparison of classes that they\n"
+        "resolve stays resolved, with the same sign.")
+    text = (
+        "Part of the diffusion model's\nloss is its sampler's and not the network's: with the larger "
+        "of the two step variances the same models\nhave scale ratios of "
+        f"{span(sc['forward'], f2)}, and on\n\\texttt{{adult:E1}} their distance falls from "
+        f"{f2(deb['study'])} to {f2(deb['forward'])} on ten references, below those of\nthe mixture "
+        "and the copula. No comparison of classes that single runs resolve depends on the\nchoice "
+        "(\\cref{app:details-trained}).")
+    return {"sv_app": app, "sv_text": text}
+
+
+def pools_section():
+    """The prescription interval when the sizes share a pool (Appendix C.7)."""
+    a = load("prescription_pools.json")
+    names = {"gaussian_d4": "Gaussian, $d = 4$", "gaussian_d6": "Gaussian, $d = 6$",
+             "discrete_4x5": "four columns of five levels",
+             "mixed_3b3g": "three binary, three Gaussian", "t3_d6": "Student-$t_3$, $d = 6$"}
+    R, ns = {(x["law"], x["n"]): x for x in a["rows"]}, sorted({x["n"] for x in a["rows"]})
+    assert ns == [2000, 4000, 8000]
+    env = {(x["law"], x["n"]): x for x in load("envelope_pools.json")["rows"]}
+    for key, x in R.items():
+        assert abs(env[key]["shared"]["interval"] - x["shared"]["coverage"]) < 1e-12
+    body = [" & ".join([names[w]]
+                       + [f2(env[w, n]["shared"][q]) for q in ("interval", "envelope") for n in ns]
+                       + [f2(R[w, n]["independent"]["coverage"]) for n in ns]
+                       + [f2(R[w, ns[0]][k]["sd_over_stated"]) for k in ("shared", "independent")])
+            + " \\\\" for w in names]
+    head = (" & \\multicolumn{3}{c}{one pool, interval} & \\multicolumn{3}{c}{one pool, envelope} & "
+            "\\multicolumn{3}{c}{independent, interval} & \\multicolumn{2}{c}{sd / stated} \\\\\n"
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\\cmidrule(lr){11-12}\n"
+            "law & " + " & ".join([thousands(n) for n in ns] * 3) + " & pool & indep. \\\\")
+    table = "\n".join(["\\begin{table}[htbp]", "\\centering\\footnotesize",
+                       "\\setlength{\\tabcolsep}{3.5pt}", "\\begin{tabular}{lccccccccccc}", "\\toprule",
+                       head, "\\midrule"] + body + ["\\bottomrule", "\\end{tabular}",
+                       "\\caption{Coverage of the calibrated $90\\%$ prescription interval for the "
+                       "floors at",
+                       "$n = 2\\,000$, the edge of the grid, $4\\,000$ and $8\\,000$, with every size "
+                       "of the grid",
+                       "re-split from one pool of 4\\,000 rows, alone and widened to the specification envelope, and "
+                       "with independent",
+                       "samples (Monte Carlo standard error at most 5\\%); and the standard deviation of the log "
+                       "prescription for $2\\,000$",
+                       "across trials over the one that the fits state.}",
+                       "\\label{tab:pools}", "\\end{table}"])
+    return {"table_pools": table, "pp_trials": str(a["trials"]), "pp_text": pools_text(R, names, ns)}
+
+
+def envelope_section():
+    """Coverage of the specification envelope under one pool (Appendix C.7)."""
+    a = load("envelope_pools.json")
+    R = [x for x in a["rows"] if x["law"] != "t3_d6"]
+    T = [x for x in a["rows"] if x["law"] == "t3_d6"]
+    G = [x for x in R if x["law"].startswith("gaussian")]
+    assert len(R) == 12 and len(T) == 3 and a["trials"] == 100
+
+    def v(rows, k, q):
+        return [x[k][q] for x in rows]
+    assert min(v(R, "shared", "envelope")) >= 0.96 and max(v(T, "shared", "envelope")) < 0.65
+    assert min(v(a["rows"], "independent", "envelope")) >= 0.98
+    assert all(x["shared"]["median_drift_50"] == 1.1 for x in G)
+    return {"ep_text": (
+        "This agrees with its misses on the benchmark cells (\\cref{app:law-beyond}), where the\n"
+        "specification envelope covered every size but those of \\texttt{MiniBooNE:E1} beyond the grid.\n\n"
+        "The severity threshold behind the envelope comes from errors given the pool as well, so that its "
+        "coverage has to be\nmeasured. On the same pools the envelope covered in "
+        f"{pct_span(v(R, 'shared', 'envelope'))} of trials on the four laws without heavy tails, with ends\n"
+        f"{span(v(R, 'shared', 'width_envelope'), f2)} times apart in median, against "
+        f"{span(v(R, 'shared', 'width_interval'), f2)} for the interval. On the two Gaussian laws the threshold "
+        "was the\nsmallest value of its grid, 1.1, so the envelope is wider there than it need be. On the "
+        f"heavy-tailed law it covered in only {pct_span(v(T, 'shared', 'envelope'))}\nof trials, and in "
+        f"{pct_span(v(T, 'shared', 'envelope_admitted'))} of those whose profile the specification test admits, "
+        f"although its ends lay {span(v(T, 'shared', 'width_envelope'), f1)} times\napart; with independent "
+        f"samples it covered in {pct_span(v(T, 'independent', 'envelope'))}. A prescription should therefore be "
+        "reported with the envelope,\nnot with the interval alone, and with neither where the tail diagnostic flags "
+        "the data: the error is then that of the pool,\nand only further rows reduce it.")}
+
+
+def pilot_laws_section():
+    """The rows of the pilot on seven laws, with n at most N / 4 (Section 8.3,
+    Appendix B.9)."""
+    a = load("pilot_reuse_laws.json")
+    R = {x["law"]: x for x in a["rows"]}
+    assert list(R) == list(PILOT_LAWS)
+    # the rows make no difference on any law, at two standard errors
+    assert all(abs(x[f"{q}_reused_minus_disjoint"]) < 2 * x[f"{q}_difference_se"] + 1e-9
+               for x in R.values() for q in ("level", "power"))
+    gap = max(abs(x["level_reused_minus_disjoint"]) for x in R.values())
+    bad = R["electricity:E1"]
+    rest = [x for w, x in R.items() if w != "electricity:E1"]
+    assert min(bad["level_reused"], bad["level_disjoint"]) > 0.2 > 0.08 > max(
+        x["level_reused"] for x in rest)
+    own = max(x["level_estimated"] - x["level_reused"] for x in R.values())
+    assert own < 0.015
+    text = (
+        "The same\nholds with $n \\le N/4$ on seven laws, among them heavy tails, atoms, mixed columns and the "
+        "encoded rows of three tables\n(\\cref{tab:pilotlaws}): with the pilot's rows and with separate ones the "
+        f"level differed by at most {f1(100 * gap)} percentage points,\nwithin two standard errors on every law, and "
+        "so did the power. Nor did the level rise by more when the size was set for the difference\nthat the pilot had measured "
+        "instead of one fixed in advance. On \\texttt{electricity:E1} the test rejected a true null in "
+        f"{pct0(bad['level_reused'])}\nof trials with the pilot's rows and in {pct0(bad['level_disjoint'])} with "
+        "others: there it is the test that fails, and not the pilot\n(\\cref{sec:compare-variance}).")
+    app = (
+        "\\emph{Seven laws.} The same was done on the laws of \\cref{tab:pilotlaws} with $n \\le N/4$. A row of a "
+        "table is a draw from its\n16\\,000 encoded rows, so that the truth is known there as well. The generators "
+        "translate the law along the diagonal and contract\nit, both at $\\Wtwo^2 = 0.05$ of the total variance, or "
+        "the first at $0.05$ of it plus $\\Delta$, where $\\Delta$ is the difference that\n500 rows detect with power "
+        "$0.80$ given the spread at 500 over 2\\,000 replicates. The floors are means over 4\\,000 pairs. In the "
+        "column\n``own target'' the size is that for the absolute mean difference over the ten references of the pilot, "
+        "which under a true null\nis small and asks for the largest size allowed.")
+    return {"pw_text": text, "pw_app": app, "table_pilotlaws": pilot_laws_table(),
+            "pw_step": "with $\\Delta$ fixed in advance"}
+
+
+def tail_level_section():
+    """The level of the paired test under heavy tails (Section 5.2)."""
+    a = load("level_heavy_tails.json")
+    R = {(x["law"], x["n"]): x for x in a["rows"]}
+
+    def lev(w):
+        return [R[w, n]["level"] for n in (250, 1000)]
+    E, M = lev("electricity:E1"), lev("MiniBooNE:E1")
+    assert min(E) > 0.15 and M[0] > 0.15 > 0.06 > M[1]
+    side = [R[w, n]["level_high_side"] for w in ("electricity:E1",) for n in (250, 1000)]
+    assert max(side) < 0.005
+    assert all(abs(R["electricity:E1", n]["mean_over_se"])
+               < 2.6 * R["electricity:E1", n]["mean_mc_se_over_se"] for n in (250, 1000))
+    ranks = lev("electricity:E1r") + lev("MiniBooNE:E1r")
+    assert max(ranks) < 0.06
+    return {"lt_text": (
+        "The test needs them no less than the rule. Between a translation and a contraction of the\nrows of "
+        "\\texttt{electricity:E1}, equally far from them, it rejected at the nominal $5\\%$ in "
+        f"{pct0(E[0])} of {thousands(a['trials'])} trials at $n = 250$ and in\n{pct0(E[1])} at 1\\,000, and always in "
+        "one direction: most samples miss the few extreme rows that carry the mean of the\ndifference, and a standard "
+        f"error computed from them does not know of these rows. On \\texttt{{MiniBooNE:E1}} it was {pct0(M[0])} and "
+        f"{pct0(M[1])},\nand on the normal scores of the two tables {pct1_span(ranks)}. A comparison on a table that the "
+        "diagnostic flags\nshould therefore be made, or repeated, in normal scores.")}
+
+
+def split_large_section():
+    """Training variance with new training rows at n = 4000 (Section 8.2, Appendix B.8)."""
+    a = load("training_split_large.json")
+    R = {(x["cell"], x["gen"]): x for x in a["rows"]}
+    cells = ("census-income:E1", "adult:E1")
+    small = {(x["cell"], x["gen"]): x for x in load("training_split.json")["rows"]}
+    study = load("trained_generators.json")["cells"]
+    assert (a["n"], a["replicates"], a["splits"], a["seeds"], a["self_pairs"]) == (4000, 20, 10, 2, 5)
+    both = {g: [R[c, g]["training_over_sampling"] for c in cells] for g in ("gmm", "ddpm")}
+    seed = {g: [study[c]["classes"][g]["4000"]["train_over_sampling"] for c in cells]
+            for g in ("gmm", "ddpm")}
+    low = [small[c, "ddpm"]["training_over_sampling"] for c in cells]
+    assert all(R[c, "ddpm"]["var_split"] > 4 * R[c, "ddpm"]["var_seed"] for c in cells)
+    assert all(x > 2 * y for g in both for x, y in zip(both[g], seed[g]))
+    infl = []
+    for c in cells:                       # one mixture against one diffusion model
+        D = np.array(a["distances"][c])
+        half = len(D) // 2
+        v = np.mean([(D[i] - D[half + j]).var(ddof=1) for i in range(half) for j in range(half)])
+        t = sum(R[c, g]["var_split"] + R[c, g]["var_seed"] for g in ("gmm", "ddpm"))
+        infl.append(float(np.sqrt(1 + t / v)))
+    ts = [small[c, "ddpm"]["total_over_seed"] for c in cells]
+
+    def two(v, fmt=f2):
+        return f"{fmt(v[0])} and {fmt(v[1])}"
+
+    def ci(c, g):
+        lo, hi = R[c, g]["training_over_sampling_ci90"]
+        return f"[{f2(lo)}, {f2(hi)}]"
+    drop = [1 - x["restored_over_observed"] for x in a["rows"]]
+    text = (
+        "For the diffusion model, whose seeds hardly\ndiffer, the split was most of it: the variance of training on "
+        f"new rows was {two(ts, f1)} times that of the seed. At\n$n = 1\\,000$ this is still little, {two(low)} "
+        "times the sampling variance. But the sampling variance falls with $n$ and the\ntraining variance does not. "
+        "Measured on the same models at $n = 4\\,000$ (\\cref{app:details-trained}), training on new rows\ngave "
+        f"{two(both['ddpm'])} times the sampling variance for the diffusion model, where the seeds of the study had "
+        f"given {two(seed['ddpm'])},\nand {two(both['gmm'])} times for the mixture, against {two(seed['gmm'])}. For "
+        "a comparison of these two classes by one run each, each on\nrows of its own, that inflates the minimum "
+        f"detectable difference by factors of {two(infl)}. A study with one training split\nunderstates what training "
+        "on new data adds, and with it the numbers of runs below.")
+    app = (
+        "\\emph{Training rows resampled, at $n = 4\\,000$.} The twenty mixtures and the twenty diffusion models of "
+        "each table were\ncompared with the same 20 references of 4\\,000 pool rows, with the floors from five pairs of "
+        "samples. Over the sampling variance,\nthe split and the seed gave "
+        + "; ".join(
+            f"{f2(R[c, g]['split_over_sampling'])} and {f2(R[c, g]['seed_over_sampling'])} for the {GEN_NAMES[g]}"
+            f"{' model' if g == 'ddpm' else ''}\non \\texttt{{{c}}}" for c in cells for g in ("gmm", "ddpm"))
+        + ". The $90\\%$ bootstrap intervals of their sums over the splits are, in the\nsame order, "
+        + ", ".join(ci(c, g) for c in cells for g in ("gmm", "ddpm"))
+        + f". With the loss of the finite pool\nrestored the ratios are {pct_span(drop)} lower.")
+    return {"tl_text": text, "tl_app": app}
+
+
+def pilot_section():
+    """The rows of the pilot (Section 8.3, Appendix B.9)."""
+    a = load("pilot_reuse.json")
+    R = a["rows"]
+    assert (a["d"], a["pool"], a["pilot_replicates"], a["w2sq"], a["delta"]) == (8, 4000, 10, 0.4, 0.24)
+    assert [x["n0"] for x in R] == [100, 250, 500]
+    over = [x["predicted_over_observed_spread_reused"] - 1 for x in R]
+    assert over[0] > over[1] > over[2] > 0
+    # reusing the rows costs neither level nor power beyond Monte Carlo error
+    assert all(x["level_reused"] < 0.05 and abs(x["power_reused"] - x["power_disjoint"]) < 0.02
+               for x in R)
+    ideal = 1000 * (2.8015852 * a["sd_at_1000"] / a["delta"]) ** 2
+
+    def sp(k):
+        return pct1_span([x[k] for x in R])
+    return {"pl_level_r": sp("level_reused"), "pl_level_d": sp("level_disjoint"),
+            "pl_power_r": span([x["power_reused"] for x in R], f2),
+            "pl_power_d": span([x["power_disjoint"] for x in R], f2),
+            "pl_trials": thousands(a["trials"]),
+            "pl_over": _list_words([pct0(x) for x in over]),
+            "pl_n": _list_words([thousands(int(round(x["n_median_reused"]))) for x in R]),
+            "pl_ideal": thousands(int(round(ideal, -1)))}
+
+
+def review_text_section():
+    """Protocol details and run counts (Sections 7.4 and 8.2, Appendices B.12, C.4)."""
+    rows = load("variance_rule.json")["beyond"]["rows"]
+    tails = {x["cell"]: x["flagged_numeric"] for x in load("tail_columns.json")["rows"]}
+    ok = {r["table"] for r in rows if not tails[r["table"]]}
+    assert ok == {"census-income:E1r", "MiniBooNE:E1r", "covertype:E1"}
+    assert len({r["table"] for r in rows}) == 6
+    q = "measured_over_predicted_8000"
+    runs = sorted((x for x in load("rows_needed.json")["runs"] if not x["resolved_by_single_runs"]),
+                  key=lambda x: x["runs"])[:-1]
+    one = [x for x in load("rows_needed.json")["runs"] if not x["resolved_by_single_runs"]]
+    assert all(x["runs_one_reference"] is None for x in one)
+    pv = [r for r in load("prescription_validation.json")["rows"] if r["qualifies"]]
+    laws = {r["dataset"]: r for r in load("benchmark_floor_laws.json")["records"]}
+
+    def applies(t):                       # certgen.design, the regime of the calibration
+        x = laws[t]
+        med = [np.median(v) for v in x["replicates"].values()] if "replicates" in x else None
+        cv = (np.median([np.std(v, ddof=1) / m for v, m in zip(x["replicates"].values(), med)])
+              if med else np.nan)
+        return 3.5 <= x["d_eff"] <= 7.0 and 0.02 <= cv <= 0.16
+    cal = {r["dataset"] for r in pv if applies(r["dataset"])}
+    return {"vr_ok": span([r[q] for r in rows if r["table"] in ok], f2),
+            "vr_flag": span([r[q] for r in rows if r["table"] not in ok], f2),
+            "rt_range": f"{min(x['runs_t'] for x in runs)} to {max(x['runs_t'] for x in runs)}",
+            "rt_inf": word(max(x["runs_t_unlimited_rows"] for x in runs)),
+            "or_none": word(len(one)),
+            "cal_yes": word(len(cal)),
+            "cal_level": f3(load("interval_coverage.json")["level_calibration"][
+                "inverse_map_requested_to_nominal"]["0.9"])}
+
+
+# --------------------------------------------------------------------------
+# release 5.3.3: the third review
+
+def tail_section():
+    """The tail diagnostic with rare categories apart (Sections 5.2, 7.1, 8.3)."""
+    a = load("tail_columns.json")
+    T = {x["cell"]: x for x in a["rows"]}
+    O = load("trained_generators_more.json")["outcomes"]
+    S = a["summary"]
+    dom = S["tail_dominated_by_indicators_only"]
+    assert S["qualifying_changes"] == [] and sorted(dom) == [
+        "adult:E2oh", "covertype:E1", "covertype:E1r"]
+    new = [o for o in O if o["group"] != "original"]
+
+    def tally(flag):
+        v = [o["verdict"] for o in new if T[o["cell"]]["flagged_numeric"] == flag]
+        return len(v), [v.count(k) for k in ("calibrated", "low", "undecided")]
+    (n1, f), (n0, u) = tally(True), tally(False)
+    only = S["flagged_by_indicators_only"]
+    assert sorted(only) == ["adult:E2roh", "census-income:E2roh", "covertype:E1"]
+    assert u == [1, 3, 1] and f == [3, 3, 2]                  # the text spells them out
+    return {"tc_only": word(len(only)), "tc_dom": word(len(dom)), "tc_unfl": word(n0), "tc_fl": word(n1),
+            "tc_u": f"{word(u[0])} is calibrated, {word(u[1])} are too optimistic and {word(u[2])} is "
+                    "undecided",
+            "tc_f": f"{word(f[0])}, {word(f[1])} and {word(f[2])}"}
+
+
+def protocol_section():
+    """Replicate counts, the noise of the floors and the finite pool (Section 8.2,
+    Appendix B.8), and the order that the bracket guarantees (Section 5.1)."""
+    r = load("trained_generators.json")
+    P, more = r["protocol"], load("trained_generators_more.json")
+    assert (P["pilot_replicates"], P["self_pairs"], P["replicates"], P["n0"]) == (40, 10, 40, 500)
+    pool = load("benchmark_floor_laws.json")["records"][0]["n"]
+
+    def restored(v, n):
+        return v["var_train"] / (v["var_ref"] / (1 - n / pool) + v["var_err"])
+    vae = [restored(r["cells"][c]["classes"]["vae"]["4000"], 4000) for c in ("letter:E1", "adult:E1")]
+    seen = [r["cells"][c]["classes"]["vae"]["4000"]["train_over_sampling"]
+            for c in ("letter:E1", "adult:E1")]
+    big = max(((v["train_over_sampling"], restored(v, 2000)) for g in more["groups"].values()
+               for c in g["cells"].values() for v in c["classes"].values()))
+    assert f1(big[0]) == f1(big[1]) and all(a > b for a, b in zip(seen, vae))
+    sure = total = 0
+    for c in r["cells"].values():
+        phi = c["design"]["4000"]["phi2_P"]
+        m = [(x["gen"], x["by_n"]["4000"]["d2_mean"] ** 0.5, x["by_n"]["4000"]["phi2_Q"] ** 0.5)
+             for x in c["models"]]
+        for i, a in enumerate(m):
+            for b in m[i + 1:]:
+                if a[0] == b[0] == "copula":
+                    continue
+                total += 1
+                sure += int(min(a[1], b[1]) < max((a, b), key=lambda x: x[1])[1] - phi ** 0.5
+                            - max((a, b), key=lambda x: x[1])[2])
+    assert sure == 0 and total == load("unbalanced_design.json")["stored_pairs"]
+    return {"fp_vae": f"{f1(vae[0])} and {f1(vae[1])}", "fp_seen": f"{f1(seen[0])} and {f1(seen[1])}",
+            "fp_top": f1(big[1]), "fp_share": f2(4000 / pool), "br_pairs": str(total)}
+
+
+def cost_section():
+    """What several generated rows per real row cost in time (Section 5.3)."""
+    a = load("multiple_cost.json")
+    assert a["k"] == 4 and f2(a["saving"]) == "1.71"
+    r = [x["time_ratio"] for x in a["rows"]]
+    return {"mc_side": f1(a["rows_per_side_ratio"]), "mc_mem": f1(a["memory_ratio"]),
+            "mc_pred": span(a["predicted_time_ratio"], lambda x: rnd(x, 0)),
+            "mc_obs": rnd(np.median(r), 0) if np.median(r) >= 9.5 else f1(np.median(r)),
+            "mc_range": span([min(r), max(r)], f1)}
+
+
+def law_bound_section():
+    """The plan-pullback bound for the law of the decoder (Appendix D.3)."""
+    a = load("plan_pullback_law.json")
+    C, (k0, _, k1) = a["cells"], [str(k) for k in a["k"]]
+    assert (k0, k1) == ("1", "4") and len(C) == 6
+    b0, b1 = ([c["by_k"][k]["bound_over_best"] for c in C] for k in (k0, k1))
+    assert all(x > y > 1 for x, y in zip(b0, b1))
+    assert all(c["by_k"][k0]["exact"] > c["by_k"][k1]["exact"] for c in C)
+    se = max(c["by_k"][k]["relative_se_of_squared_bound"] for c in C for k in (k0, k1))
+    return {"ppl_text": (
+        f"On the six autoencoders above, the averaged bound from {a['draws']} sets of draws was "
+        f"{span(b0, f2)}\ntimes the best value that we have for the distance to the law, the exact "
+        f"mean at $K = 4$, with $K = 1$, and\n{span(b1, f2)} times with $K = 4$; the standard error of "
+        f"its square was at most {pct1(se)}.")}
+
+
+def dual_section():
+    """The standard error where potentials are not unique (Section 5.2)."""
+    a = load("dual_uniqueness.json")
+    R = a["rows"]
+    many, one = [x for x in R if not x["unique_potentials"]], [x for x in R if x["unique_potentials"]]
+    top = max(x["n"] for x in R)
+    laws = list(dict.fromkeys(x["law"] for x in many))
+    assert min(x["se_over_sd"] for x in many) > 1 and max(x["level"] for x in many) < 0.05
+    ends = [x["median_ratio_of_ends"] for x in many if x["law"] != "lattice"]
+    assert max(ends) < 1.005
+    return {"du_text": (
+        f"On {word(len(laws))} laws with finite support whose potentials are not unique the standard error was "
+        f"{span([x['se_over_sd'] for x in many], f2)} times the spread\nin {thousands(a['trials'])} trials "
+        f"at $n = 250$ and {thousands(top)}, and the test rejected in "
+        f"{pct1_span([x['level'] for x in many])} at the nominal $5\\%$; on a law with unique\npotentials it "
+        f"was {span([x['se_over_sd'] for x in one], f2)} times the spread, with "
+        f"{pct1_span([x['level'] for x in one])}. The normal quantiles were a smaller matter: with the spread itself in "
+        f"place of the\nstandard error they gave {pct1_span([x['normal_quantile_level'] for x in many])} on the "
+        f"{word(len(laws))} laws. The caution has a price, since a size planned from such a standard\nerror can be "
+        f"{rnd(max(x['se_over_sd'] for x in many) ** 2, 0)} times what is needed. Comparing the potentials at the two "
+        "ends of the optimal set of one\nsample is no check of uniqueness: on three of the "
+        f"{word(len(laws))} laws they gave almost the same standard error.")}
+
+
+PILOT_LAWS = {"gaussian_d8": "Gaussian, $d = 8$", "t3_d6": "Student-$t_3$, $d = 6$",
+              "discrete_4x5": "four columns of five levels",
+              "mixed_3b3g": "three binary, three Gaussian",
+              "electricity:E1": "\\texttt{electricity:E1}", "MiniBooNE:E1": "\\texttt{MiniBooNE:E1}",
+              "adult:E2oh": "\\texttt{adult:E2oh}"}
+
+
+def pilot_laws_table():
+    """The study of the pilot's rows on seven laws (Appendix B.9)."""
+    a = load("pilot_reuse_laws.json")
+    assert (a["pool"], a["n0"], a["n_max"], a["trials_level"], a["trials_power"]) == (
+        4000, 250, 1000, 2000, 1000)
+    body = [" & ".join([PILOT_LAWS[x["law"]], thousands(int(round(x["n_median_power_reused"])))]
+                       + [f3(x[f"level_{k}"]) for k in ("reused", "disjoint", "estimated")]
+                       + [f2(x[f"power_{k}"]) for k in ("reused", "disjoint")]) + " \\\\"
+            for x in a["rows"]]
+    return "\n".join(
+        ["\\begin{table}[htbp]", "\\centering\\small", "\\begin{tabular}{lcccccc}", "\\toprule",
+         " & & \\multicolumn{3}{c}{level} & \\multicolumn{2}{c}{power} \\\\",
+         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}",
+         "law & size & same rows & other rows & own target & same rows & other rows \\\\", "\\midrule"]
+        + body + ["\\bottomrule", "\\end{tabular}",
+                  "\\caption{A comparison sized by a pilot that shares its pool of real rows, by law: the median "
+                  "size that",
+                  "the pilot chose for the target fixed in advance; the rejection rate when the target is zero, at the nominal $5\\%$, with the "
+                  "final reference",
+                  "from the rows of the pilot, from other rows, and from the rows of the pilot with the size set for "
+                  "the difference",
+                  "that the pilot itself measured; and the power at the fixed target. Pools of 4\\,000 "
+                  "rows, ten",
+                  "references of 250 rows in the pilot, sizes up to 1\\,000; 2\\,000 trials for the level and "
+                  "1\\,000 for the power.}", "\\label{tab:pilotlaws}", "\\end{table}"])
+
+
+def copying_table():
+    """The copying tests on the trained generators, by class (Appendix B.9)."""
+    M = load("copying_trained.json")["models"]
+    body = []
+    for g, name in GEN_NAMES.items():
+        v = [m for m in M if m["gen"] == g]
+        r = [m["training"]["reading"] for m in v]
+        h = [m["holdout"] for m in v]
+        body.append(" & ".join(
+            [name] + [str(r.count(k)) for k in ("no sign", "close, not copied", "undecided",
+                                                "verbatim copies")]
+            + [str(sum(m["unseen"]["p_value"] <= 0.05 for m in v)),
+               span([x["share"] for x in h], f3), str(sum(x["p_value"] <= 0.05 for x in h)),
+               pct1(max(x["copied_equivalent"] for x in h))]) + " \\\\")
+    n = {sum(m["gen"] == g for m in M) for g in GEN_NAMES}
+    assert n == {80}
+    return "\n".join(
+        ["\\begin{table}[htbp]", "\\centering\\small", "\\setlength{\\tabcolsep}{5pt}",
+         "\\begin{tabular}{lcccccccc}", "\\toprule",
+         " & \\multicolumn{4}{c}{reading on the training rows} & on unseen & "
+         "\\multicolumn{3}{c}{against held-out rows} \\\\",
+         "\\cmidrule(lr){2-5}\\cmidrule(lr){6-6}\\cmidrule(lr){7-9}",
+         "class & no sign & close & undecided & copies & flagged & share & rejected & largest \\\\",
+         "\\midrule"] + body
+        + ["\\bottomrule", "\\end{tabular}",
+           "\\caption{Copying from the training rows, by class of generator over the 16 cells: five models per "
+           "class and cell,",
+           "80 in all. The reading of \\cref{sec:tests-leakage} on the training rows (close: \\emph{close, not "
+           "copied}); the models",
+           "that the same test flags on as many rows that they never saw; the range of the share of generated rows "
+           "that lie closer to",
+           "a training row than to an unseen one, the models for which the exact test rejects an even split at "
+           "$5\\%$, and the largest",
+           "share of exact copies that would explain it.}", "\\label{tab:copying}", "\\end{table}"])
+
+
+def copying_section():
+    """The copying tests on the rows that the models were trained on (Section 8.3,
+    Appendix B.9)."""
+    a = load("copying_trained.json")
+    M = a["models"]
+    assert (a["n_train"], a["n_generated"], a["n_reading"]) == (4000, 4000, 1000)
+    read = [m["training"]["reading"] for m in M]
+    assert len(M) == 320 and "verbatim copies" not in read
+    flag = [m for m in M if m["training"]["p_value"] <= 0.05]
+    both = [m for m in flag if m["unseen"]["p_value"] <= 0.05]
+    H = {g: [m["holdout"] for m in M if m["gen"] == g] for g in GEN_NAMES}
+    rej = {g: sum(h["p_value"] <= 0.05 for h in v) for g, v in H.items()}
+    top = {g: max(h["copied_equivalent"] for h in v) for g, v in H.items()}
+    assert rej["copula"] < rej["vae"] < rej["gmm"] < rej["ddpm"] and rej["copula"] <= 8
+    cen = [m["holdout"] for m in M if m["gen"] == "ddpm" and m["cell"].startswith("census-income:E2")]
+    assert len(cen) == 10 and all(h["p_value"] <= 0.05 for h in cen)
+    assert max(h["copied_equivalent"] for h in cen) == top["ddpm"]
+    seen = max(m["training"]["overlap_gen"] for m in M)
+    held = max(m["training"]["overlap_held"] for m in M)
+    text = (
+        "\\Cref{tab:copying} gives the copying tests on the rows that the models of both studies were "
+        f"trained on,\n{len(M)} readings of the 240 models. None is \\emph{{verbatim copies}}: at most "
+        f"{pct1(seen)} of the generated rows of a model\noccur in the half $A$ of its training rows, where up to "
+        f"{pct1(held)} of the rows of the other half do. The rank test flagged {len(flag)} readings,\n{read.count('undecided')} of them "
+        f"undecided, and {len(both)} of the {len(flag)} also on rows that the model never saw. The test against "
+        "held-out rows says\nmore. The copula depends on its training rows no more than the level of the test "
+        f"allows ({rej['copula']} rejections in 80), the\nautoencoder a little ({rej['vae']}), and the diffusion "
+        f"model clearly ({rej['ddpm']}). On \\texttt{{census-income}} with its categorical\ncolumns "
+        f"{span([100 * h['share'] for h in cen], lambda x: rnd(x, 0))}\\% of the rows of the diffusion model lay "
+        f"closer to a training row than to an unseen one, as if up to {pct0(top['ddpm'])} of them\nwere exact "
+        "copies, although hardly any is: the model fits its training rows more closely than their law. Every "
+        "fitted\ngenerator depends on its rows to some extent, and with enough generated rows the test will "
+        "reject; what matters is the\nsize of the excess.")
+    app = (
+        "\\emph{Copying.} Every model of the 16 cells supplied 4\\,000 rows. The rank test took the 4\\,000 "
+        "training rows of the model,\nsplit into halves, and the first 1\\,000 generated rows. Its control put "
+        "4\\,000 rows of the evaluation pool in the place of the\ntraining rows, and the exact test compared the "
+        "training rows with these unseen ones. The mixed tables are read in both\nencodings, which share their "
+        "models.")
+    return {"ct_text": text, "ct_app": app, "table_copying": copying_table()}
+
+
+def holdout_section():
+    """The exact test against held-out rows (Section 4.4, Appendix B.5)."""
+    a = load("copying_trained.json")["simulation"]
+    R = {(x["law"], x["kind"], x["value"]): x for x in a["rows"]}
+    laws = list(dict.fromkeys(x["law"] for x in a["rows"]))
+    assert len(laws) == 4 and (a["n_train"], a["n_holdout"], a["n_generated"]) == (1500, 1500, 800)
+
+    def rates(kinds, key):
+        return [x[key] for x in a["rows"] if (x["kind"], x["value"]) in kinds]
+    clean = [("fresh", 0.0), ("contracted", 0.9), ("contracted", 0.6), ("half", 0.5)]
+    level = rates(clean, "holdout_rate")
+    assert max(level) < 0.05 + 2.6 * np.sqrt(0.05 * 0.95 / a["trials"])
+    half = rates([("perturbed", 0.5)], "holdout_rate")
+    assert min(half) == 1.0
+    cont = [R[w, "perturbed", 0.5]["leakage_rate"] for w in ("copula_d6", "corr_gaussian_d8")]
+    assert max(cont) < 0.01
+    ten, five = [("copies", 0.1)], [("copies", 0.05)]
+    more = [("copies, 4000 rows", 0.05)]
+    text = (
+        f"In simulations (\\cref{{app:details-leakage}}) it rejected in {pct1_span(level)} of trials at the "
+        "nominal\n$5\\%$ for generators that copy nothing, contracted or not, where the rank test flagged the "
+        f"contracted\nones in {pct_span(rates(clean[1:], 'leakage_rate'))}. It found copies of 10\\% of the rows in "
+        f"{pct_span(rates(ten, 'holdout_rate'))} of trials, against\n{pct_span(rates(ten, 'leakage_rate'))}, and "
+        "in every trial copies perturbed by half of the median nearest-neighbour distance, which\nthe rank test "
+        "misses on the continuous laws. Generated rows add power: with 4\\,000 in place of 800, copies of\n5\\% "
+        f"were found in {pct_span(rates(more, 'holdout_rate'))} of trials instead of "
+        f"{pct_span(rates(five, 'holdout_rate'))}.")
+    app = (
+        "\\emph{The test against held-out rows.} On four laws, the Gaussian copula, the correlated Gaussian, six "
+        "columns of\nfive levels, and three columns of four levels beside three Gaussian ones, 1\\,500 rows are "
+        "training rows and\n1\\,500 are held out, and the generator supplies 800 rows, in one scenario 4\\,000; "
+        f"every rate is over {a['trials']} trials at level\n$0.05$ with 999 permutations. Generators that copy "
+        "nothing draw fresh rows, contract them towards the mean by $0.9$ or by\n$0.6$, or contract half of them by "
+        "one half; copies are of training rows. A generated row at the same distance from several\nreal rows counts "
+        "for each in equal parts. The rank test, run beside it, splits the same training rows into halves and does "
+        "not\nsee the held-out ones.")
+    return {"ho_text": text, "ho_app": app}
+
+
+SECTIONS = (tail_section, protocol_section, cost_section, law_bound_section, dual_section,
+            holdout_section, copying_section, envelope_section, pilot_laws_section,
+            tail_level_section, split_large_section, floor_section, knowntruth_section, centred_section, copula_section, stress_section, reporting_section, ppc_vae_section, ppc_cost_section, pv_section, leakage_section, regime_section, matching_section,
             tables_section, ot_section, statterm_section, level_section, calibration_section, detectability_section, variance_section,
             statistics_section, highdim_section,
             equivalence_section, spec_section, skill_section,
@@ -1881,7 +2741,9 @@ SECTIONS = (floor_section, knowntruth_section, centred_section, copula_section, 
             halffit_section, atlas_section,
             interval_section,
             trained_section, near_section, more_section, rows_needed_section, variance_bound_section, unequal_section,
-            bounded_section, certify_section, formal_section)
+            bounded_section, certify_section, formal_section,
+            gap_section, null_quantile_section, budget_section, decomposition_section,
+            split_section, sampler_section, pools_section, pilot_section, review_text_section)
 
 
 def all_numbers() -> dict:
@@ -1917,6 +2779,13 @@ DESIGN_PARAMETERS = {
     "5.6": "version of an AI assistant named in the acknowledgments",
     "5.3": "version of an AI assistant named in the acknowledgments",
     "2026": "year named in the acknowledgments",
+    "199": "permutations of the larger budget (App. B.6)",
+    "0.24": "target difference of the pilot study (App. B.9)",
+    "7.5": "squared distance of a translation (Section 5.1)",
+    "7.50": "squared distance of a translation (Section 5.1)",
+    "5000": "ten times n0 = 500 (Section 8.3)",
+    "1300": "training rows of the digits autoencoders (App. D.7)",
+    "497": "held-out rows of the digits autoencoders (App. D.7)",
 }
 
 # Figures quoted from cited works, with the citation key.

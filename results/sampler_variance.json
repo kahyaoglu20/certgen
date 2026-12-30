@@ -1,0 +1,437 @@
+{
+ "_definition": "diffusion models of trained_generators.json sampled with other reverse variances and numbers of steps; and the exact variance ratio of the sampler for a Gaussian direction",
+ "n": 4000,
+ "references": 10,
+ "floor_pairs": 5,
+ "scale_rows": 20000,
+ "variants": {
+  "study": {
+   "variance": "posterior",
+   "steps": 100
+  },
+  "forward": {
+   "variance": "forward",
+   "steps": 100
+  },
+  "all_steps": {
+   "variance": "posterior",
+   "steps": 1000
+  }
+ },
+ "max_rel_diff_to_study": 2.3345791966278284e-10,
+ "exact": [
+  {
+   "s2": 3.0,
+   "study": 0.9380583644594948,
+   "forward": 0.9809078078679868,
+   "all_steps": 0.9933646489206716,
+   "forward_all_steps": 0.998060236806754
+  },
+  {
+   "s2": 1.0,
+   "study": 0.9208769516627004,
+   "forward": 0.9998999999999999,
+   "all_steps": 0.9910673763528228,
+   "forward_all_steps": 0.999899999999999
+  },
+  {
+   "s2": 0.5,
+   "study": 0.9021932054643743,
+   "forward": 1.0152431636507493,
+   "all_steps": 0.9884438945810285,
+   "forward_all_steps": 1.001317876964679
+  },
+  {
+   "s2": 0.2,
+   "study": 0.8656546795837573,
+   "forward": 1.0420034457496221,
+   "all_steps": 0.9828734559928185,
+   "forward_all_steps": 1.0036229583294687
+  },
+  {
+   "s2": 0.05,
+   "study": 0.7799007042948991,
+   "forward": 1.1085818833668333,
+   "all_steps": 0.9670905298962393,
+   "forward_all_steps": 1.008384699955501
+  }
+ ],
+ "cells": {
+  "letter:E1": {
+   "classes": {
+    "copula": 3.43750814251873,
+    "gmm": 1.170260958696411,
+    "vae": 2.564631652315065
+   },
+   "variants": {
+    "study": {
+     "scale_ratio": 0.8477985405417406,
+     "scale_ratio_by_seed": [
+      0.848573005724225,
+      0.8486990611465165,
+      0.850216341435286,
+      0.8462087555453591,
+      0.8452955388573169
+     ],
+     "relative_floor": 1.160435963014789,
+     "d2": 3.1462264036199996,
+     "debiased": 0.7411463804736416,
+     "debiased_by_seed": [
+      0.7234599278589448,
+      0.7389800196427563,
+      0.7366178139783722,
+      0.7407015482870817,
+      0.7659725926010523
+     ],
+     "change": 0.0,
+     "change_se": 0.0
+    },
+    "forward": {
+     "scale_ratio": 0.8810684447208026,
+     "scale_ratio_by_seed": [
+      0.8826612276387032,
+      0.8807040967891593,
+      0.883570480935293,
+      0.8797145232859107,
+      0.8786918949549464
+     ],
+     "relative_floor": 1.3073776314976582,
+     "d2": 3.2868648425724847,
+     "debiased": 0.7340533972790878,
+     "debiased_by_seed": [
+      0.7163584788138069,
+      0.7311532939615084,
+      0.7296248574404497,
+      0.7405706509950079,
+      0.7525597051846658
+     ],
+     "change": -0.007092983194553692,
+     "change_se": 0.001854190213905401
+    },
+    "all_steps": {
+     "scale_ratio": 0.8914157846975426,
+     "scale_ratio_by_seed": [
+      0.8913187045822599,
+      0.8941587170863573,
+      0.8904197878795883,
+      0.8913769977510079,
+      0.8898047161884999
+     ],
+     "relative_floor": 1.241468076857922,
+     "d2": 3.172878220098153,
+     "debiased": 0.6852417108391156,
+     "debiased_by_seed": [
+      0.6590808325653333,
+      0.6829386833068073,
+      0.6606078975606586,
+      0.7113914760010942,
+      0.7121896647616834
+     ],
+     "change": -0.055904669634526095,
+     "change_se": 0.006146448794079635
+    }
+   },
+   "against": [
+    {
+     "other": "copula",
+     "mdd_single_run": 0.1749543161559866,
+     "resolvable_in_study": true,
+     "difference": {
+      "study": -2.6963617620450884,
+      "forward": -2.7034547452396422,
+      "all_steps": -2.7522664316796144
+     },
+     "resolvable": {
+      "study": true,
+      "forward": true,
+      "all_steps": true
+     },
+     "same_sign": true
+    },
+    {
+     "other": "gmm",
+     "mdd_single_run": 0.14497378049014323,
+     "resolvable_in_study": true,
+     "difference": {
+      "study": -0.42911457822276944,
+      "forward": -0.4362075614173232,
+      "all_steps": -0.48501924785729544
+     },
+     "resolvable": {
+      "study": true,
+      "forward": true,
+      "all_steps": true
+     },
+     "same_sign": true
+    },
+    {
+     "other": "vae",
+     "mdd_single_run": 0.2627129341425569,
+     "resolvable_in_study": true,
+     "difference": {
+      "study": -1.8234852718414234,
+      "forward": -1.8305782550359773,
+      "all_steps": -1.8793899414759494
+     },
+     "resolvable": {
+      "study": true,
+      "forward": true,
+      "all_steps": true
+     },
+     "same_sign": true
+    }
+   ]
+  },
+  "census-income:E1": {
+   "classes": {
+    "copula": 1.4875357600762322,
+    "gmm": 1.1319332156218116,
+    "vae": 4.323043538128818
+   },
+   "variants": {
+    "study": {
+     "scale_ratio": 0.8486187294742571,
+     "scale_ratio_by_seed": [
+      0.8686464146434079,
+      0.8606272016265086,
+      0.833303657966339,
+      0.83714267863719,
+      0.8433736944978398
+     ],
+     "relative_floor": 0.6884431520882559,
+     "d2": 1.96721644456,
+     "debiased": 0.6909403309686876,
+     "debiased_by_seed": [
+      0.7709082240534407,
+      0.623624395034781,
+      0.7194664355082242,
+      0.7941966947389337,
+      0.5465059055080583
+     ],
+     "change": 0.0,
+     "change_se": 0.0
+    },
+    "forward": {
+     "scale_ratio": 0.9087059474385777,
+     "scale_ratio_by_seed": [
+      0.9328396510366874,
+      0.9130081334133301,
+      0.8969288493317471,
+      0.9022213812804245,
+      0.8985317221306997
+     ],
+     "relative_floor": 0.7822235676151879,
+     "d2": 1.8141086681302305,
+     "debiased": 0.4543186784714024,
+     "debiased_by_seed": [
+      0.6234984610359438,
+      0.3526690697726554,
+      0.4467056267574231,
+      0.6155496794671638,
+      0.23317055532382586
+     ],
+     "change": -0.23662165249728523,
+     "change_se": 0.045921896081463236
+    },
+    "all_steps": {
+     "scale_ratio": 0.8838361240836056,
+     "scale_ratio_by_seed": [
+      0.8873646682432375,
+      0.8694916868397456,
+      0.8965679482300755,
+      0.8670646445671878,
+      0.8986916725377818
+     ],
+     "relative_floor": 0.8415568213443626,
+     "d2": 1.8039403162995378,
+     "debiased": 0.3929590252654636,
+     "debiased_by_seed": [
+      0.3349272239001073,
+      0.4033391874915625,
+      0.42026262339720344,
+      0.46974022064751975,
+      0.336525870890925
+     ],
+     "change": -0.297981305703224,
+     "change_se": 0.042729894924328195
+    }
+   },
+   "against": [
+    {
+     "other": "copula",
+     "mdd_single_run": 1.4697370002696943,
+     "resolvable_in_study": false,
+     "difference": {
+      "study": -0.7965954291075447,
+      "forward": -1.0332170816048298,
+      "all_steps": -1.0945767348107687
+     },
+     "resolvable": {
+      "study": false,
+      "forward": false,
+      "all_steps": false
+     },
+     "same_sign": true
+    },
+    {
+     "other": "gmm",
+     "mdd_single_run": 1.3955773062574657,
+     "resolvable_in_study": false,
+     "difference": {
+      "study": -0.44099288465312403,
+      "forward": -0.6776145371504092,
+      "all_steps": -0.738974190356348
+     },
+     "resolvable": {
+      "study": false,
+      "forward": false,
+      "all_steps": false
+     },
+     "same_sign": true
+    },
+    {
+     "other": "vae",
+     "mdd_single_run": 1.0767465515586452,
+     "resolvable_in_study": true,
+     "difference": {
+      "study": -3.6321032071601307,
+      "forward": -3.8687248596574157,
+      "all_steps": -3.9300845128633544
+     },
+     "resolvable": {
+      "study": true,
+      "forward": true,
+      "all_steps": true
+     },
+     "same_sign": true
+    }
+   ]
+  },
+  "adult:E1": {
+   "classes": {
+    "copula": 0.16463727230208455,
+    "gmm": 0.13165692223197722,
+    "vae": 1.3809115222074688
+   },
+   "variants": {
+    "study": {
+     "scale_ratio": 0.836439093076832,
+     "scale_ratio_by_seed": [
+      0.8347885775533501,
+      0.8785157822282675,
+      0.8339679674538913,
+      0.828659388239329,
+      0.8062637499093213
+     ],
+     "relative_floor": 0.8319546156441937,
+     "d2": 0.605877298492,
+     "debiased": 0.2067630586003838,
+     "debiased_by_seed": [
+      0.15953323330684668,
+      0.1870475736068177,
+      0.22113750333899046,
+      0.1940436897841952,
+      0.2720532929650688
+     ],
+     "change": 0.0,
+     "change_se": 0.0
+    },
+    "forward": {
+     "scale_ratio": 0.9377482146783167,
+     "scale_ratio_by_seed": [
+      0.9382192477789695,
+      0.9919301507681532,
+      0.9368090376638186,
+      0.9215433989519481,
+      0.9002392382286942
+     ],
+     "relative_floor": 0.9282083900880971,
+     "d2": 0.48435269984777646,
+     "debiased": 0.06291165207107047,
+     "debiased_by_seed": [
+      0.031220306020798276,
+      0.07270065187262913,
+      0.06744781312438901,
+      0.03581312302050775,
+      0.10737636631702821
+     ],
+     "change": -0.14385140652931333,
+     "change_se": 0.020026275202003504
+    },
+    "all_steps": {
+     "scale_ratio": 0.9191819613098089,
+     "scale_ratio_by_seed": [
+      0.9030124603504458,
+      0.9645083248686965,
+      0.9240301149251763,
+      0.9024940088742527,
+      0.901864897530473
+     ],
+     "relative_floor": 0.9270778223054441,
+     "d2": 0.49604531729588486,
+     "debiased": 0.07502760583724208,
+     "debiased_by_seed": [
+      0.12631682120768256,
+      -0.0003720653001030083,
+      0.08528967900529796,
+      0.11707423892370102,
+      0.04682935534963188
+     ],
+     "change": -0.1317354527631417,
+     "change_se": 0.014686981794018013
+    }
+   },
+   "against": [
+    {
+     "other": "copula",
+     "mdd_single_run": 0.5603343824492466,
+     "resolvable_in_study": false,
+     "difference": {
+      "study": 0.042125786298299245,
+      "forward": -0.10172562023101409,
+      "all_steps": -0.08960966646484247
+     },
+     "resolvable": {
+      "study": false,
+      "forward": false,
+      "all_steps": false
+     },
+     "same_sign": false
+    },
+    {
+     "other": "gmm",
+     "mdd_single_run": 0.4606424701675669,
+     "resolvable_in_study": false,
+     "difference": {
+      "study": 0.07510613636840657,
+      "forward": -0.06874527016090676,
+      "all_steps": -0.056629316394735146
+     },
+     "resolvable": {
+      "study": false,
+      "forward": false,
+      "all_steps": false
+     },
+     "same_sign": false
+    },
+    {
+     "other": "vae",
+     "mdd_single_run": 0.9494905017810605,
+     "resolvable_in_study": true,
+     "difference": {
+      "study": -1.174148463607085,
+      "forward": -1.3179998701363984,
+      "all_steps": -1.3058839163702267
+     },
+     "resolvable": {
+      "study": true,
+      "forward": true,
+      "all_steps": true
+     },
+     "same_sign": true
+    }
+   ]
+  }
+ },
+ "elapsed_s": 3169.9
+}

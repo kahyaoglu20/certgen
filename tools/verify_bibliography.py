@@ -109,6 +109,10 @@ MANUAL = {
                       "10.1145/2641190.2641198 carries the title 'OpenML' "
                       "without the subtitle 'networked science in machine "
                       "learning'",
+    "lam2015": "LLVM-HPC 2015, pp. 1-6; Crossref DOI 10.1145/2833157.2833162 "
+               "agrees on authors, pages and year and carries the title 'Numba' "
+               "without the subtitle 'a LLVM-based Python JIT compiler'; OpenAlex "
+               "W2245493112 agrees on the full title, first author and year",
     "lehmann2005": "book (Springer Texts in Statistics, third edition, 2005); "
                    "the Crossref record of DOI 10.1007/0-387-27605-X lists no "
                    "authors; title and year agree, and OpenAlex agrees on title, "

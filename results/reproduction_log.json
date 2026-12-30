@@ -1,139 +1,269 @@
 {
  "_definition": "every experiment run in a copy of the project and every regenerated artifact compared with the stored one (relative tolerance 1e-06)",
  "summary": {
-  "scripts": 15,
-  "ok": 15,
+  "version": "5.3.3",
+  "scripts": 66,
+  "ok": 66,
   "failed": [],
-  "artifacts_regenerated": 15,
-  "artifacts_identical_or_reproduced": 15,
+  "artifacts_regenerated": 68,
+  "artifacts_identical_or_reproduced": 67,
   "artifacts_differing": [],
-  "artifacts_platform_dependent": [],
-  "wall_seconds": 243.9,
+  "artifacts_from_other_sources": [
+   "bibliography_registry.json",
+   "figures_manifest.json",
+   "lean_bridge_build.json",
+   "lean_build.json",
+   "reference_tables_large_n_solves.json"
+  ],
+  "artifacts_platform_dependent": [
+   "plan_pullback_cost.json"
+  ],
+  "wall_seconds": 66061.0,
   "mode": {
-   "quick": true,
-   "network": false,
-   "jobs": 8,
-   "fresh": false,
-   "only": null
+   "quick": false,
+   "network": true,
+   "fresh": true,
+   "only": null,
+   "jobs": 2,
+   "workers": 14
   },
-  "python": "3.13.9"
+  "machine": {
+   "processor": "Intel(R) Core(TM) i7-14700HX",
+   "logical_processors": 28,
+   "memory_gb": 32,
+   "system": "Windows 11",
+   "python": "3.13.9",
+   "numpy": "2.3.5",
+   "scipy": "1.17.0",
+   "scikit-learn": "1.7.2",
+   "torch": "2.15.0+cu132",
+   "numba": "0.62.1"
+  },
+  "parts": [
+   {
+    "version": "5.3.2",
+    "scripts": 57,
+    "failed": [
+     "experiments/potential_choice.py",
+     "experiments/power_decomposition.py",
+     "experiments/sampler_variance.py",
+     "experiments/trained_generators.py",
+     "experiments/trained_generators_more.py",
+     "experiments/unbalanced_design.py"
+    ],
+    "artifacts_differing": [
+     "reference_tables_large_n.json"
+    ],
+    "wall_seconds": 42358.7,
+    "mode": {
+     "quick": false,
+     "network": true,
+     "fresh": true,
+     "only": null,
+     "jobs": 2,
+     "workers": 14
+    },
+    "machine": {
+     "processor": "Intel(R) Core(TM) i7-14700HX",
+     "logical_processors": 28,
+     "memory_gb": 32,
+     "system": "Windows 11",
+     "python": "3.13.9",
+     "numpy": "2.3.5",
+     "scipy": "1.17.0",
+     "scikit-learn": "1.7.2",
+     "torch": "2.15.0+cu132",
+     "numba": "0.62.1"
+    }
+   },
+   {
+    "version": "5.3.3",
+    "scripts": [
+     "experiments/bounded_bound.py",
+     "experiments/copying_trained.py",
+     "experiments/dual_uniqueness.py",
+     "experiments/envelope_pools.py",
+     "experiments/level_heavy_tails.py",
+     "experiments/multiple_cost.py",
+     "experiments/pilot_reuse_laws.py",
+     "experiments/plan_pullback_law.py",
+     "experiments/plan_pullback_vae.py",
+     "experiments/potential_choice.py",
+     "experiments/power_decomposition.py",
+     "experiments/reference_tables.py",
+     "experiments/reference_tables_large_n.py",
+     "experiments/rows_needed.py",
+     "experiments/sampler_variance.py",
+     "experiments/tail_columns.py",
+     "experiments/tail_index.py",
+     "experiments/trained_generators.py",
+     "experiments/trained_generators_more.py",
+     "experiments/training_split_large.py",
+     "experiments/unbalanced_design.py",
+     "experiments/variance_rule.py"
+    ],
+    "wall_seconds": 23702.3,
+    "mode": {
+     "quick": false,
+     "network": true,
+     "fresh": true,
+     "only": "trained_generators,potential_choice,power_decomposition,sampler_variance,unbalanced_design,bounded_bound,rows_needed,reference_tables,pilot_reuse_laws,envelope_pools,copying_trained,training_split_large,dual_uniqueness,tail_columns,plan_pullback_law,level_heavy_tails,multiple_cost,tail_index,variance_rule.py,plan_pullback_vae",
+     "jobs": 2,
+     "workers": 14
+    },
+    "machine": {
+     "processor": "Intel(R) Core(TM) i7-14700HX",
+     "logical_processors": 28,
+     "memory_gb": 32,
+     "system": "Windows 11",
+     "python": "3.13.9",
+     "numpy": "2.3.5",
+     "scipy": "1.17.0",
+     "scikit-learn": "1.7.2",
+     "torch": "2.15.0+cu132",
+     "numba": "0.62.1"
+    }
+   }
+  ]
  },
  "scripts": [
   {
-   "script": "experiments/inference_checks.py",
+   "script": "experiments/affine_moments.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 184.6,
+   "seconds": 231.1,
    "tail": [
-    "Var(drift) shared/independent = 0.809",
-    "exponent interval coverage: z 0.8615, t 0.9022",
-    "wrote results/inference_checks.json"
+    "  t5             n=  400 phi2=3.2768 lam* 0.834 (pred 0.836) gain 0.084",
+    "  t5             n= 1600 phi2=2.0706 lam* 0.896 (pred 0.897) gain 0.053",
+    "wrote results/affine_moments.json"
    ]
   },
   {
-   "script": "experiments/ot_cost.py",
+   "script": "experiments/benchmark_diagnostics.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 96.9,
+   "seconds": 11.3,
    "tail": [
-    "d= 32 n= 4096      4.17 s",
-    "d= 32 n= 8192     20.43 s",
-    "wrote results/ot_cost.json"
+    "  c /= stddev[:, None]",
+    "C:\\ProgramData\\anaconda3\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:3066: RuntimeWarning: invalid value encountered in divide",
+    "  c /= stddev[None, :]"
    ]
   },
   {
-   "script": "experiments/plan_pullback_vae.py",
+   "script": "experiments/benchmark_floor_laws.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 44.7,
+   "seconds": 7251.1,
    "tail": [
-    " \"all_direct_valid\": true,",
-    " \"cells\": 12",
-    "}"
+    "  cells 32/32 tasks, 7232s",
+    "  adult:E1               d_eff=3.90 p=0.008/0.004 (2195.3s)",
+    "wrote results/benchmark_floor_laws.json"
    ]
   },
   {
-   "script": "experiments/reference_tables.py",
+   "script": "experiments/benchmark_sources.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 1.6,
+   "seconds": 18.7,
    "tail": [
-    "crossing N= 8192: nominal 49.6 [49.6, 49.6]  measured 32.3 [32.1, 32.5]",
-    "crossing N=16384: nominal 54.0 [54.0, 54.1]  measured 35.2 [35.0, 35.4]",
-    "crossing N=32768: nominal 58.2 [58.1, 58.2]  measured 38.3 [38.0, 38.5]"
+    "shuttle:E1     16000 x 9    ea751eb185210823",
+    "shuttle:E1r    16000 x 9    579a8c8ce4a744b7",
+    "wrote results/benchmark_sources.json"
    ]
   },
   {
-   "script": "experiments/reporting_endpoints.py",
+   "script": "experiments/bounded_bound.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 52.2,
+   "seconds": 1.2,
    "tail": [
-    "  }",
-    " }",
-    "}"
+    "  census-income:E1   d=13 R^2=    5204.6 bounded margin   142.433; margin ratio median    232.8; bound ratio median 6.39 [4.85, 7.77]; equal margins at n = 2.17e+08",
+    "  adult:E1           d= 6 R^2=     589.3 bounded margin    16.126; margin ratio median     66.2; bound ratio median 4.36 [2.78, 4.93]; equal margins at n = 1.75e+07",
+    "wrote results/bounded_bound.json"
    ]
   },
   {
-   "script": "experiments/slope_estimator_bias.py",
+   "script": "experiments/centred_estimators.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 85.3,
+   "seconds": 4708.9,
    "tail": [
-    "         8     7.701   0.364    -3.7%",
-    "        12    10.775   0.194   -10.2%",
-    "wrote results/slope_estimator_bias.json"
+    "  dilation     W2^2=4.8942 n=250: geo=-2.0% V=+16.7% n=500: geo=+1.0% V=+15.4% n=1000: geo=-0.8% V=+10.5% n=2000: geo=-0.4% V=+8.7% n=4000: geo=-0.0% V=+7.4%",
+    "  low rank     W2^2=8.0000 n=250: geo=-14.1% V=-3.4% n=500: geo=-9.6% V=-1.6% n=1000: geo=-7.3% V=-1.3% n=2000: geo=-5.0% V=-0.6% n=4000: geo=-3.6% V=-0.5%",
+    "wrote results/centred_estimators.json"
    ]
   },
   {
-   "script": "experiments/stress_tests.py",
+   "script": "experiments/copula_examples.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 51.2,
+   "seconds": 54.7,
    "tail": [
-    "  T2 gaussian   E[D]=0.9963  sd(D_A-D_B)=0.02971  floor-level proxy 1.14x  level-scaled proxy 1.42x",
-    "  T1 marginals  E[D]=1.7824  sd(D_A-D_B)=0.04310  floor-level proxy 0.79x  level-scaled proxy 1.75x",
-    "wrote results/stress_tests.json"
+    "unbiased statistics",
+    "sliced W2 on the same law",
+    "wrote results/copula_examples.json"
    ]
   },
   {
-   "script": "experiments/transfer_probe.py",
+   "script": "experiments/copying_trained.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 7.2,
+   "seconds": 755.0,
    "tail": [
-    "factor_k20_mixed_h1.0        256   16.43   0.9416   0.9841    -4.3%",
-    "factor_k20_mixed_h1.0       1024   17.97   0.8693   0.9147    -5.0%",
-    "wrote results/transfer_probe.json"
+    "  return x / (1.0 + np.exp(-x))",
+    "experiments\\_generators.py:244: RuntimeWarning: overflow encountered in exp",
+    "  return x / (1.0 + np.exp(-x))"
    ]
   },
   {
-   "script": "experiments/transfer_smooth_laws.py",
+   "script": "experiments/curvature_test_power.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 6.9,
+   "seconds": 69.7,
    "tail": [
-    "curved_m32              1024   19.76   0.9108   0.9508    -4.2%",
-    "band (12.0, 28.0): 15 cells, median residual -0.4%, range [-9.9%, +7.2%]",
-    "wrote results/transfer_smooth_laws.json"
+    "  SE=0.05 densified        k=12 power drift/quad/both 0.130/0.165/0.115  size 0.020/0.025/0.015",
+    "wrote results/curvature_test_power.json",
+    "chosen specification test: quadratic {'drift': 0.365, 'quadratic': 0.38833333333333336, 'both': 0.35666666666666663} {'drift': 0.043333333333333335, 'quadratic': 0.05333333333333334, 'both': 0.04}"
    ]
   },
   {
-   "script": "experiments/two_sample_vs_one_sample.py",
+   "script": "experiments/curvature_test_size.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 211.1,
+   "seconds": 7447.7,
    "tail": [
-    "  d=8   N=1024  M=2000   two=1.6190  one=1.5789  ratio=1.025  2^(1/d)=1.091",
-    "  d=32  N=1024  M=2000   two=5.5830  one=5.5437  ratio=1.007  2^(1/d)=1.022",
-    "wrote results/two_sample_vs_one_sample.json"
+    "  corr_gaussian_d8  d_eff 7.33 rejection drift 0.500 quad 0.790 (N/8 grid 0.270 / 0.370); q sd across pools 0.0009 vs null 0.0009",
+    "  copula_d6         d_eff 5.15 rejection drift 0.560 quad 0.790 (N/8 grid 0.320 / 0.470); q sd across pools 0.0018 vs null 0.0018",
+    "wrote results/curvature_test_size.json"
+   ]
+  },
+  {
+   "script": "experiments/debiasing_known_truth.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1788.7,
+   "tail": [
+    "  dilation     W2^2=4.8942 slope=1.116 n=250: th-W2=+0.1363(0.0984) n=500: th-W2=+0.0506(0.0575) n=1000: th-W2=-0.0139(0.0459) n=2000: th-W2=-0.0126(0.0302) n=4000: th-W2=+0.0062(0.0238)",
+    "  low rank     W2^2=8.0000 slope=0.248 n=250: th-W2=-1.0530(0.0370) n=500: th-W2=-0.7445(0.0251) n=1000: th-W2=-0.5702(0.0164) n=2000: th-W2=-0.4052(0.0147) n=4000: th-W2=-0.2756(0.0090)",
+    "wrote results/debiasing_known_truth.json"
+   ]
+  },
+  {
+   "script": "experiments/detectability.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 2081.7,
+   "tail": [
+    "  corr_gaussian_d8  n= 800 dilation           1.1000: perm 0.575/0.000  replicate 1.000/0.000",
+    "  corr_gaussian_d8  n= 800 dilation           1.2000: perm 1.000/0.000  replicate 1.000/0.000",
+    "wrote results/detectability.json"
    ]
   },
   {
    "script": "experiments/direct_floor_ratios.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 4.4,
+   "seconds": 4.0,
    "tail": [
     "shuttle:E1             N= 8000 r=0.464 (table 0.705, residual -34.2%)",
     "shuttle:E1r            N= 8000 r=0.217 (table 0.169, residual +28.4%)",
@@ -141,10 +271,43 @@
    ]
   },
   {
+   "script": "experiments/dual_uniqueness.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 248.0,
+   "tail": [
+    "  generic masses    n=250   se/sd 1.030 other 1.030  level 0.0450  with the true sd 0.0520  ends 1.000  skew -0.06 kurt 2.95",
+    "  generic masses    n=1000  se/sd 0.985 other 0.985  level 0.0530  with the true sd 0.0485  ends 1.000  skew -0.04 kurt 2.97",
+    "wrote results/dual_uniqueness.json"
+   ]
+  },
+  {
+   "script": "experiments/envelope_pools.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 587.5,
+   "tail": [
+    "  t3_d6         n=4000: shared 0.19 -> 0.58 (admitted 54: 0.6851851851851852), independent 0.84 -> 0.99; width 1.52 -> 4.49",
+    "  t3_d6         n=8000: shared 0.25 -> 0.59 (admitted 54: 0.7037037037037037), independent 0.77 -> 0.99; width 1.83 -> 8.39",
+    "wrote results/envelope_pools.json"
+   ]
+  },
+  {
+   "script": "experiments/equivalence_test.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 599.5,
+   "tail": [
+    "  translation  1.5 boundary  free/obs 0.000 geo/obs 0.077 geo/bnd 0.052  ucb obs 1.000 flagged 0.000 guarded 0.077 cantelli 1.000/0.000 se/sd 1.01 1.01",
+    "  translation  1.5 interior  free/obs 0.998 geo/obs 1.000 geo/bnd 1.000  ucb obs 1.000 flagged 0.000 guarded 1.000 cantelli 1.000/0.795 se/sd 1.04 1.02",
+    "  translation  1.5 null      free/obs 1.000 geo/obs 1.000 geo/bnd 1.000  ucb obs 1.000 flagged 0.000 guarded 1.000 cantelli 1.000/1.000 se/sd 1.66 1.33"
+   ]
+  },
+  {
    "script": "experiments/floor_law_sensitivity.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 24.7,
+   "seconds": 28.6,
    "tail": [
     "  mean    median |change| 0.004, max 0.542; qualification changes: ['adult:E1', 'adult:E2', 'MagicTelescope:E1', 'MiniBooNE:E1']",
     "  median / mean of the replicates: 0.222 to 1.456",
@@ -155,11 +318,230 @@
    "script": "experiments/half_fit_ranges.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 7.5,
+   "seconds": 7.1,
    "tail": [
     "shuttle:E1                            nanx",
     "shuttle:E1r                          1.29x",
     "wrote results/half_fit_ranges.json"
+   ]
+  },
+  {
+   "script": "experiments/inference_checks.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 228.2,
+   "tail": [
+    "Var(drift) shared/independent = 0.809",
+    "exponent interval coverage: z 0.8615, t 0.9022",
+    "wrote results/inference_checks.json"
+   ]
+  },
+  {
+   "script": "experiments/interval_coverage.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 58.2,
+   "tail": [
+    "  misspecified SE=0.03: pass 0.81 cover 0.60/0.26 envelope 0.94/0.78",
+    "  misspecified SE=0.05: pass 0.82 cover 0.74/0.53 envelope 0.98/0.96",
+    "wrote results/interval_coverage.json"
+   ]
+  },
+  {
+   "script": "experiments/leakage_test.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 314.7,
+   "tail": [
+    "  peaked        cat6x5              2.0: global 0.017 cells 0.003 near-dup 1.00",
+    "  peaked        cat3x4_num3         2.0: global 0.103 cells 0.043 near-dup 1.00",
+    "wrote results/leakage_test.json"
+   ]
+  },
+  {
+   "script": "experiments/level_heavy_tails.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 456.6,
+   "tail": [
+    "  gaussian_d8      n=250   level 0.022 (low 0.012 high 0.010) centred 0.019  mean/se -0.02 (+-0.02) median/se -0.02 sd/se 0.8  floor se 0.0005",
+    "  gaussian_d8      n=1000  level 0.027 (low 0.013 high 0.015) centred 0.029  mean/se -0.03 (+-0.02) median/se -0.05 sd/se 0.9  floor se 0.0002",
+    "wrote results/level_heavy_tails.json"
+   ]
+  },
+  {
+   "script": "experiments/matching_constants.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 179.5,
+   "tail": [
+    "wrote results/matching_constants.json",
+    "slope 0.1424 +/- 0.0184 vs 1/(2 pi) = 0.1592"
+   ]
+  },
+  {
+   "script": "experiments/multiple_cost.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 426.2,
+   "tail": [
+    "  adult:E1          ddpm    n=1000  0.044 s -> 0.518 s (11.8)",
+    "  adult:E1          ddpm    n=2000  0.223 s -> 3.060 s (13.7)",
+    "wrote results/multiple_cost.json"
+   ]
+  },
+  {
+   "script": "experiments/null_quantiles.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 61.2,
+   "tail": [
+    "  bits4   n=256  skew +0.48 level 0.064 cantelli 0.0005 power 0.800",
+    "  bits4   n=512  skew +0.57 level 0.066 cantelli 0.0003 power 0.797",
+    "wrote results/null_quantiles.json"
+   ]
+  },
+  {
+   "script": "experiments/ot_cost.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 86.6,
+   "tail": [
+    "d= 32 n= 4096      3.12 s",
+    "d= 32 n= 8192     15.91 s",
+    "wrote results/ot_cost.json"
+   ]
+  },
+  {
+   "script": "experiments/ot_cost_laws.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 94.8,
+   "tail": [
+    "n= 4000 independent      7.76 s",
+    "n= 4000 low rank        18.13 s",
+    "wrote results/ot_cost_laws.json"
+   ]
+  },
+  {
+   "script": "experiments/permutation_budget.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 257.4,
+   "tail": [
+    "  shrinkage    0.5: B=19 0.107  B=199 0.147",
+    "  shrinkage    1.0: B=19 0.867  B=199 0.907",
+    "wrote results/permutation_budget.json"
+   ]
+  },
+  {
+   "script": "experiments/pilot_reuse.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 543.2,
+   "tail": [
+    "   {'n0': 250, 'level_reused': 0.027, 'mean_reused': -0.0, 'level_disjoint': 0.026, 'mean_disjoint': -0.003, 'power_reused': 0.94, 'n_median_reused': 1557.0, 'capped_reused': 0.0, 'predicted_over_observed_spread_reused': 1.187, 'power_disjoint': 0.955, 'n_median_disjoint': 1559.0, 'capped_disjoint': 0.0, 'predicted_over_observed_spread_disjoint': 1.188}",
+    "   {'n0': 500, 'level_reused': 0.029, 'mean_reused': 0.006, 'level_disjoint': 0.024, 'mean_disjoint': 0.003, 'power_reused': 0.884, 'n_median_reused': 1326.0, 'capped_reused': 0.0, 'predicted_over_observed_spread_reused': 1.094, 'power_disjoint': 0.884, 'n_median_disjoint': 1326.0, 'capped_disjoint': 0.0, 'predicted_over_observed_spread_disjoint': 1.095}",
+    "wrote results/pilot_reuse.json"
+   ]
+  },
+  {
+   "script": "experiments/pilot_reuse_laws.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1198.2,
+   "tail": [
+    "  MiniBooNE:E1     level 0.073 0.063 estimated 0.040; power 0.759 0.723; n 816",
+    "  adult:E2oh       level 0.013 0.009 estimated 0.013; power 0.833 0.848; n 1000",
+    "wrote results/pilot_reuse_laws.json"
+   ]
+  },
+  {
+   "script": "experiments/plan_pullback_cost.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 637.7,
+   "tail": [
+    "  linear m= 16384 N= 4096: cost    2.59s vs  0.52s (x5.0); assign   2.26s vs   2.27s; total x1.66; bound/exact 1.000",
+    "  linear m= 16384 N= 8192: cost    9.77s vs  1.16s (x8.4); assign  13.54s vs  12.91s; total x1.63; bound/exact 1.000",
+    "wrote results/plan_pullback_cost.json"
+   ]
+  },
+  {
+   "script": "experiments/plan_pullback_law.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 269.6,
+   "tail": [
+    "  mlp256x3_lat12   1 K=1: 7.249 / 6.926 = 1.047, over best 1.066, rel se 0.0052  K=2: 7.161 / 6.836 = 1.048, over best 1.053, rel se 0.0035  K=4: 7.133 / 6.802 = 1.049, over best 1.049, rel se 0.0024",
+    "  mlp256x3_lat12   2 K=1: 5.777 / 5.304 = 1.089, over best 1.118, rel se 0.0062  K=2: 5.699 / 5.228 = 1.090, over best 1.103, rel se 0.0035  K=4: 5.663 / 5.166 = 1.096, over best 1.096, rel se 0.0030",
+    "wrote results/plan_pullback_law.json"
+   ]
+  },
+  {
+   "script": "experiments/plan_pullback_vae.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 60.1,
+   "tail": [
+    " \"all_direct_valid\": true,",
+    " \"cells\": 12",
+    "}"
+   ]
+  },
+  {
+   "script": "experiments/potential_choice.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 244.8,
+   "tail": [
+    "  return x / (1.0 + np.exp(-x))",
+    "experiments\\_generators.py:244: RuntimeWarning: overflow encountered in exp",
+    "  return x / (1.0 + np.exp(-x))"
+   ]
+  },
+  {
+   "script": "experiments/power_decomposition.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1.7,
+   "tail": [
+    "census-income:E2roh    correction 0.11 (max 0.20); gap / MDD 3.94 (max 9.91); 133 of 155; falling 20; rows for the largest spread 1.3 times",
+    "electricity:E2roh      correction 0.08 (max 0.19); gap / MDD 0.48 (max 1.98); 125 of 125; falling 20; rows for the largest spread 1.3 times",
+    "wrote results/power_decomposition.json"
+   ]
+  },
+  {
+   "script": "experiments/prescription_pools.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1296.1,
+   "tail": [
+    "  t3_d6         n=4000: coverage shared 0.19 independent 0.84; sd/stated 0.73 1.04; ratio 1.195 1.149; cal 0.52",
+    "  t3_d6         n=8000: coverage shared 0.25 independent 0.77; sd/stated 0.72 1.02; ratio 1.314 1.295; cal 0.52",
+    "wrote results/prescription_pools.json"
+   ]
+  },
+  {
+   "script": "experiments/prescription_validation.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 11516.0,
+   "tail": [
+    "  shuttle:E1r            n= 8192: floor 0.6274 predicted 0.6213 (-0.97%); n*/n 0.96; covered True/True",
+    "  shuttle:E1r            n=16384: floor 0.5173 predicted 0.5246 (+1.41%); n*/n 1.06; covered True/True",
+    "wrote results/prescription_validation.json"
+   ]
+  },
+  {
+   "script": "experiments/reference_tables.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 3691.9,
+   "tail": [
+    "crossing N= 8192: nominal 49.6 [49.6, 49.6]  measured 32.3 [32.1, 32.5]",
+    "crossing N=16384: nominal 54.0 [54.0, 54.1]  measured 35.2 [35.0, 35.4]",
+    "crossing N=32768: nominal 58.2 [58.1, 58.2]  measured 38.3 [38.0, 38.5]"
    ]
   },
   {
@@ -168,69 +550,408 @@
    "rc": 0,
    "seconds": 0.2,
    "tail": [
-    "16 r cells, 14 d_hat cells; match reference_tables.json: True; calibration max rel diff 0.00e+00"
+    "16 r cells, 14 d_hat cells; match reference_tables.json: True; calibration max rel diff 4.44e-15"
+   ]
+  },
+  {
+   "script": "experiments/regime_laws.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1788.0,
+   "tail": [
+    "  Gaussian d=6             d_eff   5.99 [5.95, 6.03] p 0.456/0.384 adm True ties 0.00",
+    "  uniform cube d=3         d_eff   2.87 [2.80, 2.94] p 0.947/0.384 adm True ties 0.00",
+    "wrote results/regime_laws.json"
+   ]
+  },
+  {
+   "script": "experiments/reporting_endpoints.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 119.6,
+   "tail": [
+    "  }",
+    " }",
+    "}"
+   ]
+  },
+  {
+   "script": "experiments/resolution_atlas.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 5977.9,
+   "tail": [
+    "  diff_b_a = subtract(b, a)",
+    "C:\\ProgramData\\anaconda3\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:4671: RuntimeWarning: invalid value encountered in subtract",
+    "  diff_b_a = subtract(b, a)"
    ]
   },
   {
    "script": "experiments/rows_needed.py",
    "status": "ok",
    "rc": 0,
-   "seconds": 0.9,
+   "seconds": 1.2,
    "tail": [
-    "adult:E1 ['gmm', 'ddpm'] False 15.6 3.0",
-    "adult:E1 ['vae', 'ddpm'] True 0.5 0.4",
+    "adult:E1 ['gmm', 'ddpm'] False 15.7 3.1",
+    "adult:E1 ['vae', 'ddpm'] True 0.6 0.5",
     "[{'generators': 4, 'comparisons': 6, 'rows_factor': 1.542838574890007}, {'generators': 10, 'comparisons': 45, 'rows_factor': 2.144203223383282}]"
+   ]
+  },
+  {
+   "script": "experiments/same_law_calibration.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 1451.0,
+   "tail": [
+    "  mixed_d6          N= 3200: replicate 0.060/0.040  permutation 0.059/0.048  kappa 0.94",
+    "  mixed_d6          N= 6400: replicate 0.050/0.049  permutation 0.058/0.055  kappa 0.98",
+    "wrote results/same_law_calibration.json"
+   ]
+  },
+  {
+   "script": "experiments/sampler_variance.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 3704.4,
+   "tail": [
+    "     against vae {'study': -1.174, 'forward': -1.318, 'all_steps': -1.306} MDD 0.949 {'study': True, 'forward': True, 'all_steps': True}",
+    "largest relative difference to the stored study: 2.3345791966278284e-10",
+    "wrote results/sampler_variance.json"
+   ]
+  },
+  {
+   "script": "experiments/severity.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 64.2,
+   "tail": [
+    "shuttle:E1               nan   undefined (not admissible)",
+    "shuttle:E1r            1.171     1.100 [  1.089,  1.111]      2.45   False",
+    "wrote results/severity.json"
+   ]
+  },
+  {
+   "script": "experiments/skill_scale.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 26.3,
+   "tail": [
+    "     contraction  3.3 0.020 one 0.018 arith 0.225 geo 0.245 (truth 0.250 / 0.500)",
+    "     shrinkage    3.3 0.362 one 0.319 arith 0.231 geo 0.237 (truth 0.250 / 0.500)",
+    "wrote results/skill_scale.json"
+   ]
+  },
+  {
+   "script": "experiments/slope_estimator_bias.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 123.5,
+   "tail": [
+    "         8     7.701   0.364    -3.7%",
+    "        12    10.775   0.194   -10.2%",
+    "wrote results/slope_estimator_bias.json"
+   ]
+  },
+  {
+   "script": "experiments/specification_null_tails.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 4308.4,
+   "tail": [
+    "  discrete_4x5  full: quad 0.090 sd ratio 0.89 | N/8: quad 0.200 sd ratio 1.00",
+    "  mixed_3b3g    full: quad 0.170 sd ratio 0.97 | N/8: quad 0.410 sd ratio 0.95",
+    "wrote results/specification_null_tails.json"
+   ]
+  },
+  {
+   "script": "experiments/statistic_baselines.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 2101.5,
+   "tail": [
+    "  table     letter:E1r|T2               250.0: c2st=1.00 mmdagg=1.00  (w2sq 1.00)",
+    "  table     letter:E1r|T2               500.0: c2st=1.00 mmdagg=1.00  (w2sq 1.00)",
+    "wrote results/statistic_baselines.json"
+   ]
+  },
+  {
+   "script": "experiments/statistic_comparison.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 352.4,
+   "tail": [
+    "  table     letter:E1r|T2               250.0: w2sq=1.00 energy_u=0.09 mmd2_u=0.04 sliced_w2=0.17 sinkhorn=1.00",
+    "  table     letter:E1r|T2               500.0: w2sq=1.00 energy_u=0.27 mmd2_u=0.11 sliced_w2=0.57 sinkhorn=1.00",
+    "wrote results/statistic_comparison.json"
+   ]
+  },
+  {
+   "script": "experiments/statistical_term.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 4020.7,
+   "tail": [
+    "  d= 32 N= 4096: S/tau >= 0.9145; r = 0.9312 (ratio 1.0183); bracket [0.4656, 0.9312]",
+    "  d= 64 N= 4096: S/tau >= 1.0660; r = 1.0779 (ratio 1.0111); bracket [0.5389, 1.0779]",
+    "wrote results/statistical_term.json"
+   ]
+  },
+  {
+   "script": "experiments/stress_tests.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 37.8,
+   "tail": [
+    "  T2 gaussian   E[D]=0.9963  sd(D_A-D_B)=0.02971  floor-level proxy 1.14x  level-scaled proxy 1.42x",
+    "  T1 marginals  E[D]=1.7824  sd(D_A-D_B)=0.04310  floor-level proxy 0.79x  level-scaled proxy 1.75x",
+    "wrote results/stress_tests.json"
+   ]
+  },
+  {
+   "script": "experiments/tail_columns.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 4.1,
+   "tail": [
+    "census-income:E2roh       12/411 hill 18.24 -> 11.66  share 1.00 -> 0.09  flag True -> False  rare 74 admissible None",
+    "electricity:E2roh          7/14  hill 8.00 -> 7.82  share 0.01 -> 0.01  flag False -> False  rare 0 admissible None",
+    "wrote results/tail_columns.json"
+   ]
+  },
+  {
+   "script": "experiments/tail_index.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 2.8,
+   "tail": [
+    "shuttle:E1             hill   5.31  share 0.995",
+    "shuttle:E1r            hill   7.84  share 0.015",
+    "wrote results/tail_index.json"
+   ]
+  },
+  {
+   "script": "experiments/trained_generators.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 11184.6,
+   "tail": [
+    "  evaluate 60/60 tasks, 90s",
+    "wrote results/trained_generators.json",
+    "size on identical pairs 0.016 [0.012680025570849279, 0.020009052674808594]; sd_obs/s_pred median 0.77; |pred - obs power| 0.062"
+   ]
+  },
+  {
+   "script": "experiments/trained_generators_more.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 3072.1,
+   "tail": [
+    "  ret = ret.dtype.type(ret / rcount)",
+    "experiments\\trained_generators.py:590: RuntimeWarning: Mean of empty slice.",
+    "  \"mean_observed_power\": float(ob[sel].mean())}"
+   ]
+  },
+  {
+   "script": "experiments/training_split.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 693.3,
+   "tail": [
+    "  adult:E1          vae     split 0.0002442 seed 0.00964 sampling 0.1441  training/sampling 0.07 (seed alone 0.07) total/seed 1.0253337464097487 [1.0, 2.2295031822333478]",
+    "  adult:E1          ddpm    split 0.006306 seed 0.000202 sampling 0.09009  training/sampling 0.07 (seed alone 0.00) total/seed 32.21802131075475 [2.902441689122419, inf]",
+    "wrote results/training_split.json"
+   ]
+  },
+  {
+   "script": "experiments/training_split_large.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 2852.7,
+   "tail": [
+    "  adult:E1          gmm   split 0.852 seed 0.421 both 1.273 [0.5377541650032693, 1.8393057884752484] pool factor 0.853",
+    "  adult:E1          ddpm  split 0.338 seed 0.073 both 0.411 [0.18731719322689871, 0.5835797202640952] pool factor 0.817",
+    "wrote results/training_split_large.json"
+   ]
+  },
+  {
+   "script": "experiments/transfer_probe.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 5.9,
+   "tail": [
+    "factor_k20_mixed_h1.0        256   16.43   0.9416   0.9841    -4.3%",
+    "factor_k20_mixed_h1.0       1024   17.97   0.8693   0.9147    -5.0%",
+    "wrote results/transfer_probe.json"
+   ]
+  },
+  {
+   "script": "experiments/transfer_smooth_laws.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 5.4,
+   "tail": [
+    "curved_m32              1024   19.76   0.9108   0.9508    -4.2%",
+    "band (12.0, 28.0): 15 cells, median residual -0.4%, range [-9.9%, +7.2%]",
+    "wrote results/transfer_smooth_laws.json"
+   ]
+  },
+  {
+   "script": "experiments/two_sample_vs_one_sample.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 137.8,
+   "tail": [
+    "  d=8   N=1024  M=2000   two=1.6190  one=1.5789  ratio=1.025  2^(1/d)=1.091",
+    "  d=32  N=1024  M=2000   two=5.5830  one=5.5437  ratio=1.007  2^(1/d)=1.022",
+    "wrote results/two_sample_vs_one_sample.json"
+   ]
+  },
+  {
+   "script": "experiments/unbalanced_design.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 311.6,
+   "tail": [
+    "   ['gmm', 'ddpm'] obs [1.   0.78 0.55] pred [1.   0.84 0.75] ref share 0.43",
+    "   ['vae', 'ddpm'] obs [1.   0.8  0.69] pred [1.   0.88 0.82] ref share 0.56",
+    "saving 10/50/90: {'2': [1.181275708075613, 1.3841855302022612, 1.6727193941683838], '4': [1.2990157392083332, 1.7132976228189172, 2.520522018296355], '8': [1.367148939456301, 1.944460857785626, 3.3760944398075194], 'limit': [1.4428249235089465, 2.24773152638517, 5.110984227076289]}"
+   ]
+  },
+  {
+   "script": "experiments/variance_bound.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 153.7,
+   "tail": [
+    "cube8 slope -0.828 (0.007) -0.625",
+    "gauss5 slope -0.857 (0.007) None",
+    "bits4 slope -0.494 (0.007) None"
+   ]
+  },
+  {
+   "script": "experiments/variance_rule.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 11091.6,
+   "tail": [
+    "  MiniBooNE:E1r        T1-T1: slope -0.516, measured/predicted at 8000 0.96",
+    "  MiniBooNE:E1r        T1-T2: slope -0.508, measured/predicted at 8000 1.20",
+    "wrote results/variance_rule.json"
+   ]
+  },
+  {
+   "script": "experiments/variance_rule_high_dim.py",
+   "status": "ok",
+   "rc": 0,
+   "seconds": 494.0,
+   "tail": [
+    "  gaussian d=512  slope -0.487  obs/extrap 1.00 1.01 1.06 1.03 1.03",
+    "  digits   d=61   slope -0.551  obs/extrap 1.00 1.05 1.09 0.88",
+    "wrote results/variance_rule_high_dim.json"
    ]
   }
  ],
  "artifacts": [
   {
-   "artifact": "affine_moments.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 1321,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "affine_moments.json"
   },
   {
-   "artifact": "benchmark_diagnostics.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 60,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "benchmark_diagnostics.json"
   },
   {
-   "artifact": "benchmark_floor_laws.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 7659,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "benchmark_floor_laws.json"
   },
   {
-   "artifact": "benchmark_sources.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 195,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "benchmark_sources.json"
   },
   {
    "artifact": "bibliography_registry.json",
-   "status": "not-regenerated"
+   "status": "not-regenerated",
+   "reason": "written by tools/verify_bibliography.py"
   },
   {
-   "artifact": "bounded_bound.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 639,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "bounded_bound.json"
   },
   {
-   "artifact": "centred_estimators.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 8862,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "centred_estimators.json"
   },
   {
-   "artifact": "copula_examples.json",
-   "status": "not-regenerated"
+   "status": "reproduced",
+   "numeric_leaves": 33,
+   "max_rel_diff": 2.9661146985815226e-14,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "copula_examples.json"
   },
   {
-   "artifact": "curvature_test_power.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 5667,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "copying_trained.json"
   },
   {
-   "artifact": "curvature_test_size.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 386,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "curvature_test_power.json"
   },
   {
-   "artifact": "debiasing_known_truth.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 95,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "curvature_test_size.json"
   },
   {
-   "artifact": "detectability.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 425,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "debiasing_known_truth.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 420,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "detectability.json"
   },
   {
    "status": "identical",
@@ -241,12 +962,33 @@
    "artifact": "direct_floor_ratios.json"
   },
   {
-   "artifact": "equivalence_test.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 102,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "dual_uniqueness.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 264,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "envelope_pools.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 727,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "equivalence_test.json"
   },
   {
    "artifact": "figures_manifest.json",
-   "status": "not-regenerated"
+   "status": "not-regenerated",
+   "reason": "written by tools/make_figures.py"
   },
   {
    "status": "identical",
@@ -273,24 +1015,62 @@
    "artifact": "inference_checks.json"
   },
   {
-   "artifact": "interval_coverage.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 624,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "interval_coverage.json"
   },
   {
-   "artifact": "leakage_test.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 385,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "leakage_test.json"
   },
   {
    "artifact": "lean_bridge_build.json",
-   "status": "not-regenerated"
+   "status": "not-regenerated",
+   "reason": "written by tools/build_lean.py --bridge-dir"
   },
   {
    "artifact": "lean_build.json",
-   "status": "not-regenerated"
+   "status": "not-regenerated",
+   "reason": "written by tools/build_lean.py"
   },
   {
-   "artifact": "matching_constants.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 134,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "level_heavy_tails.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 43,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "matching_constants.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 115,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "multiple_cost.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 283,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "null_quantiles.json"
   },
   {
    "status": "identical",
@@ -301,12 +1081,53 @@
    "artifact": "ot_cost.json"
   },
   {
-   "artifact": "ot_cost_laws.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 59,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "ot_cost_laws.json"
   },
   {
-   "artifact": "plan_pullback_cost.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 29,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "permutation_budget.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 47,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "pilot_reuse.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 262,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "pilot_reuse_laws.json"
+  },
+  {
+   "status": "platform-dependent",
+   "numeric_leaves": 268,
+   "max_rel_diff": 0.30191751732551897,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "reason": "wall times and the ratios built from them depend on the processor and its load. Claims checked: the bound is at least the exact distance in every row; the cost-matrix step is faster in every row, by less than a fifth of m/k; the assignment on the latent costs takes more than 1.5 times as long as on the decoded costs of the saturating decoder, and 0.8 to 1.25 times as long for the linear one",
+   "artifact": "plan_pullback_cost.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 101,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "plan_pullback_law.json"
   },
   {
    "status": "identical",
@@ -317,64 +1138,126 @@
    "artifact": "plan_pullback_vae.json"
   },
   {
-   "artifact": "prescription_validation.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 195,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "potential_choice.json"
   },
   {
    "status": "identical",
-   "numeric_leaves": 2811,
+   "numeric_leaves": 405,
    "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "power_decomposition.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 15764,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "prescription_pools.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 979,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "prescription_validation.json"
+  },
+  {
+   "status": "reproduced",
+   "numeric_leaves": 2811,
+   "max_rel_diff": 1.6175728335703219e-13,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "reference_tables.json"
   },
   {
-   "status": "identical",
+   "status": "reproduced",
    "numeric_leaves": 833,
-   "max_rel_diff": 0.0,
+   "max_rel_diff": 4.3923044791590545e-15,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
+   "zeros_with_rounding_error": [
+    "/calibration[0]/rel_diff",
+    "/calibration[1]/rel_diff",
+    "/calibration_max_rel_diff"
+   ],
    "artifact": "reference_tables_large_n.json"
   },
   {
    "artifact": "reference_tables_large_n_solves.json",
-   "status": "not-regenerated"
+   "status": "not-regenerated",
+   "reason": "written by experiments/reference_tables_large_n.py run and collect, about 46 hours under a memory budget; the run checks the tables computed from it"
   },
   {
-   "artifact": "regime_laws.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 419,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "regime_laws.json"
   },
   {
-   "status": "reproduced",
+   "status": "identical",
    "numeric_leaves": 24,
-   "max_rel_diff": 4.743692935278824e-16,
+   "max_rel_diff": 0.0,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "reporting_endpoints.json"
   },
   {
-   "artifact": "resolution_atlas.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 3793,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "resolution_atlas.json"
   },
   {
    "status": "identical",
-   "numeric_leaves": 236,
+   "numeric_leaves": 302,
    "max_rel_diff": 0.0,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "rows_needed.json"
   },
   {
-   "artifact": "same_law_calibration.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 317,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "same_law_calibration.json"
   },
   {
-   "artifact": "severity.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 222,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "sampler_variance.json"
   },
   {
-   "artifact": "skill_scale.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 548,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "severity.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 95,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "skill_scale.json"
   },
   {
    "status": "reproduced",
@@ -385,53 +1268,113 @@
    "artifact": "slope_estimator_bias.json"
   },
   {
-   "artifact": "specification_null_tails.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 96,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "specification_null_tails.json"
   },
   {
-   "artifact": "statistic_baselines.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 155,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "statistic_baselines.json"
   },
   {
-   "artifact": "statistic_comparison.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 143,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "statistic_comparison.json"
   },
   {
-   "artifact": "statistical_term.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 147,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "statistical_term.json"
   },
   {
-   "status": "reproduced",
+   "status": "identical",
    "numeric_leaves": 88,
-   "max_rel_diff": 7.806071156552445e-16,
+   "max_rel_diff": 0.0,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "stress_tests.json"
   },
   {
-   "artifact": "tail_index.json",
-   "status": "not-regenerated"
-  },
-  {
-   "artifact": "trained_generators.json",
-   "status": "not-regenerated"
-  },
-  {
-   "artifact": "trained_generators_more.json",
-   "status": "not-regenerated"
-  },
-  {
-   "artifact": "trained_generators_more_raw.json",
-   "status": "not-regenerated"
-  },
-  {
-   "artifact": "trained_generators_raw.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 252,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "tail_columns.json"
   },
   {
    "status": "reproduced",
+   "numeric_leaves": 151,
+   "max_rel_diff": 3.1657945081160876e-13,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "tail_index.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 42849,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "trained_generators.json"
+  },
+  {
+   "status": "reproduced",
+   "numeric_leaves": 5066,
+   "max_rel_diff": 3.1657945081160876e-13,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "trained_generators_more.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 374140,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "trained_generators_more_raw.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 117450,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "trained_generators_raw.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 5727,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "training_split.json"
+  },
+  {
+   "status": "identical",
+   "numeric_leaves": 1649,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "training_split_large.json"
+  },
+  {
+   "status": "identical",
    "numeric_leaves": 332,
-   "max_rel_diff": 7.629785290889947e-14,
+   "max_rel_diff": 0.0,
    "structural_mismatches": [],
    "n_structural_mismatches": 0,
    "artifact": "transfer_probe.json"
@@ -453,20 +1396,36 @@
    "artifact": "two_sample_vs_one_sample.json"
   },
   {
-   "artifact": "unbalanced_design.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 304,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "unbalanced_design.json"
   },
   {
-   "artifact": "variance_bound.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 445,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "variance_bound.json"
   },
   {
-   "artifact": "variance_rule.json",
-   "status": "not-regenerated"
+   "status": "reproduced",
+   "numeric_leaves": 338,
+   "max_rel_diff": 1.114219527992026e-15,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "variance_rule.json"
   },
   {
-   "artifact": "variance_rule_high_dim.json",
-   "status": "not-regenerated"
+   "status": "identical",
+   "numeric_leaves": 165,
+   "max_rel_diff": 0.0,
+   "structural_mismatches": [],
+   "n_structural_mismatches": 0,
+   "artifact": "variance_rule_high_dim.json"
   }
  ]
 }

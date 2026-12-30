@@ -115,7 +115,7 @@ def main(argv=None):
     import certgen as cg
     rows = []
     for tag in BEYOND:
-        td = cg.tail_diagnostic(B.pool(tag))
+        td = cg.tail_diagnostic(B.pool(tag), numeric="all")
         for pair in PAIRS:
             sd = {}
             for n in N_BEYOND:

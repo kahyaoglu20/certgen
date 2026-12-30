@@ -986,13 +986,13 @@
    "n_point_full_fit": 851277.6684118033,
    "point_over_n": 103.91573100730021,
    "interval": [
-    47492.38234710501,
-    851404960886346.2
+    50659.33145215909,
+    Infinity
    ],
    "covered": false,
    "interval_envelope": [
-    47492.38234710501,
-    851404960886346.2
+    50659.33145215909,
+    Infinity
    ],
    "covered_envelope": false,
    "drift_50": NaN,
@@ -1364,15 +1364,15 @@
    "n_point_full_fit": 2707.313458100387,
    "point_over_n": 0.3304825998657699,
    "interval": [
-    409.3859785375041,
-    5689.123717026674
+    436.69069795206644,
+    56616.91828871754
    ],
-   "covered": false,
+   "covered": true,
    "interval_envelope": [
-    409.3859785375041,
-    5689.123717026674
+    436.69069795206644,
+    56616.91828871754
    ],
-   "covered_envelope": false,
+   "covered_envelope": true,
    "drift_50": NaN,
    "grid_max": 8000,
    "beyond_grid": false,
@@ -1580,13 +1580,13 @@
    "n_point_full_fit": 4657.507926960001,
    "point_over_n": 0.5685434481152345,
    "interval": [
-    2881.8377876868694,
-    11516.797190825155
+    2888.778168859304,
+    11745.939767521595
    ],
    "covered": true,
    "interval_envelope": [
-    2881.8377876868694,
-    11516.797190825155
+    2888.778168859304,
+    11745.939767521595
    ],
    "covered_envelope": true,
    "drift_50": NaN,
@@ -1607,13 +1607,13 @@
    "n_point_full_fit": 4406.683921051828,
    "point_over_n": 0.268962641665761,
    "interval": [
-    2748.3811578389304,
-    10645.654448119645
+    2748.995717938057,
+    10788.02196955581
    ],
    "covered": false,
    "interval_envelope": [
-    2748.3811578389304,
-    10645.654448119645
+    2748.995717938057,
+    10788.02196955581
    ],
    "covered_envelope": false,
    "drift_50": NaN,
@@ -1634,13 +1634,13 @@
    "n_point_full_fit": 1.1467072390951165e-05,
    "point_over_n": 3.499472775558827e-10,
    "interval": [
-    3.9425166667223994e-11,
-    0.001864771064203363
+    3.978079461958999e-11,
+    0.0019875227107977456
    ],
    "covered": false,
    "interval_envelope": [
-    3.9425166667223994e-11,
-    0.001864771064203363
+    3.978079461958999e-11,
+    0.0019875227107977456
    ],
    "covered_envelope": false,
    "drift_50": NaN,
@@ -1742,15 +1742,15 @@
    "n_point_full_fit": 1392.996866256528,
    "point_over_n": 0.17004356277545507,
    "interval": [
-    33.074786673814025,
-    3382.944790220747
+    39.768226280838924,
+    Infinity
    ],
-   "covered": false,
+   "covered": true,
    "interval_envelope": [
-    33.074786673814025,
-    3382.944790220747
+    39.768226280838924,
+    Infinity
    ],
-   "covered_envelope": false,
+   "covered_envelope": true,
    "drift_50": NaN,
    "grid_max": 8000,
    "beyond_grid": false,
@@ -1769,13 +1769,13 @@
    "n_point_full_fit": 6365.071538669433,
    "point_over_n": 0.38849313590511675,
    "interval": [
-    2694.7870532912902,
-    64478.369074611226
+    2797.273756393749,
+    Infinity
    ],
    "covered": true,
    "interval_envelope": [
-    2694.7870532912902,
-    64478.369074611226
+    2797.273756393749,
+    Infinity
    ],
    "covered_envelope": true,
    "drift_50": NaN,
@@ -1855,5 +1855,5 @@
    "median_abs_relative_error": 0.0012752809233276818
   }
  },
- "elapsed_s": 17731.4
+ "elapsed_s": 17771.0
 }

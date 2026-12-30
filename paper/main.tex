@@ -120,16 +120,16 @@ Resolution Floors, Exact Tests and the Design of Wasserstein Comparisons}
 The plug-in Wasserstein distance between a generated and a real sample is
 biased upward by a floor that depends on the sample size and the data. We ask
 what an evaluation based on it can resolve, and with how many rows.
-Scalar-affine maps are the largest family that preserves every optimal
-assignment, and for generators of this form the bias is known exactly: it
+In dimension at least two, scalar-affine maps are the largest family that
+preserves every optimal assignment, and for generators of this form the bias is known exactly: it
 rewards under-dispersion, and a correction by both floors removes it. Off the
 family the corrected distance estimates a target that moves with $n$, whose
-gap to the distance we bound. The dual potentials of one evaluation bound its
-variance at every sample size and for every law with fourth moments. We add
+gap to the distance we bound. In expectation, the dual potentials of an
+evaluation bound its variance at every sample size and for every law with fourth moments. We add
 an exact permutation test, an equivalence test and a sample-size rule for
 comparing generators whose precision does not depend on the dimension.
-Generated rows are free: four per real row cut the real rows a comparison
-needs by a predicted median factor of 1.71. On 240 trained
+Four generated rows per real row cut the real rows a comparison
+needs by a predicted median factor of 1.71, at more computing time. On 240 trained
 generators and 16 encoded tables, some with categorical columns, the
 median spread of the comparisons followed the rule within 21\%
 on each. A
@@ -137,7 +137,7 @@ pilot on real data alone, however, misjudged the spread of trained models by
 factors from 0.11 to 13.8; a short pilot on the
 models themselves lowered the error of the predicted power by
 36\% in a confirmatory study. Training variance reached
-13.3 times the sampling variance. Software and
+3.9 times the sampling variance. Software and
 machine-checked proofs accompany the paper.
 \end{abstract}
 
@@ -221,9 +221,10 @@ from one that reproduces the data law exactly.
 \item \textbf{The variance at every sample size}
   (\cref{sec:floor-variance}). The dual potentials of one evaluation bound
   the variance of the plug-in distance at every sample size and for every
-  law with fourth moments, atoms included; the bound gives confidence
-  statements without a normal approximation and an explicit rate for the
-  spread under equal laws (\cref{thm:variance}).
+  law with fourth moments, atoms included. The bound is an expectation. Where it is
+  known it gives a confidence statement without a normal approximation; estimated
+  from an evaluation it gives an approximate one. It also yields an explicit rate for
+  the spread under equal laws (\cref{thm:variance}).
 \item \textbf{Exact tests, and tests that need no model of the bias}
   (\cref{sec:tests}). A
   pooled permutation test of equality of laws, exact by a machine-checked
@@ -273,8 +274,10 @@ models (\cref{sec:cert}).
 
 \Cref{fig:overview} shows how the parts fit together. A design step that
 uses real data alone gives, before any model is trained, an order of magnitude
-of the differences that an evaluation with $n$ rows per side can resolve, which
-a pilot on the trained models then replaces; the evaluation of the generated samples then rests on exact tests, an
+of the differences that an evaluation with $n$ rows per side can resolve; the
+rows that a given difference needs go with the square of the spread and can be
+wrong by two orders of magnitude. A pilot on the trained models then replaces
+it; the evaluation of the generated samples then rests on exact tests, an
 equivalence test and a skill score corrected for the floor, with more
 generated than real rows where real rows are scarce.
 
@@ -290,7 +293,8 @@ As $n$ grows, the distance of one and the same generator falls; subtracting
 the bias (arrows) gives the debiased distance (diamonds,
 \cref{sec:floor-off}). (b) The design uses real data alone: the floor
 (\cref{sec:floor}), the minimum detectable shift of the exact test
-(\cref{sec:tests-mds}) and a first $n$. A pilot on the trained models gives
+(\cref{sec:tests-mds}) and the spread of a comparison to an order of
+magnitude, hence $n$ to two. A pilot on the trained models gives
 the minimum detectable difference and the sample size $n^*(\Delta)$ it implies
 (\cref{sec:compare-variance,sec:trained-more}; small plot, schematic). The
 evaluation uses the exact tests of equality and of copying
@@ -301,7 +305,7 @@ real row where real rows are scarce (\cref{sec:compare-unequal}).}
 \label{fig:overview}
 \end{figure}
 
-The software implementing every procedure (\certgen, version 5.2.1), the
+The software implementing every procedure (\certgen, version 5.3.3), the
 committed results from which every number in this paper is computed, and
 machine-checked proofs of the formal statements are described in
 \cref{sec:implementation}.
@@ -416,9 +420,11 @@ smoothing \citep{goldfeld2020} and slicing
 \citep{rabin2012,bonneel2015,nadjahi2020} give discrepancies whose sample
 complexity does not deteriorate with the dimension; the price is a looser
 relation to $\Wtwo$ itself, which for slicing weakens as the dimension grows
-\citep{carlier2025,nilesweed2026}: between two samples of 1\,000
-points in dimension 64, sliced $\Wtwo$ was 99\%
-smaller than $\Wtwo$, and on a six-dimensional copula its floor decayed
+\citep{carlier2025,nilesweed2026}. Between two samples of 1\,000
+points of one standard normal law in dimension 64, where both distances
+estimate zero, sliced $\Wtwo$ was 99\%
+smaller than $\Wtwo$: its floor is smaller, which says nothing about its power
+(\cref{tab:statistics} compares that). On a six-dimensional copula its floor decayed
 with exponent 2.07 against 4.50 for $\Wtwo$
 (\cref{app:details-statistics} gives the settings). They are
 the alternatives against which the choice of exact $\Wtwo$ has to be
@@ -776,6 +782,18 @@ the drift is direct: on the family the mean of $\Dsq$ is an affine
 function of $g_n$ with slope one across sizes, and the corrected distance
 estimated at two sizes agrees within its standard error.
 
+The drift is what the target has moved between the two sizes, not what is
+left. Where the bias is a constant multiple of the correction over the sizes
+$n/4$ and beyond, the rest is
+\begin{equation}\label{eq:gap}
+  \Wtwo^2(P, Q) - \theta_n(P, Q) \;=\;
+  \frac{g_n}{g_{n/4} - g_n}\,\bigl(\theta_n(P, Q) - \theta_{n/4}(P, Q)\bigr),
+\end{equation}
+which we call the \emph{projected gap}. For squared floors of order $n^{-2/d}$
+the factor is $1/(4^{2/d} - 1)$: it is one for $d = 4$ and 2.4 for $d = 8$. The
+more slowly the floors decay, the more a drift understates what remains, and a
+drift within its noise does not show that nothing does.
+
 \paragraph{Numerical check.} On centred Gaussian laws in dimension eight,
 where $\Wtwo^2$ is given exactly by the Bures formula, we measured $b_n$,
 $g_n$ and $\theta_n$ with 100 replicates per size for $n$ from
@@ -807,7 +825,15 @@ corrected distance rose by 0.29, or 15.7
 standard errors. For the independent columns it rose by 0.07
 (2.8 standard errors), and on the dilation it moved by
 0.4 standard errors. The relative floor flags every case
-off the family; the drift tells how far the target still moves.
+off the family; the drift tells how far the target still moves. The projected
+gap \eqref{eq:gap}, from the sizes $n/4$ and $n$ for $n$ from 1\,000 to
+4\,000, was 79--95\% of the true gap on the plane. For the independent
+columns, where the gap was at most 1.9\% of $\Wtwo^2$, it missed it
+by at most 2.9\% of $\Wtwo^2$, and on the dilation it was within
+1.4 standard errors of zero. It gives the size of the gap, not a
+correction. Its assumption fails where the relative floor moves with $n$: as the
+two floors part, the ratio of the bias to the correction falls, as it does on the
+plane, and \eqref{eq:gap} understates the gap.
 
 \begin{figure}[t]
 \centering
@@ -1006,8 +1032,9 @@ further draws from $P$ and $Q$, independent of the samples.
   \]
 \item For all $n$, $m$ and $\alpha \in (0, 1)$, with
   $k_\alpha = ((1-\alpha)/\alpha)^{1/2}$,
-  $\bigl(\Dsq + k_\alpha V_{n,m}^{1/2}\bigr)^{1/2}$ is an upper confidence
-  bound for $\Wtwo(P, Q)$ with coverage at least $1 - \alpha$.
+  $\bigl(\Dsq + k_\alpha V_{n,m}^{1/2}\bigr)^{1/2}$ is, for known $V_{n,m}$,
+  an upper confidence bound for $\Wtwo(P, Q)$ with coverage at least
+  $1 - \alpha$.
 \item Let $Q = P$ and $m = n \ge 2$, and let $P$ have a density that is
   bounded above and below by positive constants on a compact convex set
   with non-empty interior in $\R^p$, and is zero outside it. Then
@@ -1033,7 +1060,12 @@ allowed. Nothing is lost where the potentials converge in mean square to
 those of the population: for independent copies $U, U'$ of a variable,
 $\E(U - U')_+^2 = \Var U$, so $n V_{n,n}$ tends to the variance
 $\Var u(X_1) + \Var v(Y_1)$ of the limit theorem. Part~(ii) is
-\cref{prop:bracket} with Cantelli's inequality. Part~(iii) replaces the
+\cref{prop:bracket} with Cantelli's inequality. It is an oracle statement:
+$V_{n,m}$ is an expectation under the two laws, and with an estimate in its
+place the coverage is no longer guaranteed, because the root of an unbiased
+estimate is biased downwards and because the estimate is computed from the
+samples and the potentials of $\Dsq$ itself. A bound that can be computed and
+holds at every $n$ is that of \cref{prop:equiv}~(iii). Part~(iii) replaces the
 $o(n^{-1/2})$ that the limit theorem leaves for $\sigma_0$ by a rate; we are
 not aware of an explicit one in this generality.
 
@@ -1196,7 +1228,15 @@ whenever $\|v\| \ge \MDS(n)$, where
 The constants come from Cantelli's inequality and make the statement
 distribution-free; under a normal approximation $k_\alpha$ and $k_\beta$
 become $z_{1-\alpha}$ and $z_{1-\beta}$, and that version is the one we
-use and validate. The minimum detectable shift needs only $\sigma_0$ and
+use and validate. No limit theorem supports it: under $Q = P$ the linear term of
+the expansion of $\Dsq$ vanishes, and the null law is in general not normal but
+skewed to the right, most of all in low dimension. On the seven laws of
+\cref{tab:varbound} against themselves, with $n$ from 64 to 512, the skewness
+of $\Dsq$ was 0.08 to 2.79, the normal threshold was exceeded in 5.1--7.1\% of
+samples instead of $5\%$, and the power at the shift was 0.78--0.82 instead of
+$0.80$ (\cref{app:details-detect}). The normal version is thus a planning
+approximation; the test that an evaluation reports is the permutation test,
+whose level does not rest on it. The minimum detectable shift needs only $\sigma_0$ and
 $\|\Sigma\|$, both estimable from real data before any model exists.
 
 Two consequences shape the rest of the paper. First, for laws with
@@ -1273,8 +1313,8 @@ uses the diameter instead of the spread of the statistic.
 \Cref{thm:variance}~(ii) stands between them: it holds at every $n$ and for
 laws with atoms or unbounded supports, and where the potentials converge its
 margin is $k_\alpha/z_{1-\alpha}$ times that of (i), 2.65 at
-$\alpha = 0.05$; replacing $V_{n,n}$ by an average of estimates is then the
-only approximation. In the
+$\alpha = 0.05$; replacing the unknown $V_{n,n}$ by an average of estimates is
+then the only approximation (\cref{sec:floor-variance}). In the
 implementation $\hat\sigma^2 = (\widehat\Var\,u + \widehat\Var\,v)/n +
 \hat\sigma_0^2$, where $u$ and $v$ are the potentials of the optimal
 assignment between the two samples and $\hat\sigma_0$ is the block standard
@@ -1282,7 +1322,12 @@ deviation of the same-law distance (\cref{sec:floor-pool}): the first term
 estimates the variance of the linear part of the expansion of
 \citet{delbarioloubes2019}, which vanishes as $Q$ approaches $P$, and the
 second the same-law variance, which that expansion does not see; for
-translations the two add exactly (\cref{prop:translation}).
+translations the two add exactly (\cref{prop:translation}). For other generators
+the sum is a choice. Each term alone fails at one end: the first is zero in the
+population when $Q = P$, the second ignores the distance between the laws. On the
+boundary laws of \cref{tab:equivalence} the root mean square of $\hat\sigma$ was
+1.01--1.66 times the standard deviation of $\Dsq$ across trials, never below it, and
+that of its first term alone 0.96--1.31 times.
 
 The plug-in test is conservative by the bias $\E\Dsq - \Wtwo^2$, which is
 at least zero by convexity and which, by \citet{hundrieser2024}, is
@@ -1294,21 +1339,30 @@ the software adds the standard error of the correction,
 $\tfrac12\bigl((\varphi_{2,Q}/\varphi_{2,P})\,s_P^2 +
 (\varphi_{2,P}/\varphi_{2,Q})\,s_Q^2\bigr)^{1/2}$ by the delta method for
 floor estimates with standard errors $s_P$ and $s_Q$, to $\hat\sigma$ in
-quadrature. Off the family its level is measured. The
-obvious alternative, subtracting the data law's own squared floor, is
+quadrature. Off the family nothing protects its level: by
+\cref{prop:offfamily} the corrected distance falls short of $\Wtwo^2$ wherever
+the correction exceeds the bias, and the test then declares equivalence too
+often. The obvious alternative, subtracting the data law's own squared floor, is
 anti-conservative precisely for contracted generators, whose bias
 $\lambda\varphi_{2,P}$ is smaller than $\varphi_{2,P}$ (\cref{cor:affine}).
 
-The two tests are dual to the minimum detectable shift. A generator equal
-to the data law is declared within $\delta_0$ with power $1 - \beta$ only
-if $\delta_0^2 \ge \phitwo(n) + (z_{1-\alpha} + z_{1-\beta})\sigma_0$ for
-the plug-in test, and $\delta_0^2 \ge (z_{1-\alpha} +
-z_{1-\beta})\sigma_0$ for the debiased one. A plug-in equivalence
+The two tests are dual to the minimum detectable shift. In the normal planning
+approximation of \cref{sec:tests-mds}, and with the spread at the boundary taken for
+that of a translation (\cref{prop:translation}), a generator equal to the data law is
+declared within $\delta_0$ with power $1 - \beta$ when
+\[
+  \delta_0^2 \;\ge\; a\,\phitwo(n) + z_{1-\beta}\,\sigma_0 + z_{1-\alpha}
+  \Bigl(\sigma_0^2 + \frac{8\,\delta_0^2\,\|\Sigma\|}{n}\Bigr)^{1/2} ,
+\]
+where $a = 1$ for the plug-in test and $a = 0$ for the debiased one. A plug-in equivalence
 claim cannot be finer than the floor; a debiased claim reaches the scale
-of the minimum detectable shift, at the price of the debiasing assumption.
-In the setting of \cref{tab:equivalence} the smallest margin establishable
+of the minimum detectable shift, but only on the family.
+In the setting of \cref{tab:equivalence} the smallest margin that satisfies it
 with power $0.80$ is 1.14 floors for the plug-in test
-and 0.34 for the debiased one. The margin of (iii) is much
+and 0.34 for the debiased one; in 1\,000 trials at these margins the two tests
+declared a fresh sample of the data law equivalent in 100\% and 96\%. The
+margins are thus on the safe side, since they take the spread at the boundary in its worst
+direction and not the smaller one at $Q = P$. The margin of (iii) is much
 wider: on the trained generators of \cref{sec:trained} at $n = 4\,000$ the
 bound of (iii) was 2.35 times the asymptotic bound of (i) on
 \texttt{letter}, whose columns take sixteen values, and up to
@@ -1316,7 +1370,7 @@ bound of (iii) was 2.35 times the asymptotic bound of (i) on
 (\cref{app:details-trained}).
 
 \Cref{tab:equivalence} reports the level on boundary laws, generators at
-exactly $\Wtwo(P,Q) = \delta_0$ from five families (translations,
+exactly $\Wtwo(P,Q) = \delta_0$, first from five families (translations,
 contractions, expansions, shrinkage of the correlation and anisotropic
 rescaling), for margins of $0.5$, $1$ and $1.5$ floors. The floor of the
 data law is computed in advance from independent pairs, the floor of the
@@ -1332,10 +1386,36 @@ test held its level in every configuration (largest rejection rate
 below three in 400 with $95\%$ confidence \citep{hanley1983});
 the debiased test rejected in 2.8\% to 7.8\% of trials
 against its nominal $5\%$ (Monte Carlo standard error 1.1\%), on
-the families outside its guarantee as on those inside it; and the upper
+the two families outside its guarantee as on the three inside it; and the upper
 confidence bound covered
-$\Wtwo(P,Q)$ in 100\% of trials. A test on the statistic's
-scale that compares the distance with the floor replicates (bottom rows of
+$\Wtwo(P,Q)$ in 100\% of trials.
+
+These five families keep the support of the data law. The last rows of
+\cref{tab:equivalence} do not. A \emph{collapse} removes principal directions
+of the data law, the one of least variance first, until the distance is the
+margin, and keeps six, three or one of the eight; the \emph{low-rank} law is that
+of \cref{tab:knowntruth}, a Gaussian law on a plane against the standard
+Gaussian law, at the margin $\Wtwo(P, Q)$. The debiased test declared these
+generators equivalent at the boundary in 33--100\% of trials, against its
+nominal $5\%$. The plug-in test did so in 0.0--4.0\%, and the
+upper confidence bound covered in 96--100\%. The bound of
+\cref{thm:variance}~(ii), with $V_{n,n}$ estimated from the same evaluation and
+500 fresh rows of each law, covered in 100.0\% of the trials of every law of
+the table (last column). The flag of
+\cref{sec:floor-off} is no safeguard. It was raised in every trial of the laws
+that keep three directions or fewer, but in only 5.5\% of the trials of
+the collapse that keeps six, which loses 8\% of the total variance and
+which the debiased test accepted in 99\%; the check of the drift from
+$n/4$ to $n$, with eight replicates per size, was raised for it in
+18.5\% of data sets, against 9.5\% for a contraction,
+which is on the family. These diagnostics thus miss most mild collapses. A claim of
+equivalence should therefore rest on the plug-in test or on the upper confidence
+bound. The debiased test is for generators known to be on the scalar-affine
+family; elsewhere its outcome describes the corrected distance and establishes
+nothing.
+
+A test on the statistic's
+scale that compares the distance with the floor replicates (last lines of
 the table) declared equivalence at its boundary in 10.4\% to
 30.8\% of trials: it takes its spread from the same-law
 replicates, while at a translated law the spread of the distance was
@@ -1343,40 +1423,46 @@ replicates, while at a translated law the spread of the distance was
 $8v^\top\Sigma v/n$ of \cref{prop:translation}.
 
 \begin{table}[t]
-\centering\small
-\begin{tabular}{lrcccc}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrccccc}
 \toprule
-family & margin & plug-in & debiased & debiased, boundary sd & UCB covers \\
+family & margin & plug-in & debiased & debiased, boundary sd & bound covers & Theorem 1 covers \\
 \midrule
-anisotropic & 0.5 & 0.000 & 0.030 & 0.005 & 1.000 \\
-anisotropic & 1.0 & 0.000 & 0.058 & 0.015 & 1.000 \\
-anisotropic & 1.5 & 0.000 & 0.068 & 0.040 & 1.000 \\
-contraction & 0.5 & 0.000 & 0.038 & 0.003 & 1.000 \\
-contraction & 1.0 & 0.000 & 0.058 & 0.000 & 1.000 \\
-contraction & 1.5 & 0.000 & 0.038 & 0.000 & 1.000 \\
-expansion & 0.5 & 0.000 & 0.028 & 0.003 & 1.000 \\
-expansion & 1.0 & 0.000 & 0.058 & 0.018 & 1.000 \\
-expansion & 1.5 & 0.000 & 0.043 & 0.018 & 1.000 \\
-shrinkage & 0.5 & 0.000 & 0.030 & 0.000 & 1.000 \\
-translation & 0.5 & 0.000 & 0.063 & 0.033 & 1.000 \\
-translation & 1.0 & 0.000 & 0.045 & 0.023 & 1.000 \\
-translation & 1.5 & 0.000 & 0.078 & 0.053 & 1.000 \\
+anisotropic & 0.5 & 0.000 & 0.030 & 0.005 & 1.000 & 1.000 \\
+anisotropic & 1.0 & 0.000 & 0.058 & 0.015 & 1.000 & 1.000 \\
+anisotropic & 1.5 & 0.000 & 0.068 & 0.040 & 1.000 & 1.000 \\
+contraction & 0.5 & 0.000 & 0.038 & 0.003 & 1.000 & 1.000 \\
+contraction & 1.0 & 0.000 & 0.058 & 0.000 & 1.000 & 1.000 \\
+contraction & 1.5 & 0.000 & 0.038 & 0.000 & 1.000 & 1.000 \\
+expansion & 0.5 & 0.000 & 0.028 & 0.003 & 1.000 & 1.000 \\
+expansion & 1.0 & 0.000 & 0.058 & 0.018 & 1.000 & 1.000 \\
+expansion & 1.5 & 0.000 & 0.043 & 0.018 & 1.000 & 1.000 \\
+shrinkage & 0.5 & 0.000 & 0.030 & 0.000 & 1.000 & 1.000 \\
+translation & 0.5 & 0.000 & 0.063 & 0.033 & 1.000 & 1.000 \\
+translation & 1.0 & 0.000 & 0.045 & 0.023 & 1.000 & 1.000 \\
+translation & 1.5 & 0.000 & 0.078 & 0.053 & 1.000 & 1.000 \\
 \midrule
-\multicolumn{6}{l}{test on the statistic's scale, translations at its boundary} \\
-\quad first coordinate & --- & \multicolumn{4}{c}{0.257} \\
-\quad second coordinate & --- & \multicolumn{4}{c}{0.104} \\
-\quad diagonal & --- & \multicolumn{4}{c}{0.308} \\
+collapse, rank 6 & 0.5 & 0.000 & 0.993 & 0.600 & 1.000 & 1.000 \\
+collapse, rank 3 & 1.0 & 0.000 & 1.000 & 0.105 & 1.000 & 1.000 \\
+collapse, rank 1 & 1.5 & 0.040 & 0.333 & 0.000 & 0.960 & 1.000 \\
+low rank, rank 2 & 1.6 & 0.013 & 0.908 & 0.808 & 0.988 & 1.000 \\
+\midrule
+\multicolumn{7}{l}{a third test, on the statistic's scale, at translations on its boundary: rejection} \\
+\multicolumn{7}{l}{rate 0.257 along the first coordinate, 0.104 along the second, 0.308 along the diagonal} \\
 \bottomrule
 \end{tabular}
 \caption{Rejection rates of $\Wtwo(P,Q) \ge \delta_0$ (equivalence
 declared) at the boundary $\Wtwo(P,Q) = \delta_0$, nominal level $5\%$,
 for the plug-in test and the debiased test, the latter with the observed
 standard deviation and with that of the boundary translation, by family
-and margin in floors; the coverage of the upper confidence bound; and a
+and margin in floors, with below the first line the laws that lose directions
+of the data law; the coverage of the upper confidence bound and that of the bound of
+\cref{thm:variance}~(ii) with $V_{n,n}$ estimated; and a
 test on the statistic's scale that compares the distance with the floor
 replicates. Gaussian law in
-dimension 8 with correlation $0.6^{|i-j|}$, $n = 500$,
-400 trials per configuration.}
+dimension 8 with correlation $0.6^{|i-j|}$ (for the low-rank case the standard
+Gaussian law), $n = 500$, 400 trials per configuration.}
 \label{tab:equivalence}
 \end{table}
 
@@ -1386,13 +1472,21 @@ A generator that reproduces training rows can look excellent by any
 distance to data that overlap its training set. The test of
 \citet{meehan2020} compares the distances from generated rows to their
 closest training rows with the same distances for held-out real rows. We
-use its three-sample form with an exact rank test: the reference is split
+use its three-sample form with an exact rank test. The real rows that the
+generator could have copied, its training rows and not the reference of the
+other tests, are split at random
 into halves $A$ and $B$, and the distances to the closest row of $A$
 (DCR) of the generated rows are compared with those of the rows of $B$ by
-a permutation test of the rank sum \citep{wilcoxon1945,mann1947}. Under the
-hypothesis that the
-generated rows are exchangeable with held-out real rows the test is
-exact, by the argument of \cref{prop:perm}.
+a permutation test of the rank sum \citep{wilcoxon1945,mann1947}. Copies of
+rows of $A$ then lie at distance zero, and $B$ shows how close fresh rows of the
+data law come; real rows that the generator never saw can take the place of $B$,
+with all training rows as $A$. Under the hypothesis that, given $A$, the
+generated rows are exchangeable with the rows of $B$ the test is
+exact, by the argument of \cref{prop:perm}. The hypothesis is an ideal: a
+generator fitted to these rows meets it when its law is the data law whatever
+the rows were, which asks for more than the absence of copies. A rejection
+therefore says that the generated rows lie closer to the training rows than fresh
+data do, and not why.
 
 The test has a confound that its users should know. A generator
 concentrated on the high-density part of the data law, the
@@ -1419,15 +1513,43 @@ moved either way: at a contraction by 0.6 it fell to
 4.5 for the correlated Gaussian, against
 3.5 and 6.0 for copying 5\%
 and 10\% of the rows. An excess of near-duplicates therefore
-does not establish copying, while its absence argues against it. The test speaks to copying only against
+does not establish copying, while its absence argues against it. Verbatim copies do
+establish it where real rows do not repeat by themselves. The report accordingly gives one of
+four readings: \emph{no sign}; \emph{close, not copied}, for a flag without an excess of
+near-duplicates; \emph{undecided}, for a flag with an excess, which asks for a look at
+the closest rows; and \emph{verbatim copies}, when at least $1\%$ of the generated rows occur in $A$,
+at most $1\%$ of the rows of $B$ do, and those at most a tenth as often. Only the last makes the scores
+invalid; the third, or $p_{\mathrm{lo}} \le \alpha$ in \cref{prop:perm}, leaves them
+undecided. Verbatim copies were reported in every trial in which 5\% of the rows or
+more were copied, where the rank test flagged only 29\% of the trials at
+5\%, and in none of the 8\,100 trials of generators that copy nothing.
+Copies perturbed by up to a quarter of the median nearest-neighbour distance were
+undecided in 97--100\% of trials. The test speaks to copying only against
 the generator's training rows: on trained generators that never saw the
 reference, it flagged 12 of the 60
 models, none of them with more near-duplicates than held-out rows
-(\cref{sec:trained-results}). Conversely, a generator that returns half of
+(\cref{sec:trained-results}); \cref{sec:trained-more} runs it on the training rows of
+all of them. Conversely, a generator that returns half of
 the real rows was not distinguished from the data law by the permutation
 test ($p = 0.26$) and had skill 1.02 against
 T1; only the copying test flagged it, with a near-duplicate ratio of
 49.6 against 1.2 for a fresh draw.
+
+Where as many real rows that the generator never saw are at hand, the confound goes
+away. Count the generated rows whose nearest row, among the training rows and the
+held-out rows together, is a training row; \citet{platzer2021} use this share as a
+descriptive measure. If the generator does not depend on which rows it was trained on,
+the two sets of real rows are exchangeable given the generated rows, whatever the law
+of these. Permuting the labels of the real rows then gives an exact test, by the argument of
+\cref{prop:perm}, and a concentrated generator, as close to one set as to the other,
+passes it. The share $s$ also has a scale: with equally many rows in both sets,
+exact copies would have to make up a fraction $2s - 1$ of the generated rows to produce it.
+In simulations (\cref{app:details-leakage}) it rejected in 3.3--5.8\% of trials at the nominal
+$5\%$ for generators that copy nothing, contracted or not, where the rank test flagged the contracted
+ones in 79--100\%. It found copies of 10\% of the rows in 86--90\% of trials, against
+50--54\%, and in every trial copies perturbed by half of the median nearest-neighbour distance, which
+the rank test misses on the continuous laws. Generated rows add power: with 4\,000 in place of 800, copies of
+5\% were found in 84--90\% of trials instead of 34--41\%.
 
 \subsection{Which Statistic?}\label{sec:tests-statistic}
 
@@ -1521,7 +1643,8 @@ where $\hat\varphi_{2,A}$ and $\hat\varphi_{2,B}$ are the squared floors
 of the two generators, measured from pairs of their own samples. The
 correction is that of \cref{cor:affine} and removes the difference of the
 two biases on the scalar-affine family; it is a constant given the floors
-and does not change the variance. Sharing the reference removes from the
+and does not change the variance (\cref{sec:compare-variance} returns to the
+error of the estimated floors). Sharing the reference removes from the
 difference the part of the variability that comes from $X$ and that both
 distances have in common. The comparison estimates its expectation with the
 floors known,
@@ -1542,7 +1665,37 @@ floors; when the squared floors decay more slowly than $n^{-1/2}$ ($\deff > 4$) 
 eventually exceeds $\MDD(n)$, and a resolved comparison then resolves
 $\theta_n(A,B)$, not the difference of the squared distances.
 \Cref{sec:trained-results} measures how far this goes on trained
-generators.
+generators. A resolved comparison can be read as one of the squared distances
+when $|\tilde\Delta|$ also exceeds the difference of the projected gaps
+\eqref{eq:gap} of the two generators; otherwise it is a statement about the
+size $n$. On the 16 cells of \cref{sec:trained}, at the largest size
+of each study, the median difference of the projected gaps of two models was
+0.07--3.94 times $\MDD(n)$ depending on the cell. On six of the
+14 cells with resolved comparisons every one of them exceeded it; on
+the others 21--96\% did.
+
+Unequal residual biases can also reverse an order. By \cref{prop:offfamily} the
+corrected distance falls short of $\Wtwo^2$ by more, the further the floors of the
+generator and of the data lie apart, in either direction. It therefore favours a
+generator whose complexity differs from that of the data, collapsed or too rough,
+over one on the family. The law on the plane of \cref{tab:knowntruth}, at $\Wtwo^2 =
+8$, and a translation at $\Wtwo^2 = 7.5$ have corrected distances of 6.95 and
+7.50 in expectation at $n = 250$, in the wrong order, and of 7.72 and 7.50 at
+$n = 4\,000$.
+
+The criterion of the projected gaps is a guide against this and not a guarantee,
+since \eqref{eq:gap} takes the ratio of the bias to the correction for constant. On
+\texttt{letter:E1}, where the relative floor drifts, it is not. Projected from the
+sizes 1\,000 and 4\,000 instead of 500 and 2\,000, the squared distance rose by
+0.70--0.83 times $\MDD(4\,000)$ for every class, so the first projection had
+fallen short by at least as much. The differences between models, which decide the order,
+changed less, by 0.19--0.27 times $\MDD(4\,000)$ in median on the three cells with
+four sizes, but by up to 1.05. A difference that exceeds that of the projected
+gaps by less than $\MDD(n)$ should be read as undecided. A guarantee has to come from
+\cref{prop:bracket}, and it is weak at these sizes: apart from sampling error, $B$ is certain to be
+farther from the data than $A$ when $(\E\,\Dsq(X, Y_B))^{1/2} - \varphi_{2,P}^{1/2} -
+\varphi_{2,B}^{1/2}$ exceeds $(\E\,\Dsq(X, Y_A))^{1/2}$, which at $n = 4\,000$ held for none of
+the 540 pairs of trained models of \cref{sec:trained-results}.
 
 \subsection{A Sample-Size Rule for Comparisons}\label{sec:compare-variance}
 
@@ -1627,7 +1780,37 @@ z_{1-\beta}$, is normal only in the case of unique potentials, and the
 constant of (iv) is far above the spread observed.
 \cref{sec:empirical-validation,sec:trained} measure the rule there.
 
+This is a gap between the theory and its use: on such laws the rule takes normal
+quantiles and the variance of one pair of potentials, and nothing in it checks that
+the potentials are unique. The variance errs on the safe side. The limit in
+\cref{lem:linear}~(iii) is a function of a Gaussian vector whose gradient consists of the
+potentials that attain the two maxima, and these are the ones to which the empirical potentials
+converge. By the Gaussian Poincar\'e inequality \citep[Theorem~3.20]{boucheron2013},
+$v_{AB}$ is therefore at most the limit of $n$ times the mean squared per-study
+standard error, with equality when the potentials are unique (\cref{app:proofs}, after the proof
+of \cref{lem:linear}). On four laws with finite support whose potentials are not unique the standard error was 1.11--1.73 times the spread
+in 2\,000 trials at $n = 250$ and 1\,000, and the test rejected in 0.1--3.5\% at the nominal $5\%$; on a law with unique
+potentials it was 0.99--1.03 times the spread, with 4.5--5.3\%. The normal quantiles were a smaller matter: with the spread itself in place of the
+standard error they gave 4.7--5.9\% on the four laws. The caution has a price, since a size planned from such a standard
+error can be 3 times what is needed. Comparing the potentials at the two ends of the optimal set of one
+sample is no check of uniqueness: on three of the four laws they gave almost the same standard error.
+Two measurements on the 16 cells of \cref{sec:trained}
+say what it costs (\cref{app:details-more}). The per-study standard errors computed
+on the same samples from optimal potentials at the two ends of their set
+differed by 0.3--7.0\% in median at $n = 2\,000$, depending on the cell. For single
+pairs they differed by at most 11\% on \texttt{letter:E1} and on the four tables
+in normal scores, and by up to 67\% on eight further cells. On the two standardised
+cells of \texttt{electricity} and on \texttt{shuttle:E1} the largest factors were
+23.6, 2.3 and 4.3: the potential of an extreme row is hardly determined there, and neither is a
+standard error that rests on it. The tail diagnostic flags these three. And near the threshold, where quantiles matter, the
+normal law with the spread and the standard error of the very pair predicted the
+observed power within 0.12 on eleven of 13 cells (\cref{tab:decomposition}). The
+exceptions are the two standardised cells of \texttt{electricity}, whose spread a few
+rows carry. The error of the pilot moved the power by up to 0.40 elsewhere, and
+the caution of the standard error by up to 0.16.
+
 \begin{prop}[Variance-based sample-size rule]\label{prop:variance}
+Let the correction in \eqref{eq:paired} be fixed.
 \begin{enumerate}[label=(\roman*)]
 \item Under \cref{ass:linear}, $n^{1/2}(\tilde\Delta - \E\tilde\Delta)$
   converges in law to a centred normal with variance
@@ -1666,6 +1849,23 @@ extrapolation in $n$ holds on all of them; the pilot should therefore be
 repeated on the trained models before $n$ is fixed. Within a study, the
 empirical potentials of each comparison give the per-study standard error
 $((\widehat\Var(u_A - u_B) + \widehat\Var v_A + \widehat\Var v_B)/n)^{1/2}$.
+It takes the correction as fixed. The error of estimated floors is of smaller
+order under the conditions of \cref{lem:linear}~(ii); with atoms, as on
+categorical tables, or in dimension four or less it can be of the same order. By
+the delta method the standard error of the correction is, for floor estimates with
+standard errors $s_P$, $s_A$ and $s_B$,
+\[
+  s_c \;=\; \frac12\Bigl( \frac{(\varphi_{2,A}^{1/2} -
+  \varphi_{2,B}^{1/2})^2}{\varphi_{2,P}}\, s_P^2 +
+  \frac{\varphi_{2,P}}{\varphi_{2,A}}\, s_A^2 +
+  \frac{\varphi_{2,P}}{\varphi_{2,B}}\, s_B^2 \Bigr)^{1/2} .
+\]
+It is then added in quadrature; the error of the floor of the data enters only
+through the difference between the floors of the generators. On the 16 cells of
+\cref{sec:trained} $s_c$ was in median 0.08--0.23 times the per-study
+standard error, depending on the cell, which raises it by at most
+2.6\%. It mattered on the two standardised cells of \texttt{electricity},
+where it reached 5.7 times that standard error.
 A study that compares $K$ generators makes $K(K-1)/2$ comparisons. Dividing
 $\alpha$ by their number keeps the family-wise level, and by \eqref{eq:nstar}
 multiplies the rows needed by the squared ratio of the sums of quantiles:
@@ -1676,7 +1876,18 @@ moments do not exist. Its diagnostic reports the Hill estimate of the tail
 index of the distances to the median and the largest share of a column's
 variance carried by its $0.1\%$ most extreme rows, with the estimate of
 \citet{hill1975} computed from the largest $5\%$ of the distances; the rule
-is flagged when the index is below $4$ or the share above one half.
+is flagged when the index is below $4$ or the share above one half. Both are taken over the
+numeric columns. The indicator of a category has moments of every order, but that of a rare
+one carries its variance in a few rows by construction; indicators of categories below
+$0.1\%$ are therefore counted apart, as a sign that a sample may miss them and not of
+heavy tails.
+
+The test needs them no less than the rule. Between a translation and a contraction of the
+rows of \texttt{electricity:E1}, equally far from them, it rejected at the nominal $5\%$ in 31\% of 2\,000 trials at $n = 250$ and in
+27\% at 1\,000, and always in one direction: most samples miss the few extreme rows that carry the mean of the
+difference, and a standard error computed from them does not know of these rows. On \texttt{MiniBooNE:E1} it was 24\% and 4\%,
+and on the normal scores of the two tables 1.5--2.1\%. A comparison on a table that the diagnostic flags
+should therefore be made, or repeated, in normal scores.
 
 Extrapolating the spread with a constant coefficient of variation along
 the floor law, as a floor-based design would, makes it decay as
@@ -1753,8 +1964,8 @@ generated part of the variance; they leave the reference part, and a
 training variance, as they are. The second correction in (i) needs no real
 rows beyond the reference except for $\tau_P$, since the floor of the
 generator can be measured on as many of its samples as one likes; off the
-family the two corrections differ by the ratio of the relative floor to the
-scale ratio (\cref{sec:floor-off}), and the target of a comparison is then a
+family the two corrections differ by the square root of the ratio of the
+relative floor to the scale ratio (\cref{sec:floor-off}), and the target of a comparison is then a
 function of both sizes, to be stated with them. The permutation test stays
 exact, since \cref{prop:perm} uses only the exchangeability of the pooled
 rows and not the equality of the two sizes.
@@ -1773,8 +1984,12 @@ fluctuation, which the limit theorem does not see, falls with $K$ as well. From 
 $n = 4\,000$, the factor $S(K)$ is 1.38 in median at $K = 2$,
 1.71 at $K = 4$ and 1.94 at $K = 8$, with a limit of
 2.25 (deciles 1.44 and 5.11): in median, four generated rows per real
-row already give more than half of the saving that any number of them can. The price is computation, since
-the assignment has $Kn$ rows per side.
+row already give more than half of the saving that any number of them can. Generated rows are free in real data only. The assignment has $Kn$ rows per side,
+so the comparison that $n$ real rows resolve takes, at $K = 4$, $n/1.71$ of them but
+2.3 times the rows per side, 5.5 times the memory and, by the exponent of
+\cref{sec:floor-computation}, 8--9 times the time. Timed on the models of
+\cref{sec:trained-results} with $n$ from 500 to 2\,000, it took 11 times as long in
+median (8.7--13.5).
 
 \begin{figure}[t]
 \centering
@@ -1871,12 +2086,16 @@ $0.25$ on the squared scale.}
 evaluation,
 \[
   \Bigl[\max\bigl(0, \max(0, \Dsq - z\hat\sigma)^{1/2}
-    - \hat\varphi_{2,P}^{1/2} - \hat\varphi_{2,Q}^{1/2}\bigr),\;
+    - \hat\varphi_{2,P}^{1/2} - \hat\varphi_{2,Q}^{1/2} - z s_f\bigr),\;
     (\Dsq + z\hat\sigma)^{1/2}\Bigr],
 \]
 with $z = z_{1-\alpha/2}$ and $\hat\sigma$ the standard error of
 \cref{sec:tests-equivalence}, which adds the variance from the empirical
-potentials and the same-law variance $\hat\sigma_0^2$. The upper end needs
+potentials and the same-law variance $\hat\sigma_0^2$. The floors are
+estimates, and $s_f = \frac12(s_P^2/\hat\varphi_{2,P} +
+s_Q^2/\hat\varphi_{2,Q})^{1/2}$ is the standard error of the sum of their roots
+by the delta method, for floor estimates with standard errors $s_P$ and $s_Q$.
+The upper end needs
 no model of the bias, and its coverage is asymptotic
 (\cref{prop:equiv} (i)); for laws on a set of known diameter, part (iii)
 of that proposition gives an upper end valid at every $n$. The lower end
@@ -1909,36 +2128,49 @@ categorical columns are fixed before any generator is evaluated.
   (\cref{sec:tests-equivalence}).
 \item From a pilot of two independent-columns samples at $n_0$, report
   $\MDD(n)$ and $n^*(\Delta)$ for the differences of interest
-  (\cref{prop:variance}) with the tail diagnostic; the pilot is a proxy
-  for the comparisons to come (\cref{sec:compare-variance}). Where real rows
+  (\cref{prop:variance}) with the tail diagnostic of the numeric columns and the number of
+  rare categories; the pilot is a proxy
+  for the comparisons to come (\cref{sec:compare-variance}), and gives the
+  spread to an order of magnitude and $n^*(\Delta)$ to two. Where real rows
   are scarce, fix a number $K$ of generated rows per real row
   (\cref{thm:unequal}).
 \item Where the level of the bias matters, fit the floor law, run the
-  specification test, and report the prescription interval, the severity
-  threshold and the specification envelope (\cref{app:law}).
+  specification test, and report the severity threshold and the prescription
+  interval with the specification envelope, not alone, unless the tails are heavy
+  (\cref{app:details-interval}).
 \end{enumerate}
 \textbf{After the models are trained}
 \begin{enumerate}[resume*]
 \item Repeat the pilot on the trained models, with about ten replicates at
-  $n_0$ and the potentials of each comparison, and fix $n$ from it
+  $n_0$ and the potentials of each comparison; its references may be redrawn from the
+  pool that supplies the final one, with $\Delta$ fixed in advance. Fix $n$ as the largest that a comparison of
+  interest needs, with $\alpha$ divided by their number
   (\cref{sec:trained-more}).
 \item For each generator, report both permutation $p$-values
   (\cref{prop:perm}), the debiased squared distance and the skill against
   T0, T1 and T2 (\cref{def:skill}), the interval for $\Wtwo$
   (\cref{sec:report-interval}), the relative floor and the scale ratio
-  with the debiased distance at $n/4$ and its drift
+  with the debiased distance at $n/4$, its drift and the projected gap
   (\cref{sec:floor-off}), and the copying test, run against the
-  generator's training rows, with its near-duplicate ratio
+  generator's training rows, with its near-duplicate ratio and its reading, and beside it
+  the exact test against as many rows that the generator never saw
   (\cref{sec:tests-leakage}).
-\item Claim closeness only through the equivalence test at the margin
-  $\delta_0$ (\cref{prop:equiv}).
+\item Claim closeness only through the plug-in equivalence test at the margin
+  $\delta_0$ or the upper confidence bound (\cref{prop:equiv}); the debiased
+  test does not hold its level for a generator that has lost directions of the
+  data (\cref{sec:tests-equivalence}).
 \item Compare generators through the paired difference \eqref{eq:paired}
-  with its per-study standard error; a comparison of training procedures
+  with its per-study standard error, to which the error of the correction is
+  added on tables with atoms or in dimension four or less
+  (\cref{sec:compare-variance}), and in normal scores where the tail diagnostic flags the
+  table; a comparison of training procedures
   from one training run each must add the training variance, which the
   design step does not see (\cref{sec:trained}).
 \item State $n$ with every debiased distance, skill and comparison: they
   estimate targets at that size, which off the scalar-affine family move
-  with $n$ (\cref{prop:offfamily}).
+  with $n$ (\cref{prop:offfamily}). Read a comparison as one of the squared
+  distances only when it exceeds the difference of the projected gaps
+  (\cref{sec:compare-paired}).
 \end{enumerate}
 \end{minipage}}}
 \caption{Designing and reporting an evaluation based on $\Wtwo$.}
@@ -1988,6 +2220,9 @@ decreases over the grid, and whether the interval for $\deff$ contains $4$.
 A cell is admissible when its floor decreases and the quadratic
 specification test does not reject at $5\%$; summaries are taken over the
 admissible cells that are not tail-dominated, the \emph{qualifying} cells.
+The indicators of rare categories, which carry their variance in a few rows without any
+heavy tail, count here as they did in the protocol; without them three cells would not be
+tail-dominated, and the qualifying cells would be the same.
 The specification $p$-values are reported raw, and a rejection that
 survives Holm's adjustment \citep{holm1979} over all candidates is flagged.
 
@@ -2139,7 +2374,7 @@ rows of the large tables outside them, the rule predicted the spread at
 $n = 8\,000$ from a pilot at $1\,000$ within a factor of
 1.40 for every pair of generators on the tables whose
 fourth moments are plausible, and 1.71 on those the
-diagnostic flags.
+diagnostic flags (\cref{app:details-beyond}).
 
 % ==========================================================================
 \section{Validation on Trained Generators}\label{sec:trained}
@@ -2169,7 +2404,8 @@ five seeds: a Gaussian copula \citep{patki2016}; a mixture of
 maximisation \citep{dempster1977}; a variational autoencoder \citep{kingma2014} with the sizes
 and schedule of TVAE \citep{xu2019}; and a denoising diffusion model
 \citep{ho2020} with an MLP noise predictor in the manner of TabDDPM
-\citep{kotelnikov2023}, sampled with respaced steps \citep{nichol2021}. All
+\citep{kotelnikov2023}, sampled with respaced steps \citep{nichol2021} at the smaller of
+the two step variances of \citet{ho2020}. All
 four model the normal scores of the training columns and return values
 through the step quantile function of each training column, the
 preprocessing of TabDDPM, so that every generated value is a value observed
@@ -2179,15 +2415,16 @@ copies are one model; pairs among them have no difference and serve as a
 control. \Cref{app:details-trained} gives the settings.
 
 \paragraph{Design step.} From the pool alone: the squared floor
-$\hat\varphi_2(n)$, and the paired spread $s(n_0)$ of two independent
-samples of T1 against a shared reference at $n_0 = 500$,
+$\hat\varphi_2(n)$, from 40 pairs of samples, and the paired spread $s(n_0)$ of two independent
+samples of T1 against a shared reference at $n_0 = 500$, over 40 replicates,
 extrapolated as $s(n) = s(n_0)(n_0/n)^{1/2}$ (\cref{prop:variance}), with
 $\MDD(n) = (z_{0.975} + z_{0.80})\,s(n)$.
 
 \paragraph{Study.} For $n \in \{500, 1\,000, 2\,000, 4\,000\}$, 40
 replicates: a fresh reference of $n$ pool rows shared by all
 20 trained models and a fresh sample of $n$ rows from
-each, with $\Dsq$ and its optimal potentials. Every pair of trained models,
+each, with $\Dsq$ and its optimal potentials. The floor of a model comes from ten further pairs of
+its samples at each size. Every pair of trained models,
 190 per cell, is compared through the debiased paired
 difference \eqref{eq:paired} with the per-study standard error of
 \cref{sec:compare-variance}. The predicted power of the per-study test for
@@ -2210,7 +2447,12 @@ is under-dispersed on every cell, with a scale ratio of
 0.60--0.70, below the threshold $0.81$ at which the report
 warns, and the diffusion model less so (0.84--0.85); the
 mixture (0.94--0.97) and the copula
-(1.00--1.06) keep the scale of the data. On
+(1.00--1.06) keep the scale of the data. Part of the diffusion model's
+loss is its sampler's and not the network's: with the larger of the two step variances the same models
+have scale ratios of 0.88--0.94, and on
+\texttt{adult:E1} their distance falls from 0.21 to 0.06 on ten references, below those of
+the mixture and the copula. No comparison of classes that single runs resolve depends on the
+choice (\cref{app:details-trained}). On
 \texttt{letter:E1} every class has a larger floor than the data (relative
 floor 1.16--2.53) without a larger scale (scale ratio
 0.70--1.00): the larger floor reflects a law more complex
@@ -2338,9 +2580,12 @@ above: conservative on \texttt{letter:E1}, optimistic on \texttt{adult:E1},
 most of all between the copula and the variational autoencoder. Once the
 models exist the spread can be measured on them. In an exploratory
 re-analysis, replacing the pilot by the potentials of the trained models,
-averaged over ten replicates at $n = 500$ and extrapolated to the larger
+averaged over the first ten of the 40 replicates at $n = 500$ and
+extrapolated to the larger
 sizes, lowered the mean absolute error of the predicted power from
-0.063 to 0.046; the potentials of a single replicate
+0.063 to 0.046. Both errors are taken over the three larger sizes only,
+whose replicates are drawn independently of those at $n = 500$; the 0.062 above
+includes the smallest. The potentials of a single replicate
 raised it to 0.068, and the standard deviation of ten paired
 differences gave 0.057. \Cref{sec:trained-more} tests this
 finding on further cells.
@@ -2351,7 +2596,7 @@ finding on further cells.
 \caption{Trained generators. (a) Observed rejection rate of the per-study
 paired test against the power predicted from the design step, for every
 pair of trained models, cell and size, in bins of predicted power (with the
-number of pairs in each); the diagonal is perfect calibration. (b) Training variance as a multiple of the
+number of pairs in each); the diagonal is perfect calibration. (b) Training variance of the debiased distance as a multiple of the
 sampling variance of one evaluation, by generator class and size, one line
 per cell; the copula's fit is deterministic and has none. Above the dashed
 line, retraining moves the result more than resampling does. (c) Change of
@@ -2363,38 +2608,85 @@ spans $\pm 1$.}
 \end{figure}
 
 \paragraph{Training against sampling variance.} Retraining adds a variance
-that the design step does not see. In a two-way analysis of variance of the
-squared distances of the seeds of each class over the replicates, with a
+that the design step does not see. A comparison uses debiased distances, so
+the variance that matters is theirs, and a retrained generator changes its floor as
+well as its distance. In a two-way analysis of variance of the
+debiased squared distances of the seeds of each class over the replicates, with a
 seed effect (training), a replicate effect (the shared reference) and a
-residual, the training variance at $n = 4\,000$ was
-2.3--3.4 times the sampling variance of one evaluation, the
+residual, and with the noise of the estimated floors taken out
+(\cref{app:details-trained}), the training variance
+at $n = 4\,000$ was
+1.6--2.7 times the sampling variance of one evaluation, the
 sum of the reference and residual components, for the variational
 autoencoder on \texttt{letter:E1} and \texttt{adult:E1}
-(0.18 on \texttt{census-income:E1}),
-0.26--0.34 times for the mixture and at most
-0.05 for the diffusion model; the copula has none. With
+(0.22 on \texttt{census-income:E1}),
+0.10--0.33 times for the mixture and at most
+0.06 for the diffusion model; the copula has none. For the
+uncorrected distance $\Dsq$ the same analysis gives 3.4 and 2.3 for the autoencoder on
+those two cells, against 1.6 and 2.7 here: the floor moves with the generator, and the
+correction can take variance away or add to it. A reference of $4\,000$ rows takes a quarter of the
+pool, which lowers its component by as much; with that restored, the two ratios are
+1.3 and 2.1. With
 five seeds the training variance has four
 degrees of freedom, and the $90\%$ intervals from the $F$ distribution are
-wide: 1.4--19.1 for the autoencoder on
-\texttt{letter:E1} and 0.9--12.8 on \texttt{adult:E1}. A
-comparison of two training procedures from one run each must add it
+wide: 0.7--9.2 for the autoencoder on
+\texttt{letter:E1} and 1.1--15.4 on \texttt{adult:E1}.
+
+The seeds share one
+training split, so this is the variance from the seed alone, a lower bound for
+training on new data. With ten splits of 4\,000 rows and two seeds on each, on
+the two tables with rows to spare (\cref{app:details-trained}), the training rows
+added little for the autoencoder, for which the variance of training on new
+rows was 1.0 times that of the seed alone, and more for the mixture,
+with 1.3 and 4.1 times (lower ends of the $90\%$ intervals 1.0 and 1.4).
+The copula, which has no seed, moved between splits by 0.00--0.02 times the
+sampling variance. For the diffusion model, whose seeds hardly
+differ, the split was most of it: the variance of training on new rows was 2.3 and 32.2 times that of the seed. At
+$n = 1\,000$ this is still little, 0.03 and 0.07 times the sampling variance. But the sampling variance falls with $n$ and the
+training variance does not. Measured on the same models at $n = 4\,000$ (\cref{app:details-trained}), training on new rows
+gave 0.49 and 0.41 times the sampling variance for the diffusion model, where the seeds of the study had given 0.04 and 0.04,
+and 0.74 and 1.27 times for the mixture, against 0.33 and 0.26. For a comparison of these two classes by one run each, each on
+rows of its own, that inflates the minimum detectable difference by factors of 1.32 and 1.67. A study with one training split
+understates what training on new data adds, and with it the numbers of runs below.
+Nor is the variance between seeds a steady spread. On \texttt{letter:E1} and
+\texttt{adult:E1} one of the five autoencoders makes most of it. At $n = 1\,000$
+the variance between the five was 0.16 and 0.77 times the sampling variance,
+0.02 and 0.22 times without that one, and 0.09 and 0.08 times between ten further
+seeds. On \texttt{adult:E1} above all, what retraining risks is a rare run far from the
+others, and five runs are too few to measure that.
+
+A comparison of two training procedures from one run each must add it
 (\cref{fig:trained}(b)). It inflates the minimum detectable difference by
 $\sqrt{1 + (v_{\mathrm{train},A} + v_{\mathrm{train},B})/\Var\tilde\Delta}$,
 with $\Var\tilde\Delta$ the sampling variance of the paired difference, up to
-2.2 at $n = 4\,000$ for comparisons with the
+2.4 at $n = 4\,000$ for comparisons with the
 variational autoencoder and at most 1.14 otherwise, and,
 because it does not shrink with $n$, it sets a limit of
-0.30--0.82 on the squared scale for those comparisons that no
-evaluation size removes. Only more training runs do. With $R$ runs of each
-procedure, each evaluated once, the variance of the mean difference is
+0.21--0.88 on the squared scale for those comparisons that no
+evaluation size removes. Only more training runs do.
+
+With $R$ runs of each procedure, and a fresh reference for every pair of runs, the
+variance of the mean difference is
 $(v_{\mathrm{train},A} + v_{\mathrm{train},B} + \Var\tilde\Delta)/R$, so a
 difference $\Delta$ takes $R = (z_{1-\alpha/2} + z_{1-\beta})^2
 (v_{\mathrm{train},A} + v_{\mathrm{train},B} + \Var\tilde\Delta)/\Delta^2$
 runs. Of the 18 comparisons of two classes at $n = 4\,000$,
 single runs resolve twelve. For five of the others the
 observed difference would take 4 to 18 runs of each class, and with
-unlimited rows still up to three; for the last, the copula against
-the mixture on \texttt{adult:E1}, more than 900. These
+unlimited rows still up to four; for the last, the copula against
+the mixture on \texttt{adult:E1}, more than 900. The formula takes the variance
+for known. When it is estimated from the $R$ paired differences, the quantiles are
+those of a $t$ distribution with $R - 1$ degrees of freedom, and the numbers
+become 6 to 20 and up to six. The references are the harder demand: $R$ of
+them take $Rn$ real rows. When all runs are evaluated on one reference, the share
+$\varrho$ of the reference in $\Var\tilde\Delta$ (\cref{thm:unequal}) does not average
+out, and the variance is
+\[
+  \varrho\Var\tilde\Delta + \frac{v_{\mathrm{train},A} + v_{\mathrm{train},B} +
+  (1 - \varrho)\Var\tilde\Delta}{R} .
+\]
+On one reference of 4\,000 rows no number of runs would resolve any of the six
+comparisons that single runs leave open. These
 numbers take the observed difference for the target and a training variance
 with four degrees of freedom, and serve as orders of
 magnitude.
@@ -2405,9 +2697,11 @@ alarm. With the pool as reference the test flagged
 12 of the 60 models, all on
 \texttt{adult:E1}: two of the five mixtures, all five autoencoders and all five diffusion models. Their near-duplicate
 ratios were 0.1--1.0, so the flagged rows are closer at the
-scale of typical distances, not of copies. The report therefore never reads
+scale of typical distances, not of copies, and the reading of all
+12 is \emph{close, not copied}. The report therefore never reads
 a flag without the near-duplicate ratio and the scale ratio
-(\cref{sec:tests-leakage}).
+(\cref{sec:tests-leakage}). \Cref{sec:trained-more} gives the test on the rows that the
+models were trained on.
 
 \subsection{Further Tables and Categorical Columns}\label{sec:trained-more}
 
@@ -2434,43 +2728,48 @@ with fewer than 20 such half-evaluations.
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccccc}
+\begin{tabular}{lccccccccc}
 \toprule
-cell & tails & near & predicted & observed & spread & error, pilot & error, models \\
+ & & \multicolumn{5}{c}{pilot on real data} & \multicolumn{3}{c}{pilot on the models} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-10}
+cell & tails & near & predicted & observed & spread & error & near & observed & error \\
 \midrule
-\multicolumn{8}{l}{\emph{first study}} \\
-\texttt{letter:E1} &  & 92 & 0.78 & 0.99 & 0.56 & 0.057 & 0.033 \\
-\texttt{census-income:E1} & T & 176 & 0.78 & 0.79 & 0.89 & 0.081 & 0.067 \\
-\texttt{adult:E1} & T & 158 & 0.80 & 0.71 & 0.95 & 0.079 & 0.057 \\
+\multicolumn{10}{l}{\emph{first study}} \\
+\texttt{letter:E1} &  & 92 & 0.78 & 0.99 & 0.56 & 0.057 & 7 & --- & 0.033 \\
+\texttt{census-income:E1} & T & 176 & 0.78 & 0.79 & 0.89 & 0.081 & 83 & 0.74 & 0.067 \\
+\texttt{adult:E1} & T & 158 & 0.80 & 0.71 & 0.95 & 0.079 & 120 & 0.79 & 0.057 \\
 \addlinespace
-\multicolumn{8}{l}{\emph{further tables}} \\
-\texttt{covertype:E1} & T & 200 & 0.78 & 0.88 & 0.12 & 0.367 & 0.032 \\
-\texttt{electricity:E1} & T & 154 & 0.77 & 0.57 & 5.32 & 0.434 & 0.434 \\
-\texttt{higgs:E1} & T & 54 & 0.82 & 0.78 & 1.21 & 0.066 & 0.062 \\
-\texttt{MiniBooNE:E1} & T & 204 & 0.82 & 0.54 & 1.01 & 0.254 & 0.111 \\
-\texttt{shuttle:E1} & T & 0 & --- & --- & 1.76 & 0.116 & 0.099 \\
+\multicolumn{10}{l}{\emph{further tables}} \\
+\texttt{covertype:E1} & R & 200 & 0.78 & 0.88 & 0.12 & 0.367 & 86 & 0.70 & 0.032 \\
+\texttt{electricity:E1} & T & 154 & 0.77 & 0.57 & 5.32 & 0.434 & 33 & 0.37 & 0.434 \\
+\texttt{higgs:E1} & T & 54 & 0.82 & 0.78 & 1.21 & 0.066 & 134 & 0.85 & 0.062 \\
+\texttt{MiniBooNE:E1} & T & 204 & 0.82 & 0.54 & 1.01 & 0.254 & 73 & 0.82 & 0.111 \\
+\texttt{shuttle:E1} & T & 0 & --- & --- & 1.76 & 0.116 & 12 & --- & 0.099 \\
 \addlinespace
-\multicolumn{8}{l}{\emph{all columns, standardised}} \\
-\texttt{adult:E2oh} & T & 161 & 0.79 & 0.87 & 0.68 & 0.064 & 0.054 \\
-\texttt{bank-marketing:E2oh} & T & 0 & --- & --- & 0.16 & 0.309 & 0.127 \\
-\texttt{census-income:E2oh} & T & 185 & 0.79 & 0.74 & 1.40 & 0.141 & 0.108 \\
-\texttt{electricity:E2oh} & T & 173 & 0.80 & 0.53 & 12.82 & 0.467 & 0.363 \\
+\multicolumn{10}{l}{\emph{all columns, standardised}} \\
+\texttt{adult:E2oh} & T & 161 & 0.79 & 0.87 & 0.68 & 0.064 & 137 & 0.82 & 0.054 \\
+\texttt{bank-marketing:E2oh} & T & 0 & --- & --- & 0.16 & 0.309 & 148 & 0.76 & 0.127 \\
+\texttt{census-income:E2oh} & T & 185 & 0.79 & 0.74 & 1.40 & 0.141 & 63 & 0.83 & 0.108 \\
+\texttt{electricity:E2oh} & T & 173 & 0.80 & 0.53 & 12.82 & 0.467 & 12 & --- & 0.363 \\
 \addlinespace
-\multicolumn{8}{l}{\emph{all columns, normal scores}} \\
-\texttt{adult:E2roh} & T & 146 & 0.78 & 0.68 & 0.92 & 0.039 & 0.045 \\
-\texttt{bank-marketing:E2roh} &  & 201 & 0.80 & 0.60 & 1.01 & 0.077 & 0.071 \\
-\texttt{census-income:E2roh} & T & 55 & 0.84 & 0.35 & 1.59 & 0.049 & 0.024 \\
-\texttt{electricity:E2roh} &  & 0 & --- & --- & 0.91 & 0.021 & 0.021 \\
+\multicolumn{10}{l}{\emph{all columns, normal scores}} \\
+\texttt{adult:E2roh} & R & 146 & 0.78 & 0.68 & 0.92 & 0.039 & 40 & 0.88 & 0.045 \\
+\texttt{bank-marketing:E2roh} &  & 201 & 0.80 & 0.60 & 1.01 & 0.077 & 55 & 0.89 & 0.071 \\
+\texttt{census-income:E2roh} & R & 55 & 0.84 & 0.35 & 1.59 & 0.049 & 34 & 0.80 & 0.024 \\
+\texttt{electricity:E2roh} &  & 0 & --- & --- & 0.91 & 0.021 & 48 & 0.94 & 0.021 \\
 \bottomrule
 \end{tabular}
 \caption{The rule on every cell of the two studies, at $n \in
-\{500, 1\,000, 2\,000\}$. Tails: T, flagged by the tail diagnostic. Near: number of
+\{500, 1\,000, 2\,000\}$. Tails: T, flagged by the tail diagnostic; R, flagged only when the
+indicators of rare categories are judged like numeric columns, as in the protocol. Near: number of
 half-evaluations with a mean difference between 0.8 and 1.25
 times $\MDD(n)$, their predicted and their observed power (a dash below
 20). Spread: median ratio of the observed to the predicted
 standard deviation of the paired difference. Error: mean absolute error of the
-predicted power over all half-evaluations, with the spread from the pilot on
-real data and from ten replicates of the trained models at $n_0$.}
+predicted power over all half-evaluations at the sizes above $n_0 = 500$, whose
+replicates are independent of those at $n_0$. On the left the spread, and with it
+$\MDD(n)$, comes from the pilot on real data, on the right from the first ten
+replicates of the trained models at $n_0$, for the sizes above $n_0$.}
 \label{tab:more}
 \end{table}
 
@@ -2479,14 +2778,17 @@ real data and from ten replicates of the trained models at $n_0$.}
 optimistic on six and undecided on three. We had expected
 the failures on the cells that the tail diagnostic flags. They were not confined
 to them: of the two cells not flagged, one failed and one was
-undecided, and the four calibrated ones are all flagged. (The
-diagnostic also flags the indicators of rare categories, whose variance sits in
-a few rows by construction.) Nor do the tails explain the mixed tables. With the
+undecided, and the four calibrated ones are all flagged. The diagnostic of the protocol
+judged every column alike, and flagged three of the 16 cells for the indicators of rare
+categories alone (R in the table). Judged on the numeric columns, as in
+\cref{sec:compare-variance}, it predicts no better: of the five cells of this study that are then
+not flagged one is calibrated, three are too optimistic and one is undecided, and of the eight flagged ones three, three and two. Nor do the tails explain the mixed tables. With the
 numeric columns in normal scores the rule was optimistic on each of the
 three cells it could be judged on, with an observed power of
 0.35--0.68. The per-study test itself held its level: on identical
 copies of the copula it rejected in 0.5--3.4\% of tests by cell, at the
-nominal $5\%$.
+nominal $5\%$. Copies are the easy case, since the part of the reference cancels; between different
+generators the level fails where a few rows carry a column (\cref{sec:compare-variance}).
 
 \paragraph{Where the error arises.} The design makes two steps: it takes the
 spread at $n_0$ from two samples of T1, and it extrapolates by $n^{-1/2}$. An
@@ -2499,6 +2801,23 @@ of the 16 cells of the two studies. The rate of \cref{prop:variance}
 thus holds wherever we tested it, on heavy tails and categorical columns alike,
 and what fails is the proxy: two samples of the independent-columns generator do
 not stand for the models to come.
+
+The median over a cell does not explain every shortfall of \cref{tab:more}: on
+\texttt{MiniBooNE:E1}, \texttt{adult:E2roh} and \texttt{bank-marketing:E2roh}
+the power near the threshold was low although the median ratio of the spreads was
+close to one. \Cref{tab:decomposition} separates two causes. The pairs near the
+threshold are not typical of their cell: on \texttt{MiniBooNE:E1} their spread
+was in median 3.27 times the predicted one, against 1.01 over
+all pairs, and with the spread of each pair the predicted power falls from
+0.82 to 0.47. And the per-study standard error is
+conservative: near the threshold it was in median 1.01--1.26 times the observed
+standard deviation, depending on the cell. On \texttt{bank-marketing:E2roh} this
+lowers the power from 0.75 to 0.59, and on \texttt{adult:E2roh}
+from 0.81 to 0.68, the values observed being 0.60 and
+0.68: there the pilot was right and the test is cautious. A pilot on the
+trained models uses the same potentials as the test and shares their caution, so
+part of what it gains near the threshold comes from a higher threshold and not
+from a better spread.
 
 \begin{figure}[!t]
 \centering
@@ -2518,31 +2837,77 @@ trained models at $n_0$.}
 confirm or refute the exploratory finding of \cref{sec:trained-results}, and it
 confirmed it. Sizing from the potentials of the trained models, averaged over
 ten replicates at $n_0$, lowered the mean absolute error of the predicted power
-from 0.185 to 0.119 over the 13 cells,
-and in 11 of them. With the threshold set in this way, the power
-near it was 0.70--0.94 on 12 of the 13 cells
-of the two studies with enough half-evaluations; the exception is
-\texttt{electricity:E1} (0.37), where one column carries
-96\% of its variance in its $0.1\%$ most extreme rows. The same
-table shows what a pilot on real data can cost: in its two standardised readings
-it declared 29 combinations of a pair and two sizes resolvable
+from 0.185 to 0.119 over the 13 cells at the sizes above $n_0$,
+and in 11 of them, in \texttt{electricity:E2roh} by less than the rounding of
+\cref{tab:more}. With the threshold set in this way, eleven of the 13 cells of the
+second study had enough half-evaluations near it (\cref{tab:more}, right). On
+nine of them the observed power lay in the band $[0.70, 0.90]$ of the protocol, at
+0.70--0.89, against four with the pilot on real data. On
+\texttt{electricity:E2roh} it was 0.94, above the band and on the safe side, and on
+\texttt{electricity:E1} 0.37, where one column carries
+96\% of its variance in its $0.1\%$ most extreme rows. This outcome was not part of
+the protocol, which fixed the comparison of the errors only. On the first study, where the
+arose, two of the three cells had enough, with 0.74 and 0.79. The table
+\texttt{electricity} also shows what a pilot on real data can cost: in its two standardised
+readings that pilot declared 29 combinations of a pair and two sizes resolvable
 whose difference changed sign between the sizes, against none on the other
 14 cells.
 
-A design made before training therefore gives an order of magnitude at best.
+A design made before training therefore gives the spread, and with it the
+minimum detectable difference, to an order of magnitude at best. The rows go with
+the square of the spread: over the 16 cells the pilot would have asked for
+anything from 81 times too many rows to 190 times too few.
 The number of rows should be fixed by a pilot of about ten replicates on the
 trained models, at a size that is cheap, and extrapolated from there. Training variance has to be
 added to it: for the variational autoencoder on
-\texttt{census-income:E2roh} it was 13.3 times the sampling
+\texttt{census-income:E2roh} it was 3.9 times the sampling
 variance of one evaluation at $n = 2\,000$.
+
+\paragraph{Running that pilot.} Ten replicates at $n_0 = 500$ do not need 5\,000 real
+rows. The spread is read off the potentials within each replicate, not off the
+differences between replicates, so the references can be redrawn from one pool, as they
+were in both studies. Nor do the rows of the pilot have to be kept out of the final
+comparison. We measured this where the truth is known (\cref{app:details-more}): when the
+final reference came from the pool of the pilot, the test at the size that the pilot chose
+rejected a true null in 2.7--4.2\% of trials, against 2.4--3.0\% with separate rows,
+and had power 0.88--0.98, against 0.88--0.98, for $n_0$ from 100 to 500. The same
+holds with $n \le N/4$ on seven laws, among them heavy tails, atoms, mixed columns and the encoded rows of three tables
+(\cref{tab:pilotlaws}): with the pilot's rows and with separate ones the level differed by at most 1.0 percentage points,
+within two standard errors on every law, and so did the power. Nor did the level rise by more when the size was set for the difference
+that the pilot had measured instead of one fixed in advance. On \texttt{electricity:E1} the test rejected a true null in 22\%
+of trials with the pilot's rows and in 23\% with others: there it is the test that fails, and not the pilot
+(\cref{sec:compare-variance}).
+On a small
+table $n_0$ is bounded by $N/4$, like any other size (\cref{fig:procedure}). A small pilot
+is not free, but it erred on the safe side: from $n_0 = 100$, 250 and 500 it overestimated
+the spread at $n = 1\,000$ by 36\%, 19\% and 9\%. The standard error from the potentials is
+cautious, the more so the smaller the size, and the pilot then asks for more rows than the
+comparison needs. The pilot gives a spread for every pair of models, and a study
+needs one $n$: the largest $n^*(\Delta)$ over the comparisons of interest, with $\alpha$
+divided by their number (\cref{sec:compare-variance}). The median pair will not do. Over the
+16 cells, sizing for the pair with the largest spread took 1.2--26.7 times the rows
+of the median pair.
+
+\paragraph{Copying from the training rows.} \Cref{tab:copying} gives the copying tests on the rows that the models of both studies were trained on,
+320 readings of the 240 models. None is \emph{verbatim copies}: at most 0.5\% of the generated rows of a model
+occur in the half $A$ of its training rows, where up to 3.1\% of the rows of the other half do. The rank test flagged 47 readings,
+21 of them undecided, and 32 of the 47 also on rows that the model never saw. The test against held-out rows says
+more. The copula depends on its training rows no more than the level of the test allows (6 rejections in 80), the
+autoencoder a little (21), and the diffusion model clearly (61). On \texttt{census-income} with its categorical
+columns 55--58\% of the rows of the diffusion model lay closer to a training row than to an unseen one, as if up to 17\% of them
+were exact copies, although hardly any is: the model fits its training rows more closely than their law. Every fitted
+generator depends on its rows to some extent, and with enough generated rows the test will reject; what matters is the
+size of the excess.
 
 % ==========================================================================
 \section{Implementation and Formal Verification}\label{sec:implementation}
 
-\paragraph{Software.} \certgen{} (version 5.2.1) implements every
+\paragraph{Software.} \certgen{} (version 5.3.3) implements every
 procedure of this paper in Python, with exact assignment from SciPy
 \citep{virtanen2020} and no other numerical dependency than NumPy
-\citep{harris2020}. Its interface consists of
+\citep{harris2020}. The studies that need thousands of large assignments use a compiled
+solver that comes with the experiment scripts and that the library does not need
+(\cref{app:details-more}). The interface consists of
 \texttt{permutation\_\allowbreak{}test} and \texttt{same\_\allowbreak{}law\_\allowbreak{}test}
 (\cref{prop:perm}), \texttt{null\_\allowbreak{}moments} and
 \texttt{minimum\_\allowbreak{}detectable\_\allowbreak{}shift} (\cref{prop:mds}),
@@ -2550,23 +2915,28 @@ procedure of this paper in Python, with exact assignment from SciPy
 \texttt{cantelli\_\allowbreak{}upper\_\allowbreak{}bound} (\cref{thm:variance}),
 \texttt{equivalence\_\allowbreak{}test} and \texttt{plugin\_\allowbreak{}upper\_\allowbreak{}bound}
 (\cref{prop:equiv}), \texttt{paired\_\allowbreak{}pilot}, on reference or on trained
-generators, and \texttt{required\_\allowbreak{}n\_\allowbreak{}for\_\allowbreak{}difference} (\cref{prop:variance}),
+generators, \texttt{required\_\allowbreak{}n\_\allowbreak{}for\_\allowbreak{}difference} (\cref{prop:variance}),
+\texttt{paired\_\allowbreak{}correction\_\allowbreak{}se} (\cref{sec:compare-variance}),
+\texttt{required\_\allowbreak{}n\_\allowbreak{}for\_\allowbreak{}study} (\cref{sec:trained-more}) and
+\texttt{required\_\allowbreak{}runs} (\cref{sec:trained-results}),
 \texttt{w2\_\allowbreak{}squared\_\allowbreak{}multiple} and
 \texttt{real\_\allowbreak{}rows\_\allowbreak{}saving} (\cref{thm:unequal}),
 \texttt{fit\_\allowbreak{}floor\_\allowbreak{}law} with its interval, severity and envelope
-(\cref{sec:floor-rate,app:law}), \texttt{leakage\_\allowbreak{}test}
-(\cref{sec:tests-leakage}),
+(\cref{sec:floor-rate,app:law}), \texttt{leakage\_\allowbreak{}test} and
+\texttt{holdout\_\allowbreak{}test} (\cref{sec:tests-leakage}),
 \texttt{corrected\_\allowbreak{}distance\_\allowbreak{}profile}, the check of the
-drift of the corrected distance across sizes (\cref{sec:floor-off}), and
+drift of the corrected distance across sizes with the projected gap
+(\cref{sec:floor-off}), and
 \texttt{evaluate}, which produces the report of \cref{fig:procedure} with
 the relative floor and the scale ratio. The repository \repourl{} contains the
 software, the experiment scripts, the committed result of every
 experiment and the tools that compute every number and figure of this
 paper from those results. Tests check that every number in the manuscript
 is computed from a committed result and that no absolute path enters the
-repository; a reproduction script regenerates every committed result from
-its experiment in a fixed order and records the hardware and the elapsed
-time.
+repository. A reproduction script runs the experiments again in a copy of the
+project, in a fixed order, compares every result with the committed one, and records
+the hardware, the versions of the libraries, the elapsed time, and the reason
+for every result that it does not regenerate. It needs no compiler.
 
 \paragraph{Formal verification.} The statements that are theorems, as opposed to measurements, are proved in
 Lean~4 \citep{demoura2021}. The core
@@ -2599,7 +2969,11 @@ Theorem~4 of \citet{sommerfeld2018} with the delta method, in
 \cref{prop:equiv} assumes; and the inequalities of McDiarmid and of Efron
 and Stein, in \cref{prop:equiv}~(iii), \cref{lem:linear}~(iv) and
 \cref{thm:variance}. The steps from these to the statements are proved,
-the bounded differences of the transport cost included. In
+the bounded differences of the transport cost included. For
+\cref{lem:linear}~(iii) that step is the last one only: the limit in law and
+the convergence of $n\Var\tilde\Delta$, with the uniform integrability behind
+it, enter as hypotheses and are argued in \cref{app:proofs}, and what is
+formalised is their consequence for the spread. In
 \cref{thm:variance}~(iii) two elementary steps enter as hypotheses as well and
 are proved in \cref{app:proofs} only: what the bounds on the density imply for
 the mass of balls and for contractions of the convex set, and the Chernoff bound
@@ -2623,8 +2997,8 @@ distance means and, off the scalar-affine family, the target that a
 corrected distance estimates; it does not govern the precision with which
 a well-designed comparison resolves that target.
 
-\paragraph{Mixed-type data.} The benchmark study fixes four encodings of
-categorical columns in advance, and the floor law, the resolution and the
+\paragraph{Mixed-type data.} The benchmark study fixes four encodings of the
+tables in advance, two of them with the categorical columns, and the floor law, the resolution and the
 admissibility of a cell depend on the encoding
 (\cref{sec:empirical}). Distances on mixed data are therefore statements
 about a law and an encoding, and conclusions that do not survive a change
@@ -2646,13 +3020,16 @@ not examined.
 
 \paragraph{Limitations.} The variance-based rule rests on a linearisation
 that holds for laws with densities and moments of order $4+\delta$
-(\cref{lem:linear}); without fourth moments it fails. For laws on finitely
+(\cref{lem:linear}); without fourth moments it fails, and with it the level of the paired test,
+as on \texttt{electricity:E1}. For laws on finitely
 many points, such as categorical tables, the spread still decays as
 $n^{-1/2}$, but the limit law is normal only when the potentials are
-unique, which the rule assumes and does not check; for laws on a bounded
+unique. Where they are not, the standard error errs on the safe side and the normal quantiles are an
+approximation (\cref{sec:compare-variance}); for laws
+on a bounded
 set the bound on the variance holds at every size but is far above the
-spread observed. The tail diagnostic flags the cells where the normal
-factor is in doubt. The bound of \cref{thm:variance} holds at every size and for
+spread observed. The tail diagnostic is no check of uniqueness: it flags heavy tails and numeric
+columns whose variance sits in a few rows, where the spread itself is in doubt. The bound of \cref{thm:variance} holds at every size and for
 every law with fourth moments, but it is an expectation that has to be
 estimated, and under equal laws it exceeded the variance by a factor of two
 to five. The pilot that sizes a comparison before training misjudged
@@ -2660,15 +3037,21 @@ the spread of trained models by an order of magnitude on some tables, and
 the tail diagnostic does not say in advance on which (\cref{sec:trained-more}); the
 pilot on trained models that replaces it was tested with the models it sizes,
 not across training rounds. The minimum
-detectable shift is exact only for translations. The upper confidence bound that holds at every size
+detectable shift is exact only for translations, and its normal quantiles are an
+approximation without a limit theorem (\cref{sec:tests-mds}). The upper confidence bound that holds at every size
 (\cref{prop:equiv}) was, in median by table, 2.35 to
 6.39 times the asymptotic one on the trained generators.
 
 The debiased score is exact on the scalar-affine family; elsewhere it
 estimates a target that \cref{prop:offfamily} bounds but does not
 determine, the drift check sees only the part of the gap that changes
-between the two sizes, and only the bracket of \cref{prop:bracket} is
-guaranteed for $\Wtwo$ itself. The exact assignment limits the size of
+between the two sizes, the projected gap extends it under an assumption that fails where
+the relative floor drifts, so that the order of two close generators can be wrong
+(\cref{sec:compare-paired}), and only
+the bracket of \cref{prop:bracket} is
+guaranteed for $\Wtwo$ itself. The debiased equivalence test accepts generators
+that have lost directions of the data, and no diagnostic of the report detects a
+mild loss (\cref{sec:tests-equivalence}). The exact assignment limits the size of
 an evaluation: its time grew with an exponent of 2.5--2.6 in $n$, and
 between samples of two different laws it was up to 12 times
 longer than between samples of one law (\cref{sec:floor-computation}), so
@@ -2681,9 +3064,11 @@ theorem of \citet{mena2019} for the entropic cost suggests a variance rule
 for it, which we have not tested, and the floors of \cref{sec:floor} do
 not carry over to it.
 Training variance, which the design step does not see, is measured in
-\cref{sec:trained} but not predicted. The leakage test cannot
+\cref{sec:trained} but not predicted; it was measured with new training rows on two
+tables only, and five seeds are too few where single runs stray. The leakage test cannot
 by itself distinguish copying from concentration, and its supplementary
-ratios are descriptive. The formalisation proves the statements under the
+ratios are descriptive; the test against held-out rows can, but it needs as many real rows
+that no generator saw. The formalisation proves the statements under the
 stated interfaces, with the triangle inequality of $\Wtwo$ between general
 laws, the cited limit theorems and the cited concentration inequalities
 as hypotheses; it does not prove the
@@ -2709,7 +3094,7 @@ potentials would use the quantiles of that limit, for instance through
 the bootstrap of the directional derivative. Finally, \cref{lem:linear} extends to $K$ generators
 sharing one reference, which gives a joint normal limit for all
 $K(K-1)/2$ comparisons and a rule for multiple comparisons; the number of training runs follows from the
-training variance once a few seeds exist (\cref{sec:trained-results}), but
+training variance once enough seeds exist (\cref{sec:trained-results}), but
 predicting that variance before training is open, as is a proxy that predicts,
 from real data alone, the spread of the comparisons of models not yet trained.
 
@@ -3059,7 +3444,7 @@ which lies in $[0, R^2]$; so the optimal cost rises by at most $R^2$, and by
 the same argument from the new samples it falls by at most $R^2$. The same
 holds for a point of $Y$, so $\Dsq$ changes by at most $R^2/n$ when any one
 of the $2n$ independent points is replaced. McDiarmid's inequality
-\citep{mcdiarmid1989}, \citep[Theorem~6.2]{boucheron2013} gives
+(\citealp{mcdiarmid1989}; \citealp[Theorem~6.2]{boucheron2013}) gives
 $\Prob(\Dsq - \E\Dsq \le -t) \le \exp(-2t^2/(2n\cdot R^4/n^2)) =
 \exp(-nt^2/R^4)$, which equals $\alpha$ at $t = t_n$. Under the
 hypothesis, a declaration implies $\Dsq - \E\Dsq \le -t_n$, and a miss of
@@ -3178,6 +3563,22 @@ bounded differences $c_i$, $\Var \le \tfrac14\sum_i c_i^2$
 \tfrac14\bigl(n(2R^2/n)^2 + 2n(R^2/n)^2\bigr) = 3R^4/(2n)$.
 \hfill$\square$
 
+\emph{The standard error where the potentials are not unique} (\cref{sec:compare-variance}; this
+remark is not part of the formal verification). In the proof of (iii) the limit is $M_A - M_B$ less its mean, a
+Lipschitz function of the Gaussian vector $(G, H_A, H_B)$. Modulo constants each $\Phi_g$ is a polytope, since every
+support point has positive mass, and almost surely the maximum $M_g$ is attained at one of its vertices,
+$(u_g^*, v_g^*)$, so that the gradient of $M_A - M_B$ is $(u_A^* - u_B^*, v_A^*, -v_B^*)$. The covariances of $G$,
+$H_A$ and $H_B$ are those of one draw from $P$, $Q_A$ and $Q_B$, and the Gaussian Poincar\'e inequality gives
+\[
+  v_{AB} \;=\; \Var(M_A - M_B) \;\le\; \E\bigl[\Var_P(u_A^* - u_B^*) + \Var_{Q_A}(v_A^*) +
+  \Var_{Q_B}(v_B^*)\bigr] .
+\]
+The optimal potentials of the samples are, with probability tending to one, the elements of $\Phi_A$ and $\Phi_B$ that
+maximise the same forms at the fluctuations of the empirical frequencies, because the dual feasible set is a polyhedron
+that does not change with the frequencies. The fluctuations converge in law to $(G, H_A, H_B)$ and the potentials are
+bounded, so $n$ times the mean squared per-study standard error converges to the right-hand side. When each $\Phi_g$ is
+one potential the gradient is constant, and equality holds.
+
 \subsection*{Proof of \cref{thm:unequal}}
 
 (i) Let $\pi$ be a coupling of $\mu_n$ and $\nu_m$ for a sample $Y$ of $P$,
@@ -3282,7 +3683,7 @@ each $n$, 100 independent pairs of samples gave $\Dsq$, and
 $\Wtwo^2$ is given by the Bures formula. The standard error of the
 corrected distance combines those of the three means by the delta method;
 the slope is the least-squares slope of the mean of $\Dsq$ on $g_n$ over
-the five sizes, and the drift the difference of the corrected distances at
+the five sizes 250, 500, 1\,000, 2\,000 and 4\,000, and the drift the difference of the corrected distances at
 $n = 1\,000$ and 4\,000.
 
 \emph{Centred estimators.} For the comparison with \citet{papp2025}, every
@@ -3334,17 +3735,38 @@ alternative, against translations along the leading eigenvector at $0.5$,
 $1$ and $1.5$ times the shift, along the other two directions at the shift
 itself, and against dilations.
 
+\emph{The normal quantiles.} For the seven laws of \cref{tab:varbound} against
+themselves and each $n \in \{64, 128, 256, 512\}$, 4\,000 independent
+pairs of samples gave the null law of $\Dsq$, and with its mean and standard
+deviation the threshold $\phitwo(n) + z_{0.95}\sigma_0$ and the shift $\MDS(n)$
+along the leading eigenvector. The skewness was largest on the interval,
+2.4--2.8, and at most 0.4 on the laws in dimension five and eight.
+Cantelli's threshold was exceeded in at most 0.9\% of samples.
+
 \subsection{Copying}\label{app:details-leakage}
 
 The real sample has 3\,000 rows and the generated sample
 800; every rate is over 300 independent data sets,
 with the global rank test and a stratified version over 20
-density cells from $k$-means, at level $0.05$. The size laws are the
+density cells from $k$-means, at level $0.05$. The real rows play the part of the
+training rows and are split into the halves $A$ and $B$. The seven laws of the
+study of the level are the
 Gaussian copula, a correlated Gaussian and discrete and mixed laws with
 supports of up to $15\,625$ points; copying replaces a share
 of the generated rows by real rows; perturbation adds Gaussian noise to
 copied rows; concentration contracts fresh samples towards the mean; and
-over-density contracts a share of them by one half.
+over-density contracts a share of them by one half. Four further generators draw the
+categories of the discrete and mixed laws from a skewed law instead of the uniform one, and so
+repeat frequent rows without copying any; the readings of \cref{sec:tests-leakage} are counted with
+the global test.
+
+\emph{The test against held-out rows.} On four laws, the Gaussian copula, the correlated Gaussian, six columns of
+five levels, and three columns of four levels beside three Gaussian ones, 1\,500 rows are training rows and
+1\,500 are held out, and the generator supplies 800 rows, in one scenario 4\,000; every rate is over 400 trials at level
+$0.05$ with 999 permutations. Generators that copy nothing draw fresh rows, contract them towards the mean by $0.9$ or by
+$0.6$, or contract half of them by one half; copies are of training rows. A generated row at the same distance from several
+real rows counts for each in equal parts. The rank test, run beside it, splits the same training rows into halves and does not
+see the held-out ones.
 
 \subsection{Comparison of Statistics}\label{app:details-statistics}
 
@@ -3415,7 +3837,12 @@ position, so it is exact by \cref{prop:perm}. MMDAgg \citep{schrab2023}
 runs with the implementation and the default settings of its authors:
 Laplace and Gaussian kernels with ten bandwidths each, uniform weights and
 a wild bootstrap of $2\,000 + 2\,000$ draws; its level is its own,
-non-asymptotic calibration. Both run on exactly the draws of the five
+non-asymptotic calibration. The Monte Carlo budgets thus differ, to the
+disadvantage of the permutation tests, for which 19 permutations are the least
+that allow the level $0.05$. With 199 on the same draws the power
+of $\Dsq$ changed by $-0.01$ to $+0.04$ over the null and the six alternatives at $0.5$ and
+$1$ times the shift, from 0.79 to 0.82 for the translation at the shift
+itself, so the comparison with MMDAgg does not hinge on it. Both run on exactly the draws of the five
 statistics, which was checked by recomputing the power of $\Dsq$ on two
 rows.
 
@@ -3497,13 +3924,92 @@ linear schedule and a noise predictor with three hidden layers of
 trained for 15\,000 steps with batches of
 256 rows and an exponential moving average of the
 weights, and is sampled with 100 respaced ancestral
-steps. On one CPU thread a fit took a median of 0.8
+steps, each with the variance of the forward posterior. On one CPU thread a fit took a median of 0.8
 seconds for the mixture, 30.6 for the autoencoder and
 154 for the diffusion model. The final evaluation of
 every model with the procedure of \cref{sec:report} used
 $n = 1\,000$ rows per side and 99
 permutations; its copying test, run against pool rows that no generator
 saw, is the negative control of \cref{sec:trained-results}.
+
+\emph{The sampler of the diffusion model.} Of the two step variances of \citet{ho2020}, that of the
+forward step is optimal for standard Gaussian data and the smaller one, of the forward posterior,
+for data at a single point. Both studies take the smaller one, which loses spread whatever the
+network has learned: for one Gaussian direction and the exact noise predictor, 8\% of a
+unit variance and 13\% of a variance of $0.2$ with 100 steps, and 0.9\% and 1.7\% with
+all 1\,000. We sampled the fifteen models again on the random draws of the study. On
+\texttt{letter:E1}, \texttt{census-income:E1} and \texttt{adult:E1} their
+mean scale ratios are 0.85, 0.85 and 0.84 in the study,
+0.88, 0.91 and 0.94 with the larger variance, and
+0.89, 0.88 and 0.92 with the smaller one and all steps; the debiased distances at
+$n = 4\,000$, over the first ten references, are
+0.74, 0.69 and 0.21;
+0.73, 0.45 and 0.06; and
+0.69, 0.39 and 0.08. On
+\texttt{adult:E1} either alternative turns the order of the diffusion model and both
+the mixture and the copula, which single runs leave open; every comparison of classes that they
+resolve stays resolved, with the same sign.
+
+\emph{Floors and training variance.} The floor of the data is the mean of $\Dsq$ over 40 pairs of
+samples of the pool, and that of a model the mean over ten pairs of its own samples, at each size; the five
+copies of the copula are one model and share 50. In the two-way analysis with $R = 40$ replicates, let $S^2$ be the
+variance between the seeds of their mean debiased distances and $M$ the residual mean square. The training
+variance is $S^2 - M/R - \bar s^2$, or zero if that is negative, where $\bar s^2$ is the mean over the seeds of the
+squared standard error of the correction, $\frac14 (\varphi_{2,P}/\varphi_{2,Q})\, s_Q^2$ for a floor
+$\varphi_{2,Q}$ estimated with standard error $s_Q$. The error of $\varphi_{2,P}$ is common to the seeds and
+all but cancels. A reference of $n$ rows from the pool of $N$ shows its component of the sampling variance reduced
+by the factor $1 - n/N$, which is 0.75 at $n = 4\,000$. The ratios in the text are as observed; with the component
+restored, that of the autoencoder falls from 1.6 and 2.7 to 1.3 and 2.1 on \texttt{letter:E1} and
+\texttt{adult:E1}, and the largest ratio of the two studies stays at 3.9.
+
+\emph{Training rows resampled.} On \texttt{census-income:E1} and
+\texttt{adult:E1}, whose tables have 283\,285 and 29\,222 rows outside the pool, each class was
+trained on ten splits of 4\,000 rows drawn at random from those rows, with two
+seeds per split and one for the copula. Every model was compared with the same 40
+references of 1\,000 pool rows, each with a fresh sample. The nested analysis of
+variance of the debiased distance, with the floor of every model from ten pairs of its
+samples, gives the variance between splits and between the seeds of one split,
+and their sum is the variance of training once on new data (\cref{tab:split}). The
+splits overlap where the table is small, which lowers the first component slightly.
+For the autoencoder on \texttt{letter:E1} and \texttt{adult:E1}, ten further seeds
+were trained on the split of the study, and all fifteen models were compared with the
+same 40 references.
+
+\emph{Training rows resampled, at $n = 4\,000$.} The twenty mixtures and the twenty diffusion models of each table were
+compared with the same 20 references of 4\,000 pool rows, with the floors from five pairs of samples. Over the sampling variance,
+the split and the seed gave 0.40 and 0.34 for the mixture
+on \texttt{census-income:E1}; 0.44 and 0.05 for the diffusion model
+on \texttt{census-income:E1}; 0.85 and 0.42 for the mixture
+on \texttt{adult:E1}; 0.34 and 0.07 for the diffusion model
+on \texttt{adult:E1}. The $90\%$ bootstrap intervals of their sums over the splits are, in the
+same order, [0.21, 1.38], [0.20, 0.69], [0.54, 1.84], [0.19, 0.58]. With the loss of the finite pool
+restored the ratios are 2--18\% lower.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{3}{c}{over the sampling variance} & \multicolumn{2}{c}{both / seed} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+cell & generator & split & seed & both & ratio & $90\%$ interval \\
+\midrule
+\texttt{census-income:E1} & copula & 0.00 & --- & 0.00 & --- & --- \\
+ & mixture & 0.01 & 0.03 & 0.04 & 1.3 & [1.0, $\infty$] \\
+ & autoencoder & 0.00 & 0.03 & 0.03 & 1.0 & [1.0, 2.6] \\
+ & diffusion & 0.02 & 0.01 & 0.03 & 2.3 & [1.0, $\infty$] \\
+\texttt{adult:E1} & copula & 0.02 & --- & 0.02 & --- & --- \\
+ & mixture & 0.11 & 0.03 & 0.14 & 4.1 & [1.4, $\infty$] \\
+ & autoencoder & 0.00 & 0.07 & 0.07 & 1.0 & [1.0, 2.2] \\
+ & diffusion & 0.07 & 0.00 & 0.07 & 32.2 & [2.9, $\infty$] \\
+\bottomrule
+\end{tabular}
+\caption{Training variance with the training rows resampled, at $n = 1\,000$: the variance of
+the debiased distance between training splits, between the seeds of one split, and their sum,
+over the sampling variance of one evaluation; and the ratio of the sum to the variance
+between seeds, with its bootstrap interval over the splits (ten splits, two seeds per split,
+40 references).}
+\label{tab:split}
+\end{table}
 
 \emph{The bound of \cref{prop:equiv} (iii).} The generators return values
 observed in their training split and every reference row is a row of the
@@ -3536,7 +4042,7 @@ Gaussian law, with a pseudo-count of $0.1$ per category. The autoencoder has a
 softmax output and a cross-entropy term per categorical column \citep{xu2019}
 and samples from the softmax. The diffusion model runs multinomial diffusion
 \citep{hoogeboom2021} on every categorical column beside the Gaussian
-diffusion of the scores, with one network for both, as TabDDPM does
+diffusion of the scores, whose sampler is that of \cref{app:details-trained}, with one network for both, as TabDDPM does
 \citep{kotelnikov2023}; the network predicts the clean category under a
 cross-entropy loss, and a reverse step marginalises over it
 \citep{austin2021}. Every generator models ranks and categories, so one set of
@@ -3547,7 +4053,9 @@ columns carry differ between them.
 by a compiled implementation of the algorithm of \citet{jonker1987}, followed by
 one shortest-path pass for the potentials. It returns the distance and the
 potentials of the library to rounding error, which a test checks on continuous,
-tied and heavy-tailed samples.
+tied and heavy-tailed samples. The solver is a module of the repository, written in Python and compiled when
+it is first used by Numba \citep{lam2015}, an optional dependency; it needs no compiler, and without Numba
+the scripts fall back to the library's solver, with the same results in more time.
 
 \emph{Protocol.} The cells, sizes, outcomes and thresholds of
 \cref{sec:trained-more} were written into the experiment script and the digest
@@ -3556,6 +4064,133 @@ script refuses to add measurements under a different digest. One correction to
 the code was made after training began: the copula treats a column that is
 constant in the training rows as independent of the others, which one indicator
 column of \texttt{covertype} requires.
+
+\emph{The choice of potentials.} Among the optimal potentials with $v \le 0$ there is a
+greatest one, which the implementation returns up to a constant; with the two samples
+exchanged it returns the one with the greatest $u$, at the opposite end of the set. For all pairs of
+distinct trained models of the 16 cells the per-study standard error was computed with both
+on the same samples, in 6, 4 and 2 replicates at $n = 500$, 1\,000 and 2\,000. The
+median differences by cell were 0.6--5.8\% at 500 rows and 0.8--5.9\% at 1\,000.
+
+\emph{The rows of the pilot.} The data law is $N(0, I_8)$; one generator translates it and
+one contracts it, both at $\Wtwo^2 = 0.4$, or the first at $0.64$, so that the target of
+the comparison is zero or $\Delta = 0.24$ (\cref{cor:affine}). In every trial, ten references
+of $n_0 \in \{100, 250, 500\}$ rows drawn from a pool of real rows give the spread from the
+potentials and the size $n^*(\Delta)$ for the power $0.80$, at most 2\,000. The comparison is
+then run once at that size, with a reference drawn from the same pool of 4\,000 rows, or with
+the pilot confined to one half of the pool and the reference to the other. Every rate is over
+1\,000 trials. For the target $0.24$ the chosen size was in median 2\,000, 1\,557 and 1\,326 for the
+three $n_0$; the spread observed at $n = 1\,000$ gives 1\,110.
+
+\emph{Seven laws.} The same was done on the laws of \cref{tab:pilotlaws} with $n \le N/4$. A row of a table is a draw from its
+16\,000 encoded rows, so that the truth is known there as well. The generators translate the law along the diagonal and contract
+it, both at $\Wtwo^2 = 0.05$ of the total variance, or the first at $0.05$ of it plus $\Delta$, where $\Delta$ is the difference that
+500 rows detect with power $0.80$ given the spread at 500 over 2\,000 replicates. The floors are means over 4\,000 pairs. In the column
+``own target'' the size is that for the absolute mean difference over the ten references of the pilot, which under a true null
+is small and asks for the largest size allowed.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & & \multicolumn{3}{c}{level} & \multicolumn{2}{c}{power} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+law & size & same rows & other rows & own target & same rows & other rows \\
+\midrule
+Gaussian, $d = 8$ & 964 & 0.031 & 0.026 & 0.025 & 0.92 & 0.92 \\
+Student-$t_3$, $d = 6$ & 100 & 0.047 & 0.041 & 0.056 & 1.00 & 1.00 \\
+four columns of five levels & 1\,000 & 0.028 & 0.035 & 0.033 & 0.85 & 0.86 \\
+three binary, three Gaussian & 1\,000 & 0.007 & 0.007 & 0.009 & 0.80 & 0.80 \\
+\texttt{electricity:E1} & 100 & 0.222 & 0.226 & 0.218 & 0.94 & 0.94 \\
+\texttt{MiniBooNE:E1} & 789 & 0.073 & 0.063 & 0.040 & 0.76 & 0.72 \\
+\texttt{adult:E2oh} & 1\,000 & 0.013 & 0.009 & 0.014 & 0.83 & 0.85 \\
+\bottomrule
+\end{tabular}
+\caption{A comparison sized by a pilot that shares its pool of real rows, by law: the median size that
+the pilot chose for the target fixed in advance; the rejection rate when the target is zero, at the nominal $5\%$, with the final reference
+from the rows of the pilot, from other rows, and from the rows of the pilot with the size set for the difference
+that the pilot itself measured; and the power at the fixed target. Pools of 4\,000 rows, ten
+references of 250 rows in the pilot, sizes up to 1\,000; 2\,000 trials for the level and 1\,000 for the power.}
+\label{tab:pilotlaws}
+\end{table}
+
+\emph{Copying.} Every model of the 16 cells supplied 4\,000 rows. The rank test took the 4\,000 training rows of the model,
+split into halves, and the first 1\,000 generated rows. Its control put 4\,000 rows of the evaluation pool in the place of the
+training rows, and the exact test compared the training rows with these unseen ones. The mixed tables are read in both
+encodings, which share their models.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{reading on the training rows} & on unseen & \multicolumn{3}{c}{against held-out rows} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-9}
+class & no sign & close & undecided & copies & flagged & share & rejected & largest \\
+\midrule
+copula & 80 & 0 & 0 & 0 & 0 & 0.472--0.528 & 6 & 5.7\% \\
+mixture & 78 & 1 & 1 & 0 & 0 & 0.491--0.548 & 38 & 9.6\% \\
+autoencoder & 70 & 3 & 7 & 0 & 10 & 0.427--0.537 & 21 & 7.4\% \\
+diffusion & 45 & 22 & 13 & 0 & 23 & 0.493--0.584 & 61 & 16.8\% \\
+\bottomrule
+\end{tabular}
+\caption{Copying from the training rows, by class of generator over the 16 cells: five models per class and cell,
+80 in all. The reading of \cref{sec:tests-leakage} on the training rows (close: \emph{close, not copied}); the models
+that the same test flags on as many rows that they never saw; the range of the share of generated rows that lie closer to
+a training row than to an unseen one, the models for which the exact test rejects an even split at $5\%$, and the largest
+share of exact copies that would explain it.}
+\label{tab:copying}
+\end{table}
+
+\emph{The power near the threshold.} For each half-evaluation of
+\cref{tab:more} near the threshold, let $m$ be the mean difference on its half,
+$s(n)$ the predicted spread, $s_{AB}$ the observed standard deviation of the
+paired difference of its pair and $\bar s$ the root mean square of the per-study
+standard errors. Under a normal law the test $|\tilde\Delta| > z_{0.975}\bar s$
+has power $\Phi((m - z_{0.975}\bar s)/s_{AB}) + \Phi((-m -
+z_{0.975}\bar s)/s_{AB})$. \Cref{tab:decomposition} gives its mean with
+$s(n)$ in place of both spreads, which is the prediction, with $s_{AB}$ in place
+of both, and as it stands, beside the observed rate. The first step is the error
+of the spread of the very pair, the second the caution of the standard error, and
+what is left the normal law. On the two standardised cells of
+\texttt{electricity} the last is large: a few extreme rows make the spread, and in
+most replicates the difference is far more stable than its standard deviation
+says. The error of the correction, added in quadrature
+(\cref{sec:compare-variance}), changed the observed power there from 0.57 to 0.38 and
+from 0.53 to 0.32, and elsewhere by at most 0.01.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{3}{c}{spread / predicted} & s.e.\ / & \multicolumn{4}{c}{power} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-9}
+cell & all pairs & near & deciles & spread & predicted & own spread & own s.e. & observed \\
+\midrule
+\texttt{letter:E1} & 0.56 & 0.50 & 0.44--0.61 & 1.24 & 0.78 & 0.99 & 0.99 & 0.99 \\
+\texttt{census-income:E1} & 0.89 & 0.86 & 0.59--1.19 & 1.13 & 0.78 & 0.84 & 0.77 & 0.79 \\
+\texttt{adult:E1} & 0.95 & 1.07 & 0.77--1.41 & 1.11 & 0.80 & 0.75 & 0.68 & 0.71 \\
+\texttt{covertype:E1} & 0.12 & 0.69 & 0.58--0.86 & 1.20 & 0.78 & 0.96 & 0.93 & 0.88 \\
+\texttt{electricity:E1} & 5.32 & 6.76 & 4.51--8.54 & 1.01 & 0.77 & 0.07 & 0.08 & 0.57 \\
+\texttt{higgs:E1} & 1.21 & 0.90 & 0.75--1.10 & 1.16 & 0.82 & 0.85 & 0.79 & 0.78 \\
+\texttt{MiniBooNE:E1} & 1.01 & 3.27 & 0.72--4.40 & 1.10 & 0.82 & 0.47 & 0.42 & 0.54 \\
+\texttt{adult:E2oh} & 0.68 & 0.67 & 0.55--0.95 & 1.13 & 0.79 & 0.94 & 0.90 & 0.87 \\
+\texttt{census-income:E2oh} & 1.40 & 1.16 & 0.64--1.70 & 1.10 & 0.79 & 0.71 & 0.64 & 0.74 \\
+\texttt{electricity:E2oh} & 12.82 & 11.30 & 5.04--17.95 & 1.02 & 0.80 & 0.07 & 0.06 & 0.53 \\
+\texttt{adult:E2roh} & 0.92 & 0.94 & 0.78--1.16 & 1.25 & 0.78 & 0.81 & 0.68 & 0.68 \\
+\texttt{bank-marketing:E2roh} & 1.01 & 1.07 & 0.78--1.31 & 1.26 & 0.80 & 0.75 & 0.59 & 0.60 \\
+\texttt{census-income:E2roh} & 1.59 & 1.70 & 1.35--1.99 & 1.19 & 0.84 & 0.45 & 0.31 & 0.35 \\
+\bottomrule
+\end{tabular}
+\caption{The power near the threshold, by cell with at least 20 such half-evaluations: the
+observed over the predicted spread, in median over all pairs, and in median and
+deciles over the half-evaluations near the threshold; for these, the median ratio of the
+per-study standard error to the observed spread, and the mean power, predicted from the
+pilot, with the observed spread of the pair, with its per-study standard error as well, and
+observed.}
+\label{tab:decomposition}
+\end{table}
 
 \subsection{The Variance Bound}\label{app:details-varbound}
 
@@ -3566,7 +4201,9 @@ $\Dsq$ with its optimal potentials, and evaluated the bracket of
 expectation over $x'$ and $y'$. \Cref{tab:varbound} gives the mean of the
 bracket over the variance of $\Dsq$ across the replicates, with the same
 ratio for the plug-in variance $(\widehat\Var\,u + \widehat\Var\,v)/n$ of the
-limit theorem. The standard errors of the ratios are 0.07--0.42. The pairs of
+limit theorem. The slopes of its last column come from a separate run without
+potentials: 2\,000 replicates of $\Dsq$ at each of the five sizes 64, 128, 256,
+512 and 1\,024. The standard errors of the ratios are 0.07--0.42. The pairs of
 different laws are the uniform law on the cube in dimension three against its
 translate by $0.5$ in every coordinate, the standard Gaussian law in
 dimension five against its dilation by $1.5$, and four fair bits against four
@@ -3598,8 +4235,9 @@ four bits, biased & 1.0 & 1.0 & 1.2 & 1.0 & 1.0 & 1.0 & 1.2 & 1.0 & --- \\
 \end{tabular}
 \caption{The bound of \cref{thm:variance}~(i) over the variance of $\Dsq$, and
 the plug-in variance of the limit theorem over the same variance, by law pair
-and size; the slope of $\log\sd(\Dsq)$ on $\log n$ for the laws against
-themselves.}
+and size, from 400 replicates; the slope of $\log\sd(\Dsq)$ on $\log n$ for the
+laws against themselves, from a separate run of 2\,000 replicates at sizes up to
+1\,024.}
 \label{tab:varbound}
 \end{table}
 
@@ -3618,7 +4256,7 @@ standard error of about 7\%. The factors $S(K)$ of
 \cref{sec:compare-unequal} are computed from the potentials that the study of
 \cref{sec:trained} stored at $n = 4\,000$, averaged over its replicates.
 
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering\small
 \begin{tabular}{llccccc}
 \toprule
@@ -3652,6 +4290,22 @@ $\varrho$ of the reference in the variance, for pairs of trained models at
 $n = 500$ real rows.}
 \label{tab:unequal}
 \end{table}
+
+\subsection{The Rule Beyond the Pools}\label{app:details-beyond}
+\enlargethispage{2\baselineskip}
+
+The check at $n = 8\,000$ in \cref{sec:empirical-validation} uses six cells of
+the large tables: \texttt{census-income} and \texttt{MiniBooNE} in E1 and E1r, and
+\texttt{covertype} and \texttt{higgs} in E1. References are $n$ rows drawn without
+replacement from the rows outside the pool, transformed as the pool is. Two pairs
+of generators, both fitted on the pool, are compared on each: two samples of the
+independent-columns generator T1, and T1 against the Gaussian generator T2. The
+spread of $\Dsq(X, Y_A) - \Dsq(X, Y_B)$ is its standard deviation over 30
+replicates with fresh references at $n = 500$, 1\,000, 2\,000 and 4\,000 and over
+20 at 8\,000, and the prediction for $8\,000$ is the spread at $1\,000$ divided by
+$\sqrt 8$. The observed spread was
+0.71--1.20 times the predicted one on the two E1r cells and \texttt{covertype:E1}, where the tail diagnostic
+finds fourth moments plausible, and 0.59--1.06 times it on the three others, which it flags.
 
 \clearpage
 % ==========================================================================
@@ -3687,14 +4341,13 @@ describes the decay over $\mathcal{G}$ and nothing beyond it. We report
 three observations about it rather than impose a regime: a $90\%$ interval
 for $\deff$; whether that interval contains $4$, the exponent of a
 discrete law; and whether a single exponent describes the decay at all,
-which is the specification test of \cref{sec:compare-floor}. The regime is
-called \emph{near-parametric} for $\deff < 2$, \emph{fast} for
-$2 \le \deff < 4$ and \emph{slow} for $\deff \ge 4$. A two-term model
-$\phitwo(n) \approx a n^{-1/2} + b n^{-2/d}$, natural for a product of a
-discrete and a continuous part, is fitted as a diagnostic.
-\Cref{sec:empirical-floor} reports these quantities for the benchmark
+which is the specification test of \cref{sec:compare-floor}.
+\Cref{app:law-cells} reports these quantities for the benchmark
 cells, and \cref{app:details-regimes} for 16 synthetic
-laws with discrete, mixed, clustered and heavy-tailed structure.
+laws with discrete, mixed and clustered structure. For the latter the
+results also hold the fit of a two-term model $\phitwo(n) \approx a n^{-1/2} + b
+n^{-2/d}$, natural for a product of a discrete and a continuous part; it is not
+tabulated here, and nothing rests on it.
 
 \subsection{Inverting the Floor Law}\label{sec:compare-floor}
 
@@ -3709,7 +4362,8 @@ small statistical term (\cref{sec:cert}). The inversion is sensitive to
 its inputs in a known way.
 
 \begin{prop}[Sensitivity of the prescription]\label{prop:inversion}
-Fix $f < C$ and let $n^{\dagger}$ be given by \cref{eq:requiredn}. Then
+Let $0 < f < C$ and $\deff > 0$, and let $n^{\dagger}$ be given by
+\cref{eq:requiredn}. Then
 \[
   \frac{\partial \log n^{\dagger}}{\partial \log C} \;=\; \deff,
   \qquad
@@ -3722,8 +4376,28 @@ The same relative error in $\deff$ therefore costs more the further the
 target lies beyond the fitted grid, and a point prescription conveys false
 precision. We report an interval, obtained by propagating the covariance
 of the weighted fit through \cref{eq:requiredn} with a Student-$t$
-distribution on $k-2$ degrees of freedom; its nominal level is calibrated
-on exact power laws (\cref{app:details-interval}).
+distribution on $k-2$ degrees of freedom. Write \cref{eq:floorlaw} as
+$\log f(n_i) = \beta_0 + \beta_1\log n_i$ with weights $w_i$, let
+$\hat\beta = (\log C, -1/\deff)$ be its solution, $x_i = (1, \log n_i)^\top$, and
+\[
+  \hat V \;=\; \frac{\sum_i w_i\,(\log f(n_i) - x_i^\top\hat\beta)^2}{k-2}
+  \Bigl(\sum_i w_i\,x_i x_i^\top\Bigr)^{-1} .
+\]
+With $Z$ a standard normal vector in the plane and $\chi^2_{k-2}$ an independent
+chi-square variable, the interval at level $\ell$ is bounded by the quantiles of
+order $(1 \mp \ell)/2$ of $\exp((\log f - \beta_0)/\beta_1)$ for
+$\beta = \hat\beta + \hat V^{1/2} Z\,((k-2)/\chi^2_{k-2})^{1/2}$,
+from 4\,000 draws. A draw with $\beta_1 \ge 0$ describes a floor that never falls to
+$f < C$ and counts as an infinite size, so the interval has no upper end when more than
+a share $(1 - \ell)/2$ of the draws are of this kind. To first order
+the standard error of $\log n^\dagger$ is
+$\deff\,(\hat V_{00} + 2\hat V_{01}\log n^\dagger + \hat V_{11}(\log
+n^\dagger)^2)^{1/2}$. The level is calibrated on exact power laws
+(\cref{app:details-interval}): the \emph{calibrated} $90\%$ interval is that with
+$\ell = 0.911$, whose median coverage there was $90\%$. The adjustment is used where it
+was measured, for grids of six sizes with 8 to 24 replicates, $\deff$ between
+$3.5$ and $7$ and a median coefficient of variation of the replicates between
+$0.02$ and $0.16$, and otherwise $\ell = 0.90$.
 
 \paragraph{Specification test.} The inversion is meaningful only where a
 single exponent describes the decay. We call a floor profile
@@ -3759,10 +4433,25 @@ $R^2$ is no substitute for the test.
 evidence for a single exponent. Following \citet{mayo2006}, we report for
 every admissible profile the departure the test would have detected with
 probability one half, the threshold $\delta_{50}$ of the drift between the
-exponents on the two halves of the grid. The interval of the prescription
+exponents on the two halves of the grid. The drift is a ratio, that of the larger
+exponent to the smaller, so $\delta_{50} > 1$; it only parameterises the departure, and the
+test is the quadratic one. $\delta_{50}$ is found by simulation. For a drift $\delta$ the
+alternative is the floor with the exponent $\deff\,\delta^{1/2}$ below the geometric mean
+of the grid and $\deff\,\delta^{-1/2}$ above it, continuous there and equal to the
+fitted floor, with independent normal errors on $\log f(n)$ of the bootstrap standard
+errors of the log-medians. For $\delta \in \{1.1, 1.25, 1.5, 2, 3\}$ we record how often
+the test rejects at $5\%$ in 200 such profiles, against its null from 600 profiles of the
+fitted law, and interpolate linearly in $\log\delta$ to the rate one half; $\delta_{50}$ is
+the median over eight repetitions. The interval of the prescription
 can be widened to the prescriptions of the two piecewise laws with drift
 $\delta_{50}$, which the non-rejection does not exclude; we call this the
-\emph{specification envelope}. It covers the departures that a test on the
+\emph{specification envelope}. The two laws pass through the fitted floor $\bar f
+= C\bar n^{-1/\deff}$ at the geometric mean $\bar n$ of the grid, have the exponents
+$\deff\,\delta_{50}^{1/2}$ and $\deff\,\delta_{50}^{-1/2}$ on its two sides, in
+either order, and keep the exponent of the upper side beyond the grid; their
+prescriptions are $\bar n\,(\bar f/f)^{\deff\,\delta_{50}^{\pm 1/2}}$, and the
+envelope runs from the smaller of these and the lower end of the interval to the
+larger of these and its upper end. It covers the departures that a test on the
 grid cannot exclude, but not a change of regime that begins beyond the
 grid (\cref{app:details-interval}).
 
@@ -3843,15 +4532,18 @@ $8\,000$, and, on three of them, beyond it at
 $n = 16\,384$ and $32\,768$, up to four times the largest
 fitting size (\cref{fig:prescription}). At the edge
 the fitted law predicted the floor within 1.1\% on
-five of the cells, and the calibrated $90\%$ prescription
-interval for the measured floor contained the size at which it was measured
+five of the cells, and the $90\%$ prescription
+interval for the measured floor, with the calibrated level on the three cells
+where the calibration applies and the nominal one on the others, contained the size at which it was measured
 in four of the six cases, the specification envelope
 in all of them. Beyond the grid, on \texttt{census-income:E1r} and \texttt{higgs:E1}, whose rows outside the
 pool lie no farther from its mean than 1.4 times its farthest
 row, the prediction differed from the measurement by $-$2.2\% to 0.8\% and the
-point prescription was within 10\% of the size; the calibrated
+point prescription was within 10\% of the size; the
 interval, which describes the precision of the fit, contained that size in
-none of the four cases, and the envelope in all of them. On
+none of the four cases, and the envelope in all of them. The interval is too
+narrow on data, because it leaves out the error that the sizes of a grid share when
+they are split from one pool (\cref{app:details-interval}). On
 \texttt{MiniBooNE:E1} the law failed. Rows outside its pool lie up to
 283\,917 from the pool mean, in the pool's standardised units,
 against at most 118 inside it, and a sample that contains a row
@@ -3875,7 +4567,7 @@ panel (b). (a) The law fitted on the grid (solid) and its
 extension (dashed), the floor measured on the grid (open markers) and,
 replicate by replicate, on rows outside the pool (filled markers); the
 shaded region lies beyond the grid, and the arrow marks a replicate above
-the axis, with its value. (b) The point prescription, the calibrated $90\%$
+the axis, with its value. (b) The point prescription, the $90\%$
 prescription interval and the specification envelope for the measured floor,
 in units of the size at which it was measured (dashed line); the arrow marks
 an interval far below the axis.}
@@ -4003,7 +4695,8 @@ on both grids (ratio 0.89--1.00), so the null is calibrated there;
 the rejections, 9--17\% on the grid of the study and
 20--41\% on the grid ending at $N/8$, follow a mean curvature
 of up to 1.7 null standard deviations, because the floors
-of such laws bend (\cref{sec:discussion}). On the heavy-tailed laws the
+of such laws bend: they pass from one regime of decay to another over the grid
+(\cref{sec:floor-rate}). On the heavy-tailed laws the
 null understated the spread on the grid of the study (ratio
 1.34--1.63), and the quadratic test rejected a single exponent in
 17--19\% of pools at the nominal $5\%$; on the grid ending at
@@ -4047,7 +4740,7 @@ keeps the others; the published fit was first reproduced exactly from the
 stored profile. A cell qualifies under a refit when its floor decreases,
 the quadratic test does not reject at $5\%$ and the tail diagnostic of the
 study did not flag it. The changes of the
-exponent on the qualifying cells are those of \cref{sec:empirical-floor}.
+exponent on the qualifying cells are those of \cref{app:law-conventions}.
 Qualification moved more. With equal weights \texttt{higgs:E1r} entered the
 qualifying set and \texttt{MagicTelescope:E1} and \texttt{letter:E1} left it; without the largest size
 \texttt{higgs:E1r} entered and \texttt{letter:E1} left; with the mean
@@ -4071,7 +4764,7 @@ $n = 10\,000$ and 0.53--0.54 at $n = 40\,000$,
 at every precision. With standard errors of 0.03 and 0.05 on the log
 floor, the gate admitted 82\% of the profiles; among those, the
 calibrated $90\%$ interval covered the true size in 60--74\% of
-trials at the nearer target and 26--52\% at the farther without the
+trials at the nearer target and 26--53\% at the farther without the
 envelope, and in 94--98\% and 78--96\% with it. With a
 standard error of 0.01 the gate admitted only 9.5\% of
 the profiles, and among those even the envelope covered the true size in
@@ -4080,6 +4773,58 @@ only 13\% of trials at the nearer target and
 on the grid cannot exclude; a change of regime that begins beyond the grid
 is not among them, and a precise profile makes the interval narrow without
 making the extrapolation safer.
+
+\emph{Sizes that share a pool.} In the checks above the errors at the sizes of
+the grid are independent. On data they are not: the re-splits of every size come
+from one pool, and the largest sizes, which reuse most of its rows, carry the most
+weight. To separate this from the bending of the floors, the floor laws of five laws
+were fitted twice in each of 100 trials, to the re-splits of one pool of
+4\,000 rows and to as many pairs of independent samples, on the grid from 62 to
+2\,000 with 20 replicates per size. Both fits see the same floor. The targets
+were the floors at $2\,000$, $4\,000$ and $8\,000$, measured on independent pairs.
+\Cref{tab:pools} gives the coverage of the calibrated $90\%$ interval. With independent samples
+it covered in 71--94\% of trials, below its level where the floors bend.
+With one pool it covered in 34--67\% on the two Gaussian laws, whose
+prescriptions varied between pools 2.0--4.6 times as much as the fits state over the three
+targets (the table gives the first), and in
+16--25\% on the heavy-tailed law; on the discrete and the mixed law it stayed
+within 0.08 of the independent samples. The interval describes the Monte Carlo
+error given the pool, and on continuous data that is the smaller part of its error.
+This agrees with its misses on the benchmark cells (\cref{app:law-beyond}), where the
+specification envelope covered every size but those of \texttt{MiniBooNE:E1} beyond the grid.
+
+The severity threshold behind the envelope comes from errors given the pool as well, so that its coverage has to be
+measured. On the same pools the envelope covered in 97--100\% of trials on the four laws without heavy tails, with ends
+1.18--1.61 times apart in median, against 1.03--1.35 for the interval. On the two Gaussian laws the threshold was the
+smallest value of its grid, 1.1, so the envelope is wider there than it need be. On the heavy-tailed law it covered in only 54--59\%
+of trials, and in 65--70\% of those whose profile the specification test admits, although its ends lay 2.7--8.4 times
+apart; with independent samples it covered in 99\%. A prescription should therefore be reported with the envelope,
+not with the interval alone, and with neither where the tail diagnostic flags the data: the error is then that of the pool,
+and only further rows reduce it.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccccccc}
+\toprule
+ & \multicolumn{3}{c}{one pool, interval} & \multicolumn{3}{c}{one pool, envelope} & \multicolumn{3}{c}{independent, interval} & \multicolumn{2}{c}{sd / stated} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}
+law & 2\,000 & 4\,000 & 8\,000 & 2\,000 & 4\,000 & 8\,000 & 2\,000 & 4\,000 & 8\,000 & pool & indep. \\
+\midrule
+Gaussian, $d = 4$ & 0.45 & 0.57 & 0.67 & 1.00 & 1.00 & 1.00 & 0.88 & 0.94 & 0.80 & 3.28 & 0.95 \\
+Gaussian, $d = 6$ & 0.34 & 0.50 & 0.58 & 0.97 & 1.00 & 1.00 & 0.85 & 0.80 & 0.79 & 4.56 & 1.10 \\
+four columns of five levels & 0.92 & 0.93 & 0.85 & 1.00 & 1.00 & 1.00 & 0.85 & 0.85 & 0.79 & 0.95 & 1.06 \\
+three binary, three Gaussian & 0.88 & 0.75 & 0.70 & 0.99 & 0.97 & 0.98 & 0.93 & 0.74 & 0.71 & 0.98 & 0.73 \\
+Student-$t_3$, $d = 6$ & 0.16 & 0.19 & 0.25 & 0.54 & 0.58 & 0.59 & 0.85 & 0.84 & 0.77 & 0.75 & 1.07 \\
+\bottomrule
+\end{tabular}
+\caption{Coverage of the calibrated $90\%$ prescription interval for the floors at
+$n = 2\,000$, the edge of the grid, $4\,000$ and $8\,000$, with every size of the grid
+re-split from one pool of 4\,000 rows, alone and widened to the specification envelope, and with independent
+samples (Monte Carlo standard error at most 5\%); and the standard deviation of the log prescription for $2\,000$
+across trials over the one that the fits state.}
+\label{tab:pools}
+\end{table}
 
 % ==========================================================================
 \section{What Finite Samples Allow One to Certify}\label{sec:cert}
@@ -4224,9 +4969,25 @@ draws was 1.07--1.15 times the exact distance, the
 direct data-to-sample bound 1.04--1.09 times the
 exact distance from the data, and the spectral-norm certificate
 12--120 times (\cref{app:details-ppc}). These are
-statements about the drawn points; a guarantee over all latent points still
+statements about the drawn points; a guarantee for every latent point
 needs a Lipschitz constant, and the two kinds of statement should not be
 compared as like with like.
+
+\paragraph{From the draws to the law.} A guarantee for the law $g_{\#}\Sigma$ needs none. The number
+of draws need not be $N$: for $M = KN$ the proposition applies with every observation and its encoding
+repeated $K$ times, as in \cref{sec:compare-unequal}. And $\Wtwo^2$ is convex in its second argument, while
+$g_{\#}\Sigma_M$ has the mean $g_{\#}\Sigma$ over the draws, so that, given the data,
+\[
+  \Wtwo^2(\UpsN, g_{\#}\Sigma) \;\le\; \E\,\Wtwo^2(\UpsN, g_{\#}\Sigma_M) \;\le\;
+  \E\,\frac{1}{M}\sum_{i=1}^{M} \bigl\|x_{\lceil i/K\rceil} - g(z'_{\sigma^*(i)})\bigr\|^2 ,
+\]
+with the expectation over the draws. The bound averaged over independent sets of draws thus replaces the
+empirical and the sampling term of \cref{eq:decomp} together, and leaves the error of a mean that any
+number of draws can reduce. (By itself, the sampling term is at most the floor of the decoder's law in mean square,
+by \cref{prop:bracket}.) On the six autoencoders above, the averaged bound from 20 sets of draws was 1.06--1.12
+times the best value that we have for the distance to the law, the exact mean at $K = 4$, with $K = 1$, and
+1.04--1.10 times with $K = 4$; the standard error of its square was at most 0.6\%. What a certificate for the data law still lacks is the statistical
+term.
 
 Where the exact output-space distance is affordable, an upper bound on it
 is not needed, so the case for the bound is its cost. Its cost-matrix step
@@ -4259,7 +5020,7 @@ problem this section leaves.
 \citet{schreuder2021} bound the Wasserstein distance between the data
 distribution and the distribution of a latent-generative model by sums
 that contain a statistical term, a latent transport term scaled by a
-Lipschitz constant of the decoder, and further terms; \cref{sec:cert}
+Lipschitz constant of the decoder, and further terms; \cref{sec:cert-setting}
 states each bound in its own terms. Exact computation of a network's
 Lipschitz constant is NP-hard \citep{virmaux2018}; practical certificates
 use products of layer spectral norms \citep{szegedy2014} or semidefinite
@@ -4301,7 +5062,17 @@ on the \texttt{digits} data distributed with scikit-learn
 \citep{pedregosa2011} in two architectures with three seeds each; for each
 model and two evaluation draws, the encoder means of held-out observations
 were compared with prior draws, both decoded, and the observations
-themselves with decoded prior draws.
+themselves with decoded prior draws. The 1\,797 images are standardised on a
+training split of 1\,300 and the other 497 are held out; an evaluation uses 400 of
+these and 400 prior draws. The first architecture has a latent space of
+dimension 8 and two hidden layers of 128 units in the encoder and in the decoder, the
+second one of dimension 12 and three hidden layers of 256 units; the hidden units
+are rectified linear and the output is linear. The loss is the squared error summed
+over the 64 pixels plus the Kullback--Leibler term to the standard normal prior,
+minimised by Adam with learning rate $10^{-3}$ over 150 epochs in batches of 128. The
+spectral-norm certificate is the product of the largest singular values of the
+weight matrices of the decoder, times the latent $\Wtwo$ between the two samples;
+the rectified linear units have Lipschitz constant one and add no factor.
 
 \emph{Cost.} Two fixed random decoders map $k = 16$ latent
 dimensions to $m$ outputs: a saturating one,

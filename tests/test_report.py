@@ -119,8 +119,38 @@ def test_the_default_profile_stays_within_a_quarter_of_the_pool():
 
 def test_an_exact_copy_is_invalid(reports):
     r = reports["copy"]
-    assert not r.valid
-    assert r.test.p_lo <= 0.05 or (r.leakage is not None and r.leakage.suspected)
+    assert r.valid is False and r.copying == "verbatim copies"
+    assert any("occur verbatim" in w for w in r.warnings)
+    assert "fidelity statements: no" in r.summary()
+
+
+def test_a_flag_without_copies_never_makes_a_report_invalid(reports, data):
+    """A contraction of fresh rows is closer to every reference row and copies
+    none (release 5.3.2: before, the flag alone made the report invalid)."""
+    r = reports["contracted"]
+    assert r.leakage.suspected
+    assert r.valid is not False and r.copying in ("undecided", "close, not copied")
+    assert (r.valid is None) == (r.copying == "undecided" or r.test.p_lo <= r.alpha)
+    fresh = cg.data.gaussian_copula(1200, 6, seed=99)
+    s = cg.evaluate(data, fresh, n_per_side=300, n_perm=19, n_self=2, leakage=False)
+    assert s.leakage is None and s.copying == "not tested" and s.valid is True
+
+
+def _leak(suspected, ratio, gen, held_out, n=100):
+    return cg.LeakageReport(suspected, p_value=0.001 if suspected else 0.5, dcr_frac_ratio=ratio,
+                            overlap_gen=gen, overlap_null=held_out, n_reference=n)
+
+
+def test_the_reading_of_the_copying_test():
+    assert _leak(False, 1.0, 0.0, 0.0).reading == "no sign"
+    assert _leak(True, 0.6, 0.0, 0.0).reading == "close, not copied"
+    assert _leak(True, 45.0, 0.0, 0.0).reading == "undecided"      # perturbed copies
+    assert _leak(True, 45.0, 0.5, 0.0).reading == "verbatim copies"
+    assert _leak(False, 1.5, 0.02, 0.0).reading == "verbatim copies"
+    # where held-out real rows repeat too, verbatim rows are no proof
+    assert _leak(True, 8.0, 0.5, 0.06).reading == "undecided"
+    assert _leak(False, 1.0, 0.02, 0.005).reading == "no sign"
+    assert _leak(False, 1.0, 0.0, 0.0, n=0).reading == "not tested"
 
 
 def test_a_leakage_flag_is_not_read_as_copying_by_itself():
@@ -147,7 +177,8 @@ def test_interval_is_ordered_and_brackets_the_estimate(reports):
 
 def test_report_serialises(reports):
     d = reports["fresh"].to_dict()
-    assert {"p_hi", "p_lo", "debiased_d2", "skill", "w2_interval", "valid"} <= set(d)
+    assert {"p_hi", "p_lo", "debiased_d2", "skill", "w2_interval", "valid", "copying"} <= set(d)
+    assert d["leakage"]["reading"] == d["copying"]
     assert "D^2" in reports["fresh"].summary()
 
 
@@ -164,3 +195,38 @@ def test_reference_and_fit_rows_must_be_disjoint(data):
 def test_generated_sample_must_cover_the_reference(data):
     with pytest.raises(ValueError, match="generated sample"):
         cg.evaluate(data, data[:100], n_per_side=300)
+
+
+def test_projected_gap_recovers_a_bias_proportional_to_the_correction():
+    # E D^2 = W2^2 + s g_n with s = 0.4: the gap left at the largest size is 0.6 g_n
+    phi_p, phi_q = [2.0, 1.2], [3.0, 1.1]
+    g = [np.sqrt(a * b) for a, b in zip(phi_p, phi_q)]
+    d2 = [5.0 + 0.4 * x for x in g]
+    deb = [a - b for a, b in zip(d2, g)]
+    p = cg.CorrectedProfile([100, 400], 8, "geometric", d2, phi_p, phi_q, deb, [0.1, 0.1],
+                            deb[1] - deb[0], float(np.hypot(0.1, 0.1)), 0.4)
+    assert p.projected_gap == pytest.approx(0.6 * g[1])
+    assert deb[1] + p.projected_gap == pytest.approx(5.0)
+    assert p.projected_gap_se > 0 and "projected_gap" in p.to_dict()
+    p.phi2_p = [1.2, 1.2]
+    p.phi2_q = [1.1, 1.1]
+    assert np.isnan(p.projected_gap)
+
+
+def test_a_generator_that_lost_directions_is_sent_to_the_plugin_test():
+    g = np.random.default_rng(5)
+    X = g.normal(size=(1600, 6))
+    keep = np.array([1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+    r = cg.evaluate(X, lambda n, rng: rng.normal(size=(n, 6)) * keep, n_per_side=300, n_perm=19,
+                    leakage=False, standardize=False, seed=1)
+    assert any("plug-in test" in w for w in r.warnings)
+
+
+def test_the_lower_end_of_the_interval_carries_the_error_of_the_floors():
+    g = np.random.default_rng(6)
+    X = g.normal(size=(1200, 3))
+    r = cg.evaluate(X, lambda n, rng: 6.0 + rng.normal(size=(n, 3)), n_per_side=200, n_perm=19,
+                    leakage=False, standardize=False, seed=1)
+    z = 1.959963984540054
+    plain = (np.sqrt(r.d2 - z * r.sd_d2) - np.sqrt(r.floor2_real) - np.sqrt(r.floor2_gen))
+    assert 0 < r.w2_interval[0] < plain and plain - r.w2_interval[0] < 0.2 * plain

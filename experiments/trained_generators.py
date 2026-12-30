@@ -65,6 +65,10 @@ Analysis  (1) Pairs of trained models (190 per cell): the paired difference
           training-to-sampling ratios on the scale of the total sampling
           variance; and the pilot's spread against the observed one by cell
           and pair of classes. Every field of release 5.0.0 is unchanged.
+          (6) Changed in release 5.3.1: the training variance is that of the
+          debiased distance, which a comparison uses, and no longer that of
+          D^2, whose level also moves with the floor of each model; the noise
+          of the floors is taken out, and the old values are kept as `raw`.
 
     python experiments/trained_generators.py [--workers K] [--analyse]
 
@@ -306,6 +310,31 @@ def anova_two_way(Y):
             "F": float(F), "p_no_training_variance": float(f_dist.sf(F, df1, df2))}
 
 
+def anova_debiased(Y, corr, corr_se):
+    """anova_two_way on the scale of a comparison, the debiased distance
+    (release 5.3.1): the correction of every model, sqrt(phi2_P phi2_Q), is
+    subtracted, and the variance that the estimated floors add between the seeds
+    is taken out of the training variance and of its interval. The result for
+    the raw distance is kept under `raw`."""
+    raw = anova_two_way(Y)
+    R, S = Y.shape
+    err, samp = raw["var_err"], raw["var_ref"] + raw["var_err"]
+    noise = float(np.mean(np.square(corr_se)))
+    ms_seed = R * float(np.var(Y.mean(0) - corr, ddof=1))
+    df1, df2 = S - 1, (S - 1) * (R - 1)
+    F = ms_seed / err
+    var_train = max((ms_seed - err) / R - noise, 0.0)
+
+    def bound(p):
+        return max((F / f_dist.ppf(p, df1, df2) - 1) / R * err - noise, 0.0) / samp
+    return {"var_train": float(var_train), "var_ref": raw["var_ref"], "var_err": err,
+            "train_over_sampling": float(var_train / samp),
+            "train_over_sampling_ci90": [float(bound(0.95)), float(bound(0.05))],
+            "floor_noise": noise, "df_seed": int(df1), "df_err": int(df2),
+            "raw": {k: raw[k] for k in ("var_train", "train_over_sampling",
+                                        "train_over_sampling_ci90")}}
+
+
 def analyse(raw, cells, selection):
     out = {"_definition": ("validation of the design step on trained tabular generators: "
                            "predicted against observed spread, size and power of paired "
@@ -359,6 +388,9 @@ def analyse(raw, cells, selection):
             phi2Q = np.array([v.mean() for v in selfq])
             corr = np.sqrt(phi2P * phi2Q)
             se_P = floor[n]["se_phi2"]
+            corr_se = np.array([0.5 * np.sqrt(phi2P / phi2Q[j])
+                                * selfq[j].std(ddof=1) / np.sqrt(selfq[j].size)
+                                for j in range(len(MODELS))])
             for j, (g, s) in enumerate(MODELS):
                 if n == N_GRID[0]:
                     cell["models"].append({"gen": g, "seed": s, "by_n": {}})
@@ -434,7 +466,10 @@ def analyse(raw, cells, selection):
             pool_rows["size_blocks"] += [(tag, n, int(k)) for k in rej_ident]
             for g in G.GENERATORS:
                 idx = [j for j, (gg, _) in enumerate(MODELS) if gg == g]
-                cell["classes"].setdefault(g, {})[str(n)] = anova_two_way(D2[:, idx])
+                cell["classes"].setdefault(g, {})[str(n)] = (
+                    anova_debiased(D2[:, idx], corr[idx], corr_se[idx])
+                    if len({ms_groups[j][0] for j in idx}) > 1 else
+                    anova_debiased(D2[:, idx], corr[idx], 0.0 * corr_se[idx]))
         # class comparisons from one training run each
         top = str(N_GRID[-1])
         comp = []

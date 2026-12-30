@@ -17,10 +17,13 @@ Testing a generator against data
                                     set of known diameter
   leakage_test                      exact rank test for copied rows
 Comparing generators
-  paired_pilot, required_n_for_difference
+  paired_pilot, required_n_for_difference, required_n_for_study
                                     variance-based sample-size rule
   w2_squared_multiple, real_rows_saving
                                     several generated rows per real row
+  paired_correction_se, required_runs
+                                    the error of the estimated correction, and
+                                    the training runs a difference takes
 Reporting
   evaluate                          permutation test, debiased squared-scale
                                     score against T0/T1/T2, interval for
@@ -57,10 +60,12 @@ from .inference import (PermutationResult, boundary_sd, bounded_equivalence_test
                         equivalence_test, minimum_detectable_shift,
                         minimum_establishable_margin, observed_sd, permutation_test,
                         plugin_upper_bound, same_law_test)
-from .comparison import (PairedPilot, mdd_at, paired_pilot, real_rows_saving,
-                         required_n_for_difference, t1_sampler,
+from .comparison import (PairedPilot, mdd_at, paired_correction_se, paired_pilot,
+                         real_rows_saving, required_n_for_difference,
+                         required_n_for_study, required_runs, t1_sampler,
                          tail_diagnostic)
-from .leakage import LeakageReport, leakage_check, leakage_test
+from .leakage import (HoldoutReport, LeakageReport, holdout_test, leakage_check,
+                      leakage_test)
 from .floor import FloorReport, resolution_floor
 from .design import (DISCRETE_RATE_EXPONENT, GATE_POWER_GRID_6PT,
                      GATE_REJECTION_ON_SMOOTH_LAWS, GATE_SIZE_6PT,
@@ -82,7 +87,7 @@ from .report import (COMPLEXITY_FLAG, SCALE_FLAG, CorrectedProfile,
                      evaluate, leakage_reading, total_variance)
 from . import data
 
-__version__ = "5.2.1"
+__version__ = "5.3.3"
 __all__ = [
     "DISCREPANCIES", "FLOOR_IS_POSITIVE", "DIMENSION_GOVERNED_RATE",
     "w2_exact", "w2_distance", "w2_squared", "w2_squared_multiple", "w2_duals",
@@ -100,9 +105,10 @@ __all__ = [
     "plugin_upper_bound", "cantelli_upper_bound", "bounded_margin", "bounded_upper_bound",
     "bounded_equivalence_test",
     "PairedPilot", "paired_pilot", "mdd_at", "required_n_for_difference",
-    "real_rows_saving",
+    "real_rows_saving", "paired_correction_se", "required_n_for_study",
+    "required_runs",
     "t1_sampler", "tail_diagnostic",
-    "LeakageReport", "leakage_test", "leakage_check",
+    "LeakageReport", "leakage_test", "leakage_check", "HoldoutReport", "holdout_test",
     "FloorReport", "resolution_floor",
     "FloorLaw", "fit_floor_law", "floor_law_from_profile", "required_n",
     "resolvable_effect", "power_curve",

@@ -16,7 +16,12 @@ runs   For every pair of generator classes of the trained-generator study, the
        n = 4000 when every run is evaluated once,
        R = (z_{0.975} + z_{0.80})^2 (v_train,A + v_train,B + Var) / Delta^2,
        Var the sampling variance of the paired difference; and the same with
-       unlimited rows (Var = 0). The observed difference stands for the target
+       unlimited rows (Var = 0). `runs_t` counts the runs with t quantiles on
+       R - 1 degrees of freedom (certgen.required_runs), which the normal ones
+       understate when R is small. Both need a fresh reference per run;
+       `runs_one_reference` evaluates all runs on one, whose part of Var, the
+       share of the reference in the potentials, does not average out (none when
+       no number of runs suffices). The observed difference stands for the target
        difference, so the numbers illustrate the rule.
 pairs  The factor by which the rows grow when all K (K - 1) / 2 comparisons of
        K generators are made at family-wise level 0.05 by Bonferroni's
@@ -31,6 +36,8 @@ from __future__ import annotations
 import _artifacts as art
 import numpy as np
 from scipy.stats import norm
+
+import certgen as cg
 
 FRACTIONS = (0.5, 0.25, 0.1)
 ALPHA, POWER = 0.05, 0.80
@@ -73,10 +80,24 @@ def runs_section():
         for c in t["cells"][tag]["class_comparisons"]:
             b, d = c["by_n"][top], c["delta_debiased_at_top"]
             v_tr, v_s = b["var_training_pair"], b["var_sampling_pair"]
+            seeds = [m["gen"] for m in t["cells"][tag]["models"]]
+            share = float(np.mean([p["reference_share"] for p in t["cells"][tag]["pairs"]
+                                   if p["n"] == int(top)
+                                   and {seeds[p["a"]], seeds[p["b"]]} == set(c["classes"])]))
+            one = cg.required_runs(d, v_tr + (1 - share) * v_s, ALPHA, POWER,
+                                   reference_variance=share * v_s)
             out.append({"cell": tag, "classes": c["classes"], "delta": d,
                         "resolved_by_single_runs": b["resolvable_single_run"],
                         "runs": float(MULT ** 2 * (v_tr + v_s) / d ** 2),
-                        "runs_unlimited_rows": float(MULT ** 2 * v_tr / d ** 2)})
+                        "runs_unlimited_rows": float(MULT ** 2 * v_tr / d ** 2),
+                        # with t quantiles on R - 1 degrees of freedom, the R
+                        # paired differences being what the variance is
+                        # estimated from; and with one reference for all runs
+                        "runs_t": cg.required_runs(d, v_tr + v_s, ALPHA, POWER),
+                        "runs_t_unlimited_rows": cg.required_runs(d, v_tr, ALPHA, POWER)
+                        if v_tr > 0 else 2,
+                        "reference_share": share, "runs_one_reference": one
+                        if np.isfinite(one) else None})
     return out
 
 

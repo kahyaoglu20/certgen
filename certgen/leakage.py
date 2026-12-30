@@ -20,6 +20,15 @@ separate by effect size: copying creates near-duplicates. The report gives
 the near-duplicate ratio (the share of generated rows closer to A than the 1%
 quantile of the held-out DCRs, over 1%) and the verbatim overlap, which
 certgen.evaluate reads together with the generator's scale ratio.
+`LeakageReport.reading` states what these numbers establish: a flag alone
+never means copying, and only verbatim copies in a table whose held-out real
+rows hardly repeat are taken for proof of it.
+
+`holdout_test` removes the confound where as many real rows that the generator
+never saw are at hand. It counts the generated rows whose nearest real row is a
+training row. A generator that learned nothing from its particular training rows
+is as close to one set as to the other whatever its law, concentrated or not, so
+the labels of the real rows can be permuted and the test is exact.
 
 Two limits apply to any test of this kind: a copier that perturbs every
 copied record by a large enough amount escapes it, and when the sample
@@ -36,11 +45,23 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.stats import rankdata
 
-__all__ = ["LeakageReport", "leakage_check", "leakage_test", "DCR_QUANTILE",
-           "MIN_NULL_N"]
+__all__ = ["HoldoutReport", "LeakageReport", "holdout_test", "leakage_check",
+           "leakage_test", "DCR_QUANTILE", "MIN_NULL_N", "READINGS", "VERBATIM_SHARE"]
 
 DCR_QUANTILE = 0.01      # near-duplicate = below this quantile of the held-out DCR
 MIN_NULL_N = 32          # below this the held-out half is too small to compare
+VERBATIM_SHARE = 0.01    # share of verbatim rows that separates copies from repeats
+
+READINGS = {
+    "not tested": "the copying test was not run",
+    "no sign": "neither a flag of the rank test nor verbatim copies",
+    "close, not copied": "flagged, but near-duplicates are not in excess, which copying "
+                         "would produce",
+    "undecided": "flagged with an excess of near-duplicates, which copying produces and "
+                 "concentration can produce too; inspect the closest rows",
+    "verbatim copies": "generated rows repeat reference rows, which held-out real rows "
+                       "hardly do",
+}
 
 
 @dataclass
@@ -48,7 +69,9 @@ class LeakageReport:
     """Result of `leakage_test`.
 
     `p_value` is the exact one-sided permutation p-value of the rank-sum of
-    the generated DCRs; `suspected` is p_value <= alpha.
+    the generated DCRs; `suspected` is p_value <= alpha: the generated rows are
+    closer to the reference than held-out rows are, which copying and
+    concentration both produce. `reading` says what the report establishes.
     """
     suspected: bool
     p_value: float = float("nan")
@@ -70,9 +93,30 @@ class LeakageReport:
     reasons: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
 
+    @property
+    def reading(self) -> str:
+        """What the report establishes: one of the keys of READINGS.
+
+        Verbatim copies are proof only where real rows do not repeat by
+        themselves, so they count when at least VERBATIM_SHARE of the generated
+        rows occur in the reference while at most that share of the held-out rows
+        does, and at least ten times as often. Otherwise a flag is `undecided`
+        when near-duplicates are in excess, and `close, not copied` when they are
+        not.
+        """
+        if self.n_reference == 0:
+            return "not tested"
+        og, on = self.overlap_gen, self.overlap_null
+        if (np.isfinite(og) and np.isfinite(on) and on <= VERBATIM_SHARE
+                and og >= max(VERBATIM_SHARE, 10.0 * on)):
+            return "verbatim copies"
+        if not self.suspected:
+            return "no sign"
+        return "undecided" if self.dcr_frac_ratio > 1.0 else "close, not copied"
+
     def to_dict(self) -> dict:
         return {k: getattr(self, k) for k in
-                ("suspected", "p_value", "alpha", "n_perm", "p_value_global",
+                ("reading", "suspected", "p_value", "alpha", "n_perm", "p_value_global",
                  "p_value_cells", "n_cells", "median_dcr_gen",
                  "median_dcr_null", "dcr_median_ratio", "frac_close_gen",
                  "frac_close_null", "dcr_frac_ratio", "overlap_gen",
@@ -88,7 +132,8 @@ class LeakageReport:
              f"  frac close  gen={self.frac_close_gen:.3%}  "
              f"held-out={self.frac_close_null:.3%}",
              f"  verbatim    gen={self.overlap_gen:.3%}  "
-             f"held-out={self.overlap_null:.3%}"]
+             f"held-out={self.overlap_null:.3%}",
+             f"  reading     {self.reading}: {READINGS[self.reading]}"]
         L += [f"  [!] {r}" for r in self.reasons]
         L += [f"  [?] {w}" for w in self.warnings]
         return "\n".join(L)
@@ -238,6 +283,69 @@ def leakage_test(X_reference_pool: np.ndarray, X_gen: np.ndarray, seed: int = 0,
         overlap_gen=og, overlap_null=on,
         overlap_ratio=og / on if (np.isfinite(on) and on > 0) else float("nan"),
         n_reference=int(len(A)), reasons=reasons, warnings=warn)
+
+
+@dataclass
+class HoldoutReport:
+    """Result of `holdout_test`.
+
+    `share` is the share of generated rows whose nearest real row is a training
+    row, `expected` its mean when the generator learned nothing from the
+    particular rows, and `p_value` the exact one-sided permutation p-value.
+    `copied_equivalent` is the share of exact copies that would give this value
+    if the other rows were independent of the training rows.
+    """
+    share: float
+    expected: float
+    p_value: float
+    copied_equivalent: float
+    n_train: int
+    n_holdout: int
+    n_generated: int
+    n_perm: int
+
+    def to_dict(self) -> dict:
+        return {k: getattr(self, k) for k in self.__dataclass_fields__}
+
+
+def holdout_test(X_train: np.ndarray, X_holdout: np.ndarray, X_gen: np.ndarray,
+                 seed: int = 0, n_perm: int = 999) -> HoldoutReport:
+    """Exact test of whether generated rows lie closer to the training rows than
+    to real rows that the generator never saw.
+
+    The statistic is the share of generated rows whose nearest row in the union
+    of both real sets is a training row; a row at the same distance from several
+    counts in equal parts. Under the hypothesis that, given the generated rows,
+    the training and the held-out rows are exchangeable, every relabelling of the
+    real rows is equally likely, which gives the p-value. The hypothesis says that
+    the generator does not depend on which rows it was trained on. It holds for
+    every law of the generated rows, so that concentration, which `leakage_test`
+    flags as well, does not matter here. Any fitted generator depends on its rows
+    a little, and with enough generated rows the test sees it: read
+    `copied_equivalent` with the p-value.
+
+    Both real sets must come from one law, and no row of X_holdout may have been
+    used in training.
+    """
+    A, H, G = (np.asarray(v, float) for v in (X_train, X_holdout, X_gen))
+    if min(len(A), len(H)) < MIN_NULL_N or len(G) < 1:
+        raise ValueError(f"need at least {MIN_NULL_N} training and held-out rows, "
+                         f"and a generated row (got {len(A)}, {len(H)}, {len(G)})")
+    tree = cKDTree(np.vstack([A, H]))
+    d = tree.query(G, k=1)[0]
+    weight = np.zeros(len(A) + len(H))
+    for near in tree.query_ball_point(G, d * (1.0 + 1e-9) + 1e-12):
+        weight[near] += 1.0 / len(near)
+    rng = np.random.default_rng(seed)
+    n, m = len(A), len(G)
+    obs = weight[:n].sum()
+    null = np.array([rng.permutation(weight)[:n].sum() for _ in range(n_perm)])
+    share, expected = float(obs / m), float(n / len(weight))
+    return HoldoutReport(
+        share=share, expected=expected,
+        p_value=float((1 + (null >= obs - 1e-9 * m).sum()) / (n_perm + 1)),
+        copied_equivalent=float(max((share - expected) / (1.0 - expected), 0.0)),
+        n_train=n, n_holdout=len(H), n_generated=m, n_perm=int(n_perm))
 
 
 def leakage_check(X_real: np.ndarray, X_gen: np.ndarray, seed: int = 0,

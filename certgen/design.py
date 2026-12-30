@@ -359,8 +359,18 @@ class FloorLaw:
         multivariate t distribution with k - 2 degrees of freedom centred at
         the estimate, mapped to (C, d) = (e^intercept, -1/slope), and the
         prescription n = (C/t)^d is evaluated for each draw; the interval is
-        a pair of quantiles. This is the precision of the fit, not the
-        accuracy of the extrapolation: it assumes the single power law.
+        a pair of quantiles. A draw whose slope is not negative describes a floor
+        that never falls to the target, and counts as an unbounded size (up to
+        release 5.3.0 such draws were left out, which could cut the upper end). This is the precision of the fit, not the
+        accuracy of the extrapolation: it assumes the single power law. It is
+        also the precision given the pool. The sizes of a grid split from one
+        pool share its error, which the residuals of the fit do not show: over
+        independent pools the calibrated 90% interval covered in 34 to 67% of
+        trials on Gaussian laws and in 16 to 25% on a heavy-tailed one, against
+        71 to 94% with independent samples (results/prescription_pools.json).
+        Report it with the specification envelope, which covered in 97 to 100% of the
+        same pools on four laws without heavy tails, but in 54 to 59% on the
+        heavy-tailed one (results/envelope_pools.json): there neither is reliable.
 
         With `specification_drift` (for example the severity threshold
         drift_50 of `severity_panel`), the interval is widened to the
@@ -384,11 +394,18 @@ class FloorLaw:
         draws = beta + (z @ L.T) / np.sqrt(u / nu)[:, None]
         slopes, intercepts = draws[:, 0], draws[:, 1]
         ok_mask = slopes < 0
-        d_draws = -1.0 / slopes[ok_mask]
-        C_draws = np.exp(intercepts[ok_mask])
+        d_draws = np.full(n_mc, np.inf)
+        d_draws[ok_mask] = -1.0 / slopes[ok_mask]
+        n_draws = np.full(n_mc, np.inf)
         with np.errstate(over="ignore", invalid="ignore"):
-            n_draws = np.power(C_draws / target_floor, d_draws)
+            n_draws[ok_mask] = np.power(np.exp(intercepts[ok_mask]) / target_floor,
+                                        d_draws[ok_mask])
         n_draws = np.where(np.isfinite(n_draws), n_draws, np.inf)
+
+        def quantile(x, p):
+            # an order statistic where the interpolation would meet infinity
+            top = float(np.quantile(x, p, method="higher"))
+            return float(np.quantile(x, p)) if np.isfinite(top) else top
 
         level_requested = float(level)
         cvs = (np.asarray(self.stds, float)
@@ -410,12 +427,12 @@ class FloorLaw:
         q = (1.0 - level) / 2.0
         out = {
             "n_point": required_n(self, target_floor),
-            "n_lo": float(np.quantile(n_draws, q)),
-            "n_med": float(np.quantile(n_draws, 0.5)),
-            "n_hi": float(np.quantile(n_draws, 1.0 - q)),
-            "d_lo": float(np.quantile(d_draws, q)),
-            "d_hi": float(np.quantile(d_draws, 1.0 - q)),
-            "discard_fraction": float(1.0 - ok_mask.mean()),
+            "n_lo": quantile(n_draws, q),
+            "n_med": quantile(n_draws, 0.5),
+            "n_hi": quantile(n_draws, 1.0 - q),
+            "d_lo": quantile(d_draws, q),
+            "d_hi": quantile(d_draws, 1.0 - q),
+            "unbounded_fraction": float(1.0 - ok_mask.mean()),
             "ok": bool(self.single_exponent_ok),
             "target_floor": float(target_floor),
             "n_mc": int(n_mc), "level": float(level),
@@ -443,7 +460,8 @@ class FloorLaw:
     def severity(self, drift_boot: int = 400, trials: int = 200,
                  seed: int = 0) -> dict:
         """Which departures from a single exponent the specification test
-        detects (the test of `spec_test`: drift ratio or quadratic term).
+        detects (the test of `spec_test`: drift ratio or, by default, the
+        quadratic term; the drift only parameterises the alternative).
 
         The alternative for a drift factor delta is a piecewise power law,
         continuous at the geometric midpoint of the grid, with exponents

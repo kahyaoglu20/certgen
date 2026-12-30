@@ -165,7 +165,7 @@ def plan_pullback_direct(X_data: np.ndarray, Z_data: np.ndarray,
                          decode: Callable[[np.ndarray], np.ndarray],
                          compute_exact: bool = True,
                          output_weight: float = 1.0) -> PPCReport:
-    """Upper bound on W2(Ups_N, g#Sigma'_N) between N observations and N
+    """Upper bound on W2(Ups_N, g#Sigma'_M) between N observations and M = K N
     decoded prior draws, without a Lipschitz constant.
 
     Z_data are latent codes of the observations X_data (for example encoder
@@ -175,13 +175,21 @@ def plan_pullback_direct(X_data: np.ndarray, Z_data: np.ndarray,
 
         W2(Ups_N, g#Sigma'_N)^2 <= (1/N) sum_i ||x_i - g(z'_sigma(i))||^2,
 
-    and no reconstruction term enters. With `compute_exact` the output-space
+    and no reconstruction term enters. With K draws per observation every
+    observation and its code enter K times. With `compute_exact` the output-space
     assignment is solved as well, to measure the tightness.
+
+    W2^2 is convex in its second argument, and the law of the decoder is the mean
+    of the empirical measures of its draws. The mean of the squared bound over
+    fresh draws therefore bounds W2(Ups_N, g#Sigma)^2 for the law itself, which
+    leaves no sampling term and needs no Lipschitz constant either.
     """
     X = np.asarray(X_data, float).reshape(len(X_data), -1)
     Zd, Zg = np.asarray(Z_data, float), np.asarray(Z_gen, float)
-    if not (len(X) == len(Zd) == len(Zg)):
-        raise ValueError("X_data, Z_data and Z_gen must have the same length")
+    if len(X) != len(Zd) or len(X) == 0 or len(Zg) == 0 or len(Zg) % len(X):
+        raise ValueError("X_data and Z_data must have the same length, and the "
+                         "length of Z_gen must be a multiple of it")
+    X, Zd = (np.repeat(v, len(Zg) // len(v), axis=0) for v in (X, Zd))
     n = len(X)
     C = cdist(Zd, Zg, "sqeuclidean")
     i, j = linear_sum_assignment(C)

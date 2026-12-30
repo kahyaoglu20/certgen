@@ -5,8 +5,8 @@
    "inputs": {
     "resolution_atlas.json": "3c35da7328bed97ab55eedb40fe4a25b87068b4de0cbc4836208de7de5bc6206",
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
-    "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891",
-    "trained_generators_more.json": "59bada2cb680adcd8ae3b0c46e74675f69c2d0cf7d3cebab4785908082689acb"
+    "trained_generators.json": "df1a6ff6d13bf11bcf1eab65ebd764a6f80b60ebcd150dca2946af6d801983ea",
+    "trained_generators_more.json": "d14a4596f5591749406f0d23c6738f29287efdefe84b95c95d0a24e62f8361e5"
    }
   },
   "fig_affine.pdf": {
@@ -43,7 +43,7 @@
   },
   "fig_rows_needed.pdf": {
    "inputs": {
-    "rows_needed.json": "0a3b07151c97b021a33487b1f33bc5d70f8889b8575d25134e4d7c4930689499",
+    "rows_needed.json": "60a326531d25b3c6af55956e85c7531400ffea5f4d7d364fc2dc47661a208189",
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626",
     "benchmark_sources.json": "d77825f433a976ecb35677009d9610caa393e64bee20aad41e349af65c9f7245",
     "resolution_atlas.json": "3c35da7328bed97ab55eedb40fe4a25b87068b4de0cbc4836208de7de5bc6206"
@@ -51,17 +51,17 @@
   },
   "fig_trained_generators.pdf": {
    "inputs": {
-    "trained_generators.json": "e0cbdcb55a11d2b5ccc476f18670759d76d7535f2ab0bbb6d7d0f0258a277891"
+    "trained_generators.json": "df1a6ff6d13bf11bcf1eab65ebd764a6f80b60ebcd150dca2946af6d801983ea"
    }
   },
   "fig_two_steps.pdf": {
    "inputs": {
-    "trained_generators_more.json": "59bada2cb680adcd8ae3b0c46e74675f69c2d0cf7d3cebab4785908082689acb"
+    "trained_generators_more.json": "d14a4596f5591749406f0d23c6738f29287efdefe84b95c95d0a24e62f8361e5"
    }
   },
   "fig_prescription.pdf": {
    "inputs": {
-    "prescription_validation.json": "273e0516d3137427bf8999e7e274ef9d6d1d9d2a0c72f001fafd26be3373b9fa",
+    "prescription_validation.json": "3429e324372420aefe51a9504a3ae94e5ccd4cdc2cdf3d404f6d2e4c43b6922e",
     "benchmark_floor_laws.json": "0b02070ac8b4b05dd3c4d77bae8bed252df93ca299980c5a06c0ce4e71e2f626"
    }
   },

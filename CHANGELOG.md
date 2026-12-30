@@ -1,5 +1,210 @@
 # Changelog
 
+## 5.3.3 — 2026-12-30
+
+A third review, of the manuscript of 5.3.2, checked point by point.
+
+### Corrections
+
+- **The paired test under heavy tails.** Its level had been checked on identical copies
+  only. Between two different generators at equal distance it rejects a true null in
+  27 to 31% of trials on `electricity:E1`, because most samples miss the few rows that
+  carry the mean difference. In normal scores the level holds (Section 5.2).
+- **Training on new data.** Section 8.2 left out the diffusion model when it reported the
+  variance between training splits. At n = 4000 that model's training variance is 0.41
+  to 0.49 times the sampling variance on new training rows, against 0.04 from the seed
+  alone; for the mixture it is 0.74 to 1.27 against 0.26 to 0.33.
+- **The specification envelope** was recommended without its coverage under one pool. It
+  covers in 97 to 100% of trials on four laws, but in 54 to 59% on a heavy-tailed one
+  (Appendix C.7).
+- **Copying.** The copying test had not been run on the training rows of the trained
+  generators. No model copies rows verbatim, but the diffusion model lies measurably
+  closer to its training rows than to unseen ones (Section 8.3).
+- **Certificates.** A guarantee for the law of a decoder needs no Lipschitz constant, as
+  the text had said: averaging the plan-pullback bound over draws gives one (Appendix D.3).
+- **The tail diagnostic** took the indicators of rare categories for heavy tails. Three
+  cells were flagged for them alone; no qualifying cell changes.
+- Where optimal potentials are not unique, the standard error of the paired test is too
+  large and not too small: a proof (Appendix A) and a measurement (Section 5.2).
+- "Generated rows are free" now says what they cost in computing time, and the protocol
+  states the replicate counts, the treatment of the floors' noise and of the finite pool.
+
+### Library
+
+- **`holdout_test`** (new): an exact test of whether generated rows lie closer to the
+  training rows than to as many real rows that the generator never saw. Unlike
+  `leakage_test` it does not react to a generator that is only too concentrated.
+- **`tail_diagnostic`** judges the numeric columns only and counts the indicators of
+  rare categories apart (`rare_categories`); `numeric` names the numeric columns, and
+  `numeric="all"` is the former definition.
+- **`plan_pullback_direct`** accepts K prior draws per observation.
+- **`tools/reproduce.py`**: `--merge LOG` (new) updates some entries of a complete log. A
+  script that fails is run once more, and a run with failures keeps its copy and the output
+  of the failed scripts, which the full run of 5.3.2 lost. Experiments that train networks no
+  longer run beside each other or beside the one with the largest cost matrices. `--fresh`
+  with `--only` drops only what the chosen scripts store, and a zero with rounding error no
+  longer counts as a difference.
+
+### Experiments
+
+- New: `pilot_reuse_laws.py`, `envelope_pools.py`, `copying_trained.py`,
+  `training_split_large.py`, `level_heavy_tails.py`, `dual_uniqueness.py`,
+  `tail_columns.py`, `plan_pullback_law.py` and `multiple_cost.py`. The artifacts of 5.3.2 are unchanged.
+
+## 5.3.2 — 2026-12-29
+
+Three corrections to the software and its records. No conclusion of the
+manuscript changes.
+
+### Corrections
+
+- **`EvaluationReport.valid`** was false whenever the copying test flagged the
+  sample, although a generator that is only more concentrated than the data is
+  flagged as well and the manuscript never reads a flag by itself. It is now
+  false only when generated rows are verbatim copies of real rows in a table
+  whose held-out rows hardly repeat, `None` (undecided) when a flag comes with an
+  excess of near-duplicates or the sample is closer to the reference than
+  exchangeable splits, and true otherwise.
+- **The sampler of the diffusion models** uses the variance of the forward
+  posterior at 100 respaced steps, which loses spread by itself. The manuscript
+  now says so and measures it (Section 8.2, Appendix B.8). With the larger variance
+  the scale ratio rises from 0.84-0.85 to 0.88-0.94, and on `adult:E1` the
+  diffusion model overtakes the mixture and the copula, two comparisons that
+  the study leaves open. No resolved comparison changes, and neither do the
+  models and their stored results.
+- **`tools/reproduce.py --fresh`** reused the trained models and the measurements
+  of the second study of trained generators. It now drops them. The manuscript said
+  that the script records the hardware, and now it does.
+
+### Library
+
+- **`EvaluationReport.copying`** and **`LeakageReport.reading`** (new): what the
+  copying test establishes, one of `certgen.leakage.READINGS`.
+- **`python -m certgen evaluate --no-leakage`** (new) skips the copying test.
+
+### Experiments
+
+- New: `sampler_variance.py`.
+- `leakage_test.py` records the share of trials with each reading and gains
+  generators that repeat frequent categories; its other rows are reproduced
+  exactly.
+- The reproduction log is a complete run from scratch, with the reason for every
+  artifact that no run regenerates; earlier logs were of a quick run.
+  `tools/reproduce.py --work DIR` resumes an interrupted run.
+
+## 5.3.1 — 2026-12-29
+
+A second review, of the manuscript of 5.3.0, checked point by point.
+
+### Corrections
+
+- **Training variance.** It was measured on the squared distance, but a
+  comparison uses the debiased distance, and a retrained generator changes its
+  floor as well. On the debiased scale the largest ratio to the sampling
+  variance is 3.9 and not 13.3; Section 8.2, Figure 10 (b), Table 10 and the
+  abstract are recomputed. The old values are kept in the results as `raw`.
+- **Training runs.** R runs of two procedures on R references give R paired
+  differences, so the t test has R - 1 degrees of freedom and not 2 (R - 1).
+  The formula also needs a fresh reference for every run; with one reference for
+  all runs, no number of them resolves the comparisons left open (Section 8.2).
+- **Equivalence margins.** The margins quoted under Table 3 come from a formula
+  with the spread at the boundary, which the text now states in place of a
+  simpler one that does not give them. Their power is measured.
+- **Prescription interval.** Draws whose floor never falls to the target were
+  left out; they now count as an unbounded size.
+
+### Library
+
+- **`required_runs`**: R - 1 degrees of freedom; `reference_variance` for runs
+  that share one reference.
+- **`required_n_for_study`** (new): one size for a study, from the comparison
+  that needs the most rows.
+- **`required_n_interval`**: `unbounded_fraction` replaces `discard_fraction`.
+
+### Manuscript
+
+- Section 5.2 says what the normal rule costs where optimal potentials are not
+  unique; Section 5.1 when unequal residual biases reverse an order, and where
+  the projected gap fails.
+- Section 4.3 gives the reason for the two-term standard error, checks it on
+  every boundary law and adds the computable bound of Theorem 1 (ii) to Table 3.
+- Table 7 reports the outcome near the threshold for the pilot on the trained
+  models cell by cell, and the text keeps the second study apart from the first.
+- Section 8.3 says how to run that pilot: its rows, their reuse, and one size
+  for several comparisons.
+- Appendix C.2 gives the algorithm of the severity threshold.
+
+### Experiments
+
+- New: `potential_choice.py` and `pilot_reuse.py`.
+- `equivalence_test.py`, `training_split.py`, `power_decomposition.py` and
+  `rows_needed.py` are extended; `interval_coverage.py` and
+  `prescription_pools.py` are rerun with the corrected interval.
+
+## 5.3.0 — 2026-12-29
+
+A review of the manuscript was checked point by point against the code and the
+stored results. One claim was wrong in practice and is withdrawn: that the
+debiased equivalence test held its level outside its guarantee. It does not for
+generators that have lost directions of the data. The other changes add the
+measurements the review asked for, correct one formula and complete the
+descriptions. No earlier measurement changed.
+
+### Corrections
+
+- **Equivalence.** At the boundary the debiased test accepted generators that
+  had collapsed onto fewer dimensions in 33 to 100% of trials, against a
+  nominal 5%, and the diagnostics of the report miss a mild collapse. A claim
+  of equivalence now rests on the plug-in test or on the upper confidence
+  bound (Section 4.3, Table 3, Figure 7).
+- **Theorem 2.** Off the scalar-affine family the two corrections for unequal
+  sizes differ by the square root of the ratio of the relative floor to the
+  scale ratio, not by the ratio.
+- **Table 7.** The errors of the predicted power are taken over the sizes above
+  500 only, where the replicates are independent of the pilot's; the caption
+  said over all sizes.
+- **Prescription interval.** Its 90% level was checked with independent errors
+  only. With every size of the grid split from one pool, as on data, it covered
+  in 34 to 67% of trials on Gaussian laws and in 16 to 25% on a heavy-tailed
+  one (Appendix C.7); it is to be reported with the specification envelope. The
+  level adjustment, moreover, applies to three of the six cells of Appendix
+  C.4, not to all six.
+- **Training variance.** One stray run of five makes most of the largest values
+  of the autoencoder on `letter` and `adult`; ten further seeds and ten new
+  training splits are reported beside them (Section 8.2, Appendix B.8).
+- Two cross-references of Appendix C.6 pointed to the wrong section.
+
+### Library
+
+- **`paired_correction_se`** (new): the standard error of the estimated
+  correction of a paired difference, to be added in quadrature where Lemma 1
+  (ii) does not apply.
+- **`required_runs`** (new): training runs that resolve a difference, with t
+  quantiles.
+- **`CorrectedProfile.projected_gap`** (new): what a drift of the corrected
+  distance leaves to the squared distance.
+- **`evaluate`**: the lower end of the interval for W₂ carries the error of the
+  estimated floors, and the warning on floors that differ by more than a scale
+  points to the plug-in test.
+
+### Manuscript
+
+- The normal quantiles of the minimum detectable shift, Theorem 1 (ii) and the
+  hypothesis of the copying test are stated with their limits, Proposition 10
+  with its fixed correction, Proposition 11 with its signs.
+- The power lost near the threshold is decomposed into the spread of the pair
+  and the caution of the per-study standard error (Appendix B.9).
+- The formulas of the prescription interval and of the specification envelope,
+  the protocol of the check at n = 8 000 and the settings of the digits
+  autoencoders are given in full.
+
+### Experiments
+
+- `equivalence_test.py` gains the laws that lose directions; its other rows are
+  reproduced exactly.
+- New: `null_quantiles.py`, `permutation_budget.py`, `prescription_pools.py`,
+  `training_split.py` and `power_decomposition.py`.
+
 ## 5.2.1 — 2026-12-28
 
 New and redrawn figures. The library, the experiments, the results and the

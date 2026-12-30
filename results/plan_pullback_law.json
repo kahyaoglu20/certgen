@@ -1,0 +1,176 @@
+{
+ "_definition": "the plan-pullback bound averaged over independent prior draws, an upper bound on the distance between the observations and the law of the decoder",
+ "n": 400,
+ "k": [
+  1,
+  2,
+  4
+ ],
+ "draws": 20,
+ "cells": [
+  {
+   "arch": "mlp128x2_lat8",
+   "train_seed": 0,
+   "by_k": {
+    "1": {
+     "bound": 7.338909447317555,
+     "exact": 7.023952130328771,
+     "bound_over_exact": 1.0448404703142589,
+     "relative_se_of_squared_bound": 0.003489951754860245,
+     "bound_over_best": 1.0630820524243363
+    },
+    "2": {
+     "bound": 7.248356692542229,
+     "exact": 6.944940014220073,
+     "bound_over_exact": 1.0436888839501703,
+     "relative_se_of_squared_bound": 0.002696873021302199,
+     "bound_over_best": 1.0499649797733832
+    },
+    "4": {
+     "bound": 7.211442941460889,
+     "exact": 6.903427097260579,
+     "bound_over_exact": 1.0446178166091646,
+     "relative_se_of_squared_bound": 0.0019847150581736184,
+     "bound_over_best": 1.0446178166091646
+    }
+   }
+  },
+  {
+   "arch": "mlp128x2_lat8",
+   "train_seed": 1,
+   "by_k": {
+    "1": {
+     "bound": 5.991433246394803,
+     "exact": 5.614281088749454,
+     "bound_over_exact": 1.0671772844436183,
+     "relative_se_of_squared_bound": 0.004308591335804426,
+     "bound_over_best": 1.0886383139853206
+    },
+    "2": {
+     "bound": 5.929734964484693,
+     "exact": 5.539190291683873,
+     "bound_over_exact": 1.0705057331912127,
+     "relative_se_of_squared_bound": 0.0028873755307159688,
+     "bound_over_best": 1.0774277887516748
+    },
+    "4": {
+     "bound": 5.888922200840529,
+     "exact": 5.503603142958638,
+     "bound_over_exact": 1.0700121443848785,
+     "relative_se_of_squared_bound": 0.002869835737825131,
+     "bound_over_best": 1.0700121443848785
+    }
+   }
+  },
+  {
+   "arch": "mlp128x2_lat8",
+   "train_seed": 2,
+   "by_k": {
+    "1": {
+     "bound": 7.3808026414486205,
+     "exact": 7.083483814829706,
+     "bound_over_exact": 1.0419735308770608,
+     "relative_se_of_squared_bound": 0.0034130977244969185,
+     "bound_over_best": 1.0575753662448273
+    },
+    "2": {
+     "bound": 7.3068524093395695,
+     "exact": 7.010235951373549,
+     "bound_over_exact": 1.0423119079048835,
+     "relative_se_of_squared_bound": 0.002768602605061867,
+     "bound_over_best": 1.0469792363107433
+    },
+    "4": {
+     "bound": 7.282021095203462,
+     "exact": 6.978985022746809,
+     "bound_over_exact": 1.0434212240703997,
+     "relative_se_of_squared_bound": 0.0016955665044107787,
+     "bound_over_best": 1.0434212240703997
+    }
+   }
+  },
+  {
+   "arch": "mlp256x3_lat12",
+   "train_seed": 0,
+   "by_k": {
+    "1": {
+     "bound": 7.294534068066237,
+     "exact": 6.914412558614644,
+     "bound_over_exact": 1.0549752428321624,
+     "relative_se_of_squared_bound": 0.00372783753419399,
+     "bound_over_best": 1.0744143945684543
+    },
+    "2": {
+     "bound": 7.209762286281751,
+     "exact": 6.814644970356875,
+     "bound_over_exact": 1.0579806163994752,
+     "relative_se_of_squared_bound": 0.0036582950374039204,
+     "bound_over_best": 1.0619283301053113
+    },
+    "4": {
+     "bound": 7.184044199782969,
+     "exact": 6.7893115588758794,
+     "bound_over_exact": 1.0581403044305786,
+     "relative_se_of_squared_bound": 0.0024544618678203007,
+     "bound_over_best": 1.0581403044305786
+    }
+   }
+  },
+  {
+   "arch": "mlp256x3_lat12",
+   "train_seed": 1,
+   "by_k": {
+    "1": {
+     "bound": 7.248738204333795,
+     "exact": 6.926467082125939,
+     "bound_over_exact": 1.0465274891783563,
+     "relative_se_of_squared_bound": 0.005199999158580823,
+     "bound_over_best": 1.0656602139558442
+    },
+    "2": {
+     "bound": 7.160985110617665,
+     "exact": 6.835735737528092,
+     "bound_over_exact": 1.047580741207411,
+     "relative_se_of_squared_bound": 0.0035104288097873694,
+     "bound_over_best": 1.0527593506622976
+    },
+    "4": {
+     "bound": 7.133416494328954,
+     "exact": 6.8021101936664286,
+     "bound_over_exact": 1.048706400106692,
+     "relative_se_of_squared_bound": 0.002357047047826068,
+     "bound_over_best": 1.0487064001066921
+    }
+   }
+  },
+  {
+   "arch": "mlp256x3_lat12",
+   "train_seed": 2,
+   "by_k": {
+    "1": {
+     "bound": 5.777407410709005,
+     "exact": 5.303698407207848,
+     "bound_over_exact": 1.0893167309169345,
+     "relative_se_of_squared_bound": 0.006224170476628434,
+     "bound_over_best": 1.1183575873610645
+    },
+    "2": {
+     "bound": 5.6994952711314415,
+     "exact": 5.227587058820608,
+     "bound_over_exact": 1.0902726644245118,
+     "relative_se_of_squared_bound": 0.0034685984775057474,
+     "bound_over_best": 1.1032757995884745
+    },
+    "4": {
+     "bound": 5.662637561586499,
+     "exact": 5.1659750655795875,
+     "bound_over_exact": 1.0961410943146295,
+     "relative_se_of_squared_bound": 0.002958655362335618,
+     "bound_over_best": 1.0961410943146295
+    }
+   }
+  }
+ ],
+ "torch": "2.15.0+cu132",
+ "elapsed_s": 832.3
+}

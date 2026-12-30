@@ -1,0 +1,59 @@
+{
+ "_definition": "level and power of the paired comparison at a size chosen from a pilot, with the final reference drawn from the rows of the pilot or from others",
+ "d": 8,
+ "pool": 4000,
+ "pilot_replicates": 10,
+ "trials": 1000,
+ "w2sq": 0.4,
+ "delta": 0.24,
+ "n_max": 2000,
+ "sd_at_1000": 0.09011801961305291,
+ "rows": [
+  {
+   "n0": 100,
+   "level_reused": 0.042,
+   "mean_reused": -0.0002742941419529497,
+   "level_disjoint": 0.03,
+   "mean_disjoint": -0.00028695148246935,
+   "power_reused": 0.983,
+   "n_median_reused": 2000.0,
+   "capped_reused": 0.661,
+   "predicted_over_observed_spread_reused": 1.359682597805138,
+   "power_disjoint": 0.984,
+   "n_median_disjoint": 2000.0,
+   "capped_disjoint": 0.624,
+   "predicted_over_observed_spread_disjoint": 1.3555407062786862
+  },
+  {
+   "n0": 250,
+   "level_reused": 0.027,
+   "mean_reused": -0.000295325265492002,
+   "level_disjoint": 0.026,
+   "mean_disjoint": -0.003327871856311204,
+   "power_reused": 0.94,
+   "n_median_reused": 1557.0,
+   "capped_reused": 0.0,
+   "predicted_over_observed_spread_reused": 1.1873665830307985,
+   "power_disjoint": 0.955,
+   "n_median_disjoint": 1559.0,
+   "capped_disjoint": 0.0,
+   "predicted_over_observed_spread_disjoint": 1.1884651396325434
+  },
+  {
+   "n0": 500,
+   "level_reused": 0.029,
+   "mean_reused": 0.005827902907182281,
+   "level_disjoint": 0.024,
+   "mean_disjoint": 0.0029866133555159005,
+   "power_reused": 0.884,
+   "n_median_reused": 1326.0,
+   "capped_reused": 0.0,
+   "predicted_over_observed_spread_reused": 1.0943826914140493,
+   "power_disjoint": 0.884,
+   "n_median_disjoint": 1326.0,
+   "capped_disjoint": 0.0,
+   "predicted_over_observed_spread_disjoint": 1.0949208328406532
+  }
+ ],
+ "elapsed_s": 658.6
+}

@@ -39,38 +39,57 @@ the recorded Lean builds certify the current proofs.
 python tools/reproduce.py                 # offline experiments, two jobs
 python tools/reproduce.py --quick         # without the slow ones
 python tools/reproduce.py --network       # also the experiments on the OpenML tables
-python tools/reproduce.py --network --fresh   # recompute every stored cell
+python tools/reproduce.py --network --fresh   # recompute every stored cell, retrain every model
+python tools/reproduce.py --network --fresh --work DIR   # the same, resumable
+python tools/reproduce.py --network --only NAME --merge results/reproduction_log.json   # update some entries
 ```
 
 `tools/reproduce.py` copies the project to a temporary directory, runs the
-experiments there in four stages (scripts that read the artifacts of
+experiments there in five stages (scripts that read the artifacts of
 others run after them), and compares every regenerated artifact with the
 stored one: numbers to a relative tolerance of 10⁻⁶, every other value
 exactly, timing and platform fields excepted; `results/` itself is never
-modified. The outcome is written to `results/reproduction_log.json`. The
-committed log is a `--quick` run of the released code (its `mode` field
-says so): every offline experiment that takes less than five minutes was
-regenerated and matched its stored artifact.
+modified. With `--work DIR` the copy and the state of the run stay in DIR, and
+the same command continues an interrupted run, repeating only the scripts that
+did not finish or failed. A script that fails is run once more in the same run; if it
+fails again, the copy is kept with the script's output in `failed/`. The scripts that
+train networks run one at a time, because every worker process reserves about 0.9 GB
+for PyTorch. Two values below 10⁻¹² count as the same zero and are listed in the log.
+
+The outcome is written to `results/reproduction_log.json`: the options of the
+run, the processor, the memory and the library versions, the time of every
+script, and for every artifact how it compared, or why the run did not
+regenerate it. The committed log joins two runs with `--network --fresh`, listed under
+`parts`. The first repeated every experiment of release 5.3.2 from nothing but the
+benchmark tables. Six of its 57 scripts failed: the training of the generators stopped,
+and the other five need its models. The second run, of release 5.3.3, repeated these six,
+the scripts that read their results and the reference tables, and ran the scripts that
+5.3.3 added and those that call a function it changed. Five artifacts are outside any
+such run, and the log says so:
+the bibliography record, the manifest of the figures, the two Lean build
+records, and the solves of the reference tables at large N, whose 46 hours under
+a memory budget are described below.
 
 Six experiments keep their measured cells in their artifacts and the copy
 reuses them unless `--fresh` is given: the reference tables, the benchmark
 floor laws, the resolution atlas, the out-of-sample prescriptions and the two
-studies of trained generators. From scratch they take about 1.5, 15, 6, 7, 12
+studies of trained generators. The trained models themselves are kept in
+`experiments/_cache` and are dropped by `--fresh` as well. From scratch they take about 1.5, 15, 6, 7, 12
 and 15 processor hours. Every script with a `--workers` option spreads its tasks
 over that many processes (by default half the logical processors, or the
 value of the environment variable `CERTGEN_WORKERS`) and writes the same
 artifact for every number of workers.
 
-Three artifacts are compared on their conclusions rather than value by
-value, and are reported as platform-dependent when their values differ.
+Artifacts that rest on trained networks or on wall times are compared on their conclusions
+rather than value by value, and are reported as platform-dependent when their values differ.
 Neural-network training is seeded but not bit-identical across
-floating-point platforms, which concerns the trained-decoder study and the
-trained-generator study; and the cost study of the plan-pullback bound
+floating-point platforms, which concerns the studies of trained decoders and of
+trained generators; and the cost study of the plan-pullback bound
 records wall times, so it runs last and alone, and its times describe the
 processor it ran on. The claims checked are listed in `tools/reproduce.py`.
 The timing of assignments between samples of different laws
-(`ot_cost_laws.py`) also runs last and alone; its times and their ratios
-are not compared.
+(`ot_cost_laws.py`) and that of the design with several generated rows per real row
+(`multiple_cost.py`) also run last and alone; their times are not compared.
 
 To regenerate a single artifact in place, run its script, for example
 
